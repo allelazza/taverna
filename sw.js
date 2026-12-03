@@ -3,8 +3,12 @@
      in sottofondo: alla prossima apertura vedi la versione nuova.
    - Le chiamate al foglio del gruppo (script.google.com) passano sempre dalla rete.
    Quando pubblichi una versione nuova dell'app puoi cambiare CACHE (es. 'taverna-v2')
-   per forzare l'aggiornamento su tutti i telefoni. */
-const CACHE = 'taverna-v11';
+   per forzare l'aggiornamento su tutti i telefoni.
+   1.8.1: all'attivazione cancello solo le MIE cache vecchie (quelle che iniziano con "taverna-").
+   Su GitHub Pages le app dello stesso account (per esempio Unico Anello) stanno sulla stessa origine
+   e vedono le stesse cache: prima le cancellavo tutte, anche quelle delle altre app. */
+const PREFISSO = 'taverna-';
+const CACHE = PREFISSO + 'v12';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +16,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(chiavi => Promise.all(chiavi.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(chiavi => Promise.all(chiavi.filter(k => k.indexOf(PREFISSO) === 0 && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
