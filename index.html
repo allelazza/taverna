@@ -1269,6 +1269,81 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .pezzi-import p { margin: 6px 0 0; }
 .pezzi-import textarea { margin-top: 10px; }
 
+/* ---------- Schermo e suoni (1.10) ----------
+   La pagina per la TV: niente barre, tutta la larghezza. I caratteri seguono la larghezza del riquadro (unità cqi):
+   la stessa pagina si legge in una finestrella di 360 px in un angolo e a tutto schermo sulla TV. Colori di sempre:
+   l'ora in lanterna quando c'è luce fioca, la bufera nel riquadro lanterna degli avvisi, il freddo che morde in cera. */
+body.in-schermo .barra-top, body.in-schermo .nav { display: none; }
+body.in-schermo #vista { margin-left: 0; padding: 12px clamp(12px, 2.5vw, 36px) 40px; }
+body.in-schermo #vista > * { max-width: none; }
+.sc-comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sc-nota, .sc-affianca { margin: 10px 0 0; }
+.sc-affianca p { margin: 6px 0 0; }
+.schermo { container-type: inline-size; margin-top: 14px; }
+/* stretta (la finestrella in un angolo): una colonna, il freddo subito dopo ora e bufera; larga (la TV): due colonne,
+   a sinistra ora, bufera, orologi ed eventi, a destra il freddo */
+.sc-dentro { display: grid; gap: .7em; font-size: clamp(15px, 4.3cqi, 22px); line-height: 1.3; }
+.sc-sx, .sc-dx { display: contents; }
+.sc-testa { order: 1; } .sc-bufera { order: 2; } .sc-freddo { order: 3; } .sc-orologi { order: 4; } .sc-eventi { order: 5; }
+@container (min-width: 720px) {
+  .sc-dentro { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); column-gap: 1.6em; align-items: start; font-size: clamp(16px, 1.9cqi, 40px); }
+  .sc-sx, .sc-dx { display: grid; gap: .8em; align-content: start; min-width: 0; }
+}
+.sc-testa { display: flex; align-items: center; gap: .7em; }
+.sc-ora { font: 400 3.1em/1 var(--f-titolo); color: var(--avorio); font-variant-numeric: tabular-nums; }
+.sc-testa.luce-fioca .sc-ora { color: var(--lanterna-2); text-shadow: 0 0 .5em var(--lanterna-ombra); }
+.sc-luce { display: flex; flex-direction: column; min-width: 0; }
+.sc-luce strong { font-size: 1.15em; font-weight: 500; }
+.sc-testa.luce-fioca .sc-luce strong { color: var(--lanterna-2); }
+.sc-luce span { font-size: .85em; color: var(--avorio-2); }
+.sc-luce span.fioco { color: var(--brina); }
+.sc-bufera { display: flex; gap: .6em; align-items: flex-start; padding: .55em .8em; border-radius: .8em; border: 1px solid rgba(232,163,61,.45); background: var(--lanterna-ombra); }
+.sc-bufera > .i { width: 1.5em; height: 1.5em; color: var(--lanterna); margin-top: .1em; }
+.sc-bufera strong { display: block; color: var(--lanterna-2); font-weight: 500; }
+.sc-bufera span { display: block; font-size: .85em; color: var(--avorio-2); }
+.sc-blocco { padding: .5em .8em .6em; border-radius: .8em; background: var(--ardesia); border: 1px solid rgba(236,230,214,.08); }
+.sc-blocco > h2 { font-size: 1.05em; color: var(--brina); margin: 0 0 .15em; }
+.sc-lista { list-style: none; margin: 0; padding: 0; }
+.sc-lista > li { display: flex; align-items: center; gap: .6em; padding: .35em 0; border-top: 1px solid rgba(236,230,214,.06); }
+.sc-lista > li:first-child { border-top: 0; }
+.sc-lista > li > div { display: flex; flex-direction: column; min-width: 0; }
+.sc-lista strong { font-weight: 500; }
+.sc-lista span { font-size: .88em; line-height: 1.3; }
+.sc-lista .sigillo { --d: 2.1em; }
+.sc-lista .cerchio-orologio { width: 1.9em; height: 1.9em; }
+.sc-evento > .i { width: 1.5em; height: 1.5em; color: var(--lanterna); }
+/* "Suona adesso" e i volumi: solo nella pagina, sotto lo Schermo, nel testo piccolo di sempre */
+.sc-suona { margin-top: 22px; }
+.sc-suona h2 { display: flex; align-items: baseline; gap: 10px; }
+.sc-suona-lista { list-style: none; margin: 8px 0 0; padding: 0; font-size: 15px; }
+.sc-suona-lista li { padding: 3px 0; }
+.sc-suona-lista b { display: inline-block; min-width: 7.5em; font-weight: 500; color: var(--avorio-2); }
+.tronca-url { word-break: break-all; }
+.sc-volumi { margin-top: 18px; }
+.sc-cursori { display: grid; gap: 8px; margin-top: 10px; max-width: 520px; }
+.sc-cursori label { display: grid; grid-template-columns: 8em 1fr 2.5em; align-items: center; gap: 10px; font-size: 15px; }
+.sc-cursori input[type=range] { width: 100%; accent-color: var(--lanterna); }
+.sc-cursori b { font-weight: 500; text-align: right; color: var(--brina); font-variant-numeric: tabular-nums; }
+/* La finestra sopra: solo lo stato, con un filo di margine, e in fondo il tasto dei suoni */
+body.finestra-sopra { margin: 0; padding: 10px 12px 8px; min-height: 100vh; display: flex; flex-direction: column; }
+body.finestra-sopra .schermo { margin: 0; flex: 1; }
+.sc-pip-piede { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+
+/* 1.10.2 • Il telefono può restare muto anche senza una TV. */
+.sc-protezione { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0; }
+.sc-protezione p { margin:0; flex:1 1 155px; }
+.sc-protezione.avviso-carico p { color:inherit; }
+.sc-destinazione { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+.sc-destinazione .campo { flex:1 1 145px; min-width:0; margin:0; }
+.sc-destinazione select { width:100%; min-width:0; text-overflow:ellipsis; }
+#audio-stato { color:var(--lanterna); margin:10px 0; }
+#audio-esiti p { margin:0; padding:6px 0; border-top:1px solid var(--brina-2); }
+#audio-esiti b { margin-right:6px; }
+/* Anche con il carattere di sistema, Suoni deve restare sopra la barra. */
+@media (max-width: 480px) {
+  .cruscotto .cr-blocco { margin-top: 6px; padding-block: 6px; }
+}
+
 </style>
 </head>
 <body>
@@ -1305,6 +1380,8 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
      6-demo.js     dati e mappa di esempio
      7-schede.js   schede dei personaggi (capacità, risorse, riposi)
      8-commercio.js compagnia commerciale (slitte, conducenti, tratte, spedizioni)
+     8-audio.js    audio condiviso, ricevute e protezione del registratore (1.10.2)
+     8-schermo.js  la pagina Schermo per la TV, la finestra sopra e il motore dei suoni (1.10)
      8-tavolo.js   Stasera: orologio e luce, freddo, viaggio, bottino, date, dicerie, turni
      9-avvio.js    gestione dei clic e avvio dell'app
    ===================================================================== */
@@ -1312,9 +1389,9 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.9';
+const VERSIONE = '1.10.2';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
-const SCRIPT_CONSIGLIATO = 3; // con la 3 il foglio rifiuta i campi troppo lunghi invece di tagliarli ed è più veloce
+const SCRIPT_CONSIGLIATO = 4; // indispensabile solo per l'audio condiviso
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
 
 // Una cella del foglio Google tiene 50.000 caratteri. Tengo un margine: oltre questo un campo non parte
@@ -1348,6 +1425,18 @@ const ICONE_LUOGO = {
   porto: 'Porto o pesca', accampamento: 'Accampamento', dungeon: 'Grotta o dungeon', rovine: 'Rovine',
   montagna: 'Montagna', foresta: 'Foresta', punto: "Punto d'interesse"
 };
+// Ambienti sonori dei luoghi (1.10): il campo "ambiente" di un luogo, che dice quale file della cartella ambiente
+// suona lo Schermo quando il gruppo è lì (ambiente/citta-1.ogg, ambiente/taverna-2.ogg…). Le chiavi sono i nomi dei
+// file della Guida ai suoni. Stanno qui e non in 8-schermo.js perché servono già al modulo di 3-editor.js.
+const AMBIENTI = {
+  citta: 'Città o villaggio: brusio, cani da slitta', taverna: 'Taverna o locanda: fuoco, boccali, voci',
+  interno: 'Interno tranquillo: stanza, fuoco basso', tundra: "Tundra all'aperto: vento",
+  lago: 'Lago ghiacciato: ghiaccio che scricchiola', grotta: 'Grotta o sotterraneo: gocce, eco',
+  'viaggio-neve': 'Strada o pista: passi nella neve, slitta'
+};
+// Senza il campo, l'ambiente si ricava dal simbolo sulla mappa: così i luoghi del pacchetto suonano già giusti.
+// I simboli che non dicono niente (punto, rovine) passano la parola al luogo che li contiene.
+const AMBIENTE_DA_ICONA = { citta: 'citta', villaggio: 'citta', porto: 'citta', locanda: 'taverna', dungeon: 'grotta', tempio: 'interno', torre: 'interno', montagna: 'tundra', foresta: 'tundra', accampamento: 'tundra' };
 // Importanza sulla mappa: 1 = nome sempre visibile, 2 e 3 = nome visibile da più vicino
 const IMPORTANZA = { citta: 1, villaggio: 2, torre: 2, tempio: 2, porto: 2, montagna: 2, foresta: 2, locanda: 3, accampamento: 3, dungeon: 3, rovine: 3, punto: 3 };
 
@@ -1449,7 +1538,12 @@ const ICONE = {
   rapporti: 'M9 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M15 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z',
   // la serata (1.9): pausa e ripresa della registrazione
   pausa: 'M8.5 5v14 M15.5 5v14',
-  riprendi: 'M7.5 4.8v14.4L19 12z'
+  riprendi: 'M7.5 4.8v14.4L19 12z',
+  // lo Schermo e i suoni (1.10): la TV, la finestra sopra (un riquadro dentro lo schermo), l'altoparlante acceso e spento
+  schermo: 'M3 4.5h18v12H3z M8.5 20.5h7 M12 16.5v4',
+  finestra: 'M3 5h18v14H3z M12.5 11.5h6v5h-6z',
+  suono: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4z M15.5 9a4 4 0 0 1 0 6 M18 6.5a7.5 7.5 0 0 1 0 11',
+  muto: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4z M16 9.5l5 5 M21 9.5l-5 5'
 };
 function ico(nome, classe) {
   return `<svg class="i ${classe || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONE[nome] || ICONE.punto}"/></svg>`;
@@ -1739,7 +1833,9 @@ async function sincronizza(manuale) {
   SYNC.inCorso = true; SYNC.stato = 'sync'; SYNC.errore = ''; aggiornaStatoSync();
   try {
     // 1) ricevo
-    const r = await chiamaServer({ azione: 'pull', dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
+    const partenza = Date.now(), generazione = TAVOLO_AUDIO.generazione;
+    const audio = schermoAperto() || pannelloAudio() ? datiAudio() : undefined;
+    const r = await chiamaServer({ azione: 'pull', audio, dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
     let arrivate = 0, conflitti = 0;
     TABELLE.forEach(tab => (r.dati[tab] || []).forEach(riga => {
       normalizza(riga);
@@ -1754,6 +1850,14 @@ async function sincronizza(manuale) {
     IMPOST.master = !!r.master;
     IMPOST.versioneScript = Number(r.versione) || 1;
     IMPOST.ultimoSync = r.ora;
+    if (!TAVOLO_AUDIO.stato) SYNC.scarto = r.ora - Math.round((partenza + Date.now()) / 2);
+    if (audio && generazione === TAVOLO_AUDIO.generazione) {
+      if (r.audio) riceviAudio(r.audio, partenza);
+      else {
+        TAVOLO_AUDIO.errore = r.erroreAudio || 'Per l’audio condiviso serve Code.gs 4';
+        aggiornaStatoAudio();
+      }
+    }
     if (conflitti) avviso(conflitti === 1 ? 'Un campo è stato cambiato anche da un altro telefono: tocca il pallino in alto per scegliere' : conflitti + ' campi cambiati anche da altri telefoni: tocca il pallino in alto per scegliere');
 
     // 2) invio la coda. Con uno script vecchio (senza la tabella commercio) quelle modifiche restano in coda, così non si perdono
@@ -1767,6 +1871,8 @@ async function sincronizza(manuale) {
       chiavi.forEach(k => { if (BASI[k]) BASI[k]._inviato = { agg: inviate[k].agg, campi: inviate[k] }; });
       try { localStorage.setItem('taverna.basi', JSON.stringify(BASI)); } catch (e) { /* lo salva il giro dopo */ }
       const risp = await chiamaServer({ azione: 'push', modifiche: chiavi.map(k => ({ tab: k.split('|')[0], patch: inviate[k] })) });
+      // La serata appena aperta o chiusa ha cambiato l'ambito dei colpi.
+      if (chiavi.includes('config|serata') && (pannelloAudio() || schermoAperto())) inviaAudio();
       // tolgo dalla coda solo quello che ho inviato e che nel frattempo non è stato modificato di nuovo;
       // se è stato modificato, il valore appena inviato diventa la nuova base di quei campi
       // Code.gs 3 risponde con "scartati": i campi troppo lunghi (rifiutati, non più tagliati) e le
@@ -1792,6 +1898,7 @@ async function sincronizza(manuale) {
   } catch (e) {
     SYNC.stato = 'errore';
     SYNC.errore = e.message;
+    if (schermoAperto() || pannelloAudio()) { TAVOLO_AUDIO.errore = 'Collegamento interrotto'; aggiornaStatoAudio(); }
     if (manuale) avviso(e.message);
   } finally {
     SYNC.inCorso = false;
@@ -2468,7 +2575,7 @@ function sezioneDi(vista) {
 // (8-tavolo.js), che decide anche l'ordine e quali stanno in tono minore (i turni).
 function schedeDi(sezione) {
   // la Regia (master: true) solo con la chiave del Master, come dice la sua scheda (1.8)
-  if (sezione === 'stasera') return Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => !s.master || IMPOST.master)
+  if (sezione === 'stasera') return Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => (!s.master || IMPOST.master))
     .map(([k, s]) => ({ k, nome: s.nome, ico: s.ico, href: '#/stasera?sez=' + k, minore: s.minore }));
   if (sezione === 'storia') return [
     { k: 'diario', nome: 'Diario', ico: 'diario', href: '#/diario' },
@@ -2497,6 +2604,8 @@ function render() {
   document.getElementById('vista-mappa').classList.toggle('vis', inMappa);
   document.getElementById('vista').hidden = inMappa;
   document.body.classList.toggle('in-mappa', inMappa);
+  // lo Schermo (1.10) va sulla TV: niente barra in alto né in basso, tutta la larghezza per lo stato della valle
+  document.body.classList.toggle('in-schermo', r.vista === 'schermo');
   const mio = IMPOST.pg && DB.voci[IMPOST.pg] && visibile(DB.voci[IMPOST.pg]) ? DB.voci[IMPOST.pg] : null;
   // la voce Eroe (1.9): solo i giocatori, non il Master. Porta alla scheda del mio personaggio, oppure, se non l'ho
   // ancora scelto, alle impostazioni dove si sceglie. Sulla mia scheda si accende lei; le schede degli altri restano in Gruppo
@@ -2520,7 +2629,7 @@ function render() {
     navStasera.classList.toggle('serata-pausa', !!regNav && regNav.inPausa);
   }
   // la freccia indietro solo nelle pagine di dettaglio: le sezioni della barra sono già a un tocco
-  document.querySelector('.barra-top .indietro').hidden = !['sessione', 'voce', 'missione', 'importa', 'impostazioni', 'scheda', 'riepilogo'].includes(r.vista);
+  document.querySelector('.barra-top .indietro').hidden = !['sessione', 'voce', 'missione', 'importa', 'impostazioni', 'scheda', 'riepilogo', 'crediti-suoni'].includes(r.vista);
   // in alto a destra il sigillo del mio personaggio porta alla sua scheda (resta anche con la voce Eroe)
   const linkScheda = document.getElementById('link-scheda');
   linkScheda.hidden = !mio;
@@ -2529,7 +2638,8 @@ function render() {
   document.querySelector('.barra-top .marchio').innerHTML = ico('taverna') + '<span>' + esc(cfg('campagna', 'Taverna')) + '</span>';
   document.title = cfg('campagna', 'Taverna');
   clearInterval(TIMER_VISTA);
-  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); return; }
+  // anche sulla mappa lo Schermo nella finestra sopra resta aggiornato (e i suoni vanno avanti)
+  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); aggiornaSchermo(); return; }
   if (MAPPA.montata) mappaNeve();   // fuori dalla mappa la neve si ferma
 
   let html;
@@ -2550,6 +2660,9 @@ function render() {
     case 'stasera': case 'tavolo': html = vistaTavolo(r.q.get('sez') || 'valle'); break;
     case 'gruppo': html = vistaGruppo(r.q.get('sez') || 'bottino'); break;
     case 'riepilogo': html = vistaRiepilogo(); break;
+    // lo Schermo per la TV e i crediti dei suoni (1.10, 8-schermo.js)
+    case 'schermo': html = vistaSchermo(); break;
+    case 'crediti-suoni': html = vistaCreditiSuoni(); break;
     case 'nuova-voce':
       // ci si arriva da un link a una menzione sconosciuta aperto da fuori (di solito lo gestisce il clic)
       history.replaceState(null, '', '#/wiki');
@@ -2601,6 +2714,10 @@ function dopoRender(r) {
       if (turni && battiti % 12 === 0 && !document.hidden && !SYNC.inCorso) sincronizza();
     }, 1000);
   }
+  controllaSuoni();   // carica i nomi disponibili nel pannello
+  // lo Schermo (1.10): scrive lo stato nella pagina e nella finestra sopra, porta i suoni allo stato di adesso e
+  // tiene il suo battito dei 5 secondi; fuori dallo Schermo (senza finestra sopra) ferma battito e suoni
+  aggiornaSchermo();
 }
 // I minuti in acqua gelida scritti nella pagina (data-acqua = quando è entrato, data-regge = i minuti che regge,
 // cioè il punteggio di Costituzione). Li usano la Valle e il cruscotto della serata.
@@ -2882,7 +2999,7 @@ function cruscottoSerata() {
     h += `<p class="fioco piccolo cr-nota">Scegli il tuo personaggio nelle <a href="#/impostazioni">impostazioni</a>: qui compariranno le sue risorse.</p>`;
   }
   // il Master, che non ha il riquadro delle risorse, ha anche la sua Regia a un tocco
-  h += `<nav class="cr-link"><a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn btn--testo btn--piccolo" href="#/stasera">${ico('d20')}Strumenti di Stasera</a>${IMPOST.master ? `<a class="btn btn--testo btn--piccolo" href="#/stasera?sez=regia">${ico('regia')}Regia</a>` : ''}</nav>`;
+  h += `<nav class="cr-link"><a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn btn--testo btn--piccolo" href="#/stasera">${ico('d20')}Strumenti di Stasera</a><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=suoni">${ico('suono')}Suoni</a>${IMPOST.master ? `<a class="btn btn--testo btn--piccolo" href="#/stasera?sez=regia">${ico('regia')}Regia</a>` : ''}</nav>`;
   return `<div class="cruscotto">${h}</div>`;
 }
 
@@ -3362,6 +3479,15 @@ function vistaImpostazioni() {
     <label class="campo"><span>Nome della campagna</span><input type="text" data-a="imp-campagna" value="${esc(cfg('campagna', ''))}" placeholder="Es. Icewind Dale"><small>Compare in alto e lo vede tutto il gruppo.</small></label>
     <label class="campo"><span>Il Master</span><input type="text" data-a="imp-master" value="${esc(cfg('master', ''))}" placeholder="Il nome di chi fa il Master"><small>Lo passo all'IA quando importate una sessione, così riconosce chi narra.</small></label>
   </section>
+  <section class="sezione"><h2>Schermo e suoni</h2>
+    ${pulsanteRegistratore()}
+    <p class="fioco" style="margin-top:0">Sul PC, anche senza TV, lo Schermo mostra ora, luce, freddo, orologi ed eventi pubblici. I suoni seguono il gioco.</p>
+    <div class="azioni" style="margin:0 0 16px"><a class="btn" href="#/schermo">${ico('schermo')}Apri lo Schermo</a><a class="btn btn--testo" href="#/crediti-suoni">${ico('suono')}Crediti dei suoni</a></div>
+    <label class="campo"><span>Indirizzo dei suoni</span><input type="url" data-a="imp-suoni" value="${esc(cfg('suoni-indirizzo', ''))}" placeholder="${esc(new URL('../suoni/', location.href).href)}" autocomplete="off" spellcheck="false">
+      <small>Vuoto: la cartella suoni accanto all'app, sullo stesso indirizzo di GitHub Pages. Vale per tutto il gruppo.</small></label>
+    <label class="interruttore"><span>Modalità prova (suoni finti)</span><input type="checkbox" data-a="imp-prova" ${modoProva() ? 'checked' : ''}></label>
+    <p class="fioco piccolo" style="margin-top:0">Per provare il pannello Suoni e lo Schermo senza i file: i suoni li genera il browser. Vale per tutto il gruppo.</p>
+  </section>
   <section class="sezione"><h2>Mappa</h2>
     <label class="interruttore"><span>Neve che cade sulla mappa</span><input type="checkbox" data-a="imp-neve" ${IMPOST.neve ? 'checked' : ''}></label>
     <label class="interruttore"><span>Percorso del gruppo</span><input type="checkbox" data-a="imp-percorso" ${IMPOST.percorso ? 'checked' : ''}></label>
@@ -3426,6 +3552,8 @@ const SCHEMI = {
     { k: 'luogo', t: 'rif', l: 'Dove si trova', per: ['png', 'fazione', 'oggetto', 'pg'] },
     { k: 'luogo', t: 'rif', l: 'Fa parte di (per esempio la città di una locanda)', per: ['luogo'] },
     { k: 'icona', t: 'scelta', l: 'Simbolo sulla mappa', opz: ICONE_LUOGO, per: ['luogo'] },
+    // 1.10: cosa suona lo Schermo quando il gruppo è qui. Vuoto = dal simbolo, oppure come il luogo che lo contiene
+    { k: 'ambiente', t: 'scelta', l: 'Ambiente sonoro sullo Schermo', opz: Object.assign({ '': 'Automatico' }, AMBIENTI), per: ['luogo'] },
     { k: 'fiocchi', t: 'fiocchi', l: 'Accoglienza, servizi e comfort', per: ['luogo'] },
     { k: 'sacrificio', t: 'scelta', l: 'Sacrificio ad Auril', opz: { '': 'Nessuno o non si sa', umanoide: 'Una persona (sorteggio)', cibo: 'Cibo', calore: 'Calore' }, per: ['luogo'] },
     { k: 'rivali', t: 'ricco', l: 'Città rivali', ph: 'Es. #[Targos], #[Lonelywood]', per: ['luogo'] },
@@ -7791,6 +7919,331 @@ function rigaImpulso(n) {
 }
 
 // =====================================================================
+// AUDIO CONDIVISO (1.10.2) • Code.gs 4
+// I comandi durano al massimo 30 s. Non entrano in OUTBOX né nei backup:
+// dopo un riavvio nessun vecchio tocco deve ripartire su un'altra serata.
+// Il PC batte ogni 5 s con il pull dello Schermo. Sul pannello basta una
+// lettura audio leggera. Tocchi e ricevute partono subito, in ordine.
+// =====================================================================
+const BLOCCO_AUDIO = 'taverna.registratore';
+function idAudio() {
+  const b = new Uint8Array(12);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
+const TAVOLO_AUDIO = {
+  scheda: idAudio(), dispositivo: '', stato: null, errore: '', generazione: 0,
+  coda: [], conferme: [], ricevuti: new Set(), visti: new Map(), storico: [],
+  invio: false, ancora: false, libera: false, riprova: 0,
+  pronto: false, rilascia: null, attesaLock: false, timer: 0, scadenza: 0,
+  protetto: false, voci: new Set(), tentativo: 0
+};
+function pannelloAudio() {
+  const r = rotta();
+  return (r.vista === 'stasera' || r.vista === 'tavolo') && r.q.get('sez') === 'suoni';
+}
+function schermoAperto() { return rotta().vista === 'schermo' || !!SCHERMO.pip; }
+function registratoreProtetto() {
+  // La chiave è separata da IMPOST. Un salvataggio da una scheda vecchia
+  // non può cancellarla. In caso di errore di lettura resto in silenzio.
+  try { return TAVOLO_AUDIO.protetto || localStorage.getItem(BLOCCO_AUDIO) === '1'; }
+  catch (e) { return true; }
+}
+function remotoAudio() { return registratoreProtetto() || !!SCHERMO.pip || IMPOST.suoniDove === 'tv'; }
+function uscitaPC() {
+  const t = TAVOLO_AUDIO, a = t.stato;
+  return !registratoreProtetto() && t.pronto && schermoAperto() &&
+    (!IMPOST.url || !!(a && a.attivo && a.pc === t.dispositivo && oraServer() < a.ora + 15000));
+}
+function audioPermesso() {
+  const s = SUONI;
+  return !registratoreProtetto() && s.acceso && !s.inPausa &&
+    (s.modo === 'locale' ? pannelloAudio() && !remotoAudio() : uscitaPC());
+}
+
+// Stop immediato anche delle voci che stanno sfumando (già tolte dagli strati).
+function silenzioAudio() {
+  const s = SUONI, t = TAVOLO_AUDIO;
+  if (s.generale) {
+    const g = s.generale.gain;
+    g.cancelScheduledValues(s.ctx.currentTime); g.value = 0; s.obGenerale = -1;
+  }
+  t.voci.forEach(v => {
+    if (!v.ferma) fermaVoce(v, 0);
+    try { v.el.muted = true; v.el.pause(); v.el.removeAttribute('src'); v.el.load(); v.src.disconnect(); } catch (e) { /* già staccata */ }
+  });
+  t.voci.clear();
+  Object.values(s.strati).forEach(st => { st.nome = ''; st.coda = []; });
+  s.lupoAl = 0;
+}
+function fermaRegistratoreAudio() {
+  const s = SUONI;
+  TAVOLO_AUDIO.tentativo++;
+  s.togliTocco(); s.acceso = s.inPausa = false; s.provato = true;
+  s.modo = ''; s.locale = { ambiente: '', musica: '' }; s.anteprima = null;
+  silenzioAudio();
+  if (s.ctx) s.ctx.close().catch(() => {});
+  s.ctx = s.generale = null; s.strati = {};
+  try { localStorage.removeItem('taverna.suoni'); } catch (e) { /* il blocco vale comunque */ }
+  lasciaPostoAudio();
+}
+async function proteggiRegistratore() {
+  const attiva = !registratoreProtetto();
+  if (!attiva && !await chiedi('Riattivare l’audio locale?', 'Prima ferma il registratore. Su questo dispositivo torneranno disponibili ascolto e prove.', 'Sblocca audio')) return;
+  const t = TAVOLO_AUDIO;
+  try {
+    localStorage.setItem(BLOCCO_AUDIO, attiva ? '1' : '0');
+    t.protetto = attiva;
+  } catch (e) {
+    t.protetto = true;
+    avviso('Memoria non disponibile. Audio bloccato qui, verifica la protezione dopo il riavvio.');
+  }
+  if (registratoreProtetto()) fermaRegistratoreAudio();
+  render();
+}
+window.addEventListener('storage', e => {
+  if (e.key !== BLOCCO_AUDIO) return;
+  TAVOLO_AUDIO.protetto = e.newValue !== '0';
+  if (registratoreProtetto()) fermaRegistratoreAudio();
+  ridisegna();
+});
+window.addEventListener('pageshow', () => {
+  if (registratoreProtetto()) fermaRegistratoreAudio();
+  else if (schermoAperto() && SUONI.acceso) prenotaPostoAudio();
+});
+window.addEventListener('pagehide', () => { silenzioAudio(); lasciaPostoAudio(); });
+
+// Un solo motore condiviso per profilo, anche fra due schede aperte insieme.
+// Il server ricontrolla il titolare per ogni colpo, anche senza Web Locks.
+function prenotaPostoAudio() {
+  const t = TAVOLO_AUDIO;
+  if (t.pronto || t.attesaLock || !schermoAperto() || registratoreProtetto() || !SUONI.acceso) return;
+  const pronto = () => {
+    t.pronto = true; t.errore = '';
+    if (IMPOST.url) inviaAudio(); else aggiornaSchermo();
+  };
+  if (!navigator.locks) { pronto(); return; }
+  t.attesaLock = true;
+  navigator.locks.request('taverna.pc', { ifAvailable: true }, lock => {
+    t.attesaLock = false;
+    if (!schermoAperto() || !SUONI.acceso || registratoreProtetto()) return;
+    if (!lock) { t.errore = 'Audio già aperto in un’altra scheda'; aggiornaStatoAudio(); return; }
+    return new Promise(fine => { t.rilascia = fine; pronto(); });
+  }).catch(() => { t.attesaLock = false; t.errore = 'Apri una sola scheda dello Schermo'; aggiornaStatoAudio(); });
+}
+function lasciaPostoAudio() {
+  const t = TAVOLO_AUDIO;
+  if (t.rilascia) { t.rilascia(); t.rilascia = null; }
+  if (!t.pronto) return;
+  t.pronto = false;
+  if (t.stato) t.stato.attivo = false;
+  if (IMPOST.url) { t.libera = true; inviaAudio(); }
+}
+function resetAudioTavolo() {
+  const t = TAVOLO_AUDIO;
+  silenzioAudio(); lasciaPostoAudio();
+  t.generazione++; t.coda = []; t.conferme = []; t.ricevuti.clear(); t.storico = [];
+  t.stato = null; t.errore = ''; t.libera = false; t.ancora = false;
+  clearTimeout(t.riprova);
+}
+function datiAudio() {
+  const t = TAVOLO_AUDIO;
+  if (!t.dispositivo) {
+    try {
+      t.dispositivo = localStorage.getItem('taverna.pc') || idAudio();
+      localStorage.setItem('taverna.pc', t.dispositivo);
+    } catch (e) { t.dispositivo = idAudio(); }
+  }
+  const pronto = t.pronto && SUONI.acceso && !SUONI.inPausa && !registratoreProtetto() && schermoAperto() && SUONI.ctx?.state === 'running';
+  return { dispositivo: t.dispositivo, scheda: t.scheda, pronto, esclusiva: !!t.rilascia,
+    libera: !pronto && t.libera, nome: pronto ? IMPOST.io || 'PC' : '' };
+}
+function serataAudio() {
+  const s = serata();
+  return s ? String(Number(s.inizio)) + (s.fine ? '-fine' : '') : 'libera';
+}
+function comandoAudio(campo, valore, extra) {
+  const t = TAVOLO_AUDIO, a = t.stato;
+  if (!IMPOST.url || !IMPOST.chiave) { avviso('Collega il foglio del gruppo per i comandi remoti'); return; }
+  if (!a || a.serata !== serataAudio()) {
+    avviso(IMPOST.versioneScript < 4 ? 'Per l’audio condiviso serve Code.gs 4' : 'Sincronizzo la serata. Riprova fra poco.');
+    sincronizza(); return;
+  }
+  if (campo === 'colpo' && !a.pc) { avviso('Nessun PC selezionato. Apri lo Schermo e accendi i suoni sul PC.'); return; }
+  const c = Object.assign({ id: idAudio(), quando: oraServer(), campo, valore, serata: a.serata, pc: a.pc }, extra);
+  if (t.coda.length >= 40) { avviso('Coda piena. Attendi il collegamento al foglio.'); return; }
+  t.coda.push(c);
+  if (campo === 'colpo') {
+    t.storico.unshift({ id: c.id, nome: valore, quando: c.quando, scade: c.quando + COLPO_FRESCO });
+    t.storico.length = Math.min(t.storico.length, 6);
+  }
+  aggiornaStatoAudio();
+  inviaAudio();
+}
+function fineColpo(e, esito) {
+  const t = TAVOLO_AUDIO;
+  if (e.scade <= oraServer() || e.serata !== t.stato?.serata) return;
+  t.conferme.push({ id: e.id, esito, ora: oraServer(), scade: e.scade });
+  inviaAudio();
+}
+
+// Una richiesta alla volta per questa scheda. Se cade la risposta, ritento con
+// gli stessi ID. Mai ricalcolare l'ora di un tocco caduto in assenza di rete.
+async function inviaAudio() {
+  const t = TAVOLO_AUDIO;
+  if (!IMPOST.url || !IMPOST.chiave || (IMPOST.versioneScript && IMPOST.versioneScript < 4)) return;
+  if (t.invio) { t.ancora = true; return; }
+  clearTimeout(t.riprova);
+  const adesso = oraServer();
+  t.coda = t.coda.filter(c => c.quando + COLPO_FRESCO > adesso);
+  t.conferme = t.conferme.filter(c => c.scade > adesso);
+  for (const id of t.ricevuti) if (!t.stato?.eventi.some(e => e.id === id && e.scade > adesso)) t.ricevuti.delete(id);
+  const q = Object.assign(datiAudio(), { comandi: t.coda.slice(0,40), ricevuti: [...t.ricevuti], conferme: t.conferme.slice(0,40) });
+  const generazione = t.generazione, inizio = Date.now();
+  t.invio = true; t.ancora = false;
+  try {
+    if (!navigator.onLine) throw new Error('Senza rete');
+    // Il canale audio non invia la chiave del Master, neppure dal suo PC.
+    const r = await chiamaServer({ azione: 'audio', audio: q, chiaveMaster: '' }, 8500);
+    if (generazione !== t.generazione) return;
+    if (!r.audio) throw new Error('Serve Code.gs 4');
+    if (q.libera || q.pronto) t.libera = false;
+    t.coda = t.coda.filter(c => !q.comandi.includes(c));
+    t.conferme = t.conferme.filter(c => !q.conferme.includes(c));
+    q.ricevuti.forEach(id => t.ricevuti.delete(id));
+    t.errore = '';
+    riceviAudio(r.audio, inizio);
+    if (t.coda.length || t.conferme.length) t.ancora = true;
+  } catch (e) {
+    if (generazione !== t.generazione) return;
+    t.errore = 'Connessione audio assente. Riprovo entro la scadenza.';
+    aggiornaStatoAudio();
+    t.ancora = false;
+    if (t.coda.length || t.ricevuti.size || t.conferme.length) t.riprova = setTimeout(inviaAudio, SCHERMO_OGNI);
+  } finally {
+    t.invio = false;
+    if (t.ancora) queueMicrotask(inviaAudio);
+  }
+}
+
+function riceviAudio(r, partenza) {
+  const t = TAVOLO_AUDIO, prima = t.stato;
+  // Stima fra invio e risposta. Le letture vecchie non annullano una scelta nuova.
+  if (!prima || r.revisione > prima.revisione || (r.revisione === prima.revisione && r.ora >= prima.ora)) {
+    SYNC.scarto = r.ora - Math.round((partenza + Date.now()) / 2);
+    t.stato = r;
+    if (t.pronto || !SUONI.acceso) t.errore = '';
+    if (prima && prima.serata !== r.serata) {
+      if (!SYNC.inCorso && serataAudio() !== r.serata) sincronizza();
+      t.storico = []; t.ricevuti.clear(); t.conferme = [];
+      t.coda = t.coda.filter(c => c.serata === r.serata);
+    }
+    clearTimeout(t.scadenza);
+    if (r.attivo) t.scadenza = setTimeout(() => {
+      if (!uscitaPC() && SUONI.modo !== 'locale') { silenzioAudio(); aggiornaStatoAudio(); }
+    }, Math.max(0, r.ora + 15050 - oraServer()));
+  }
+  const a = t.stato, ora = oraServer();
+  for (const x of r.esiti) if (x.errore) {
+    const h = t.storico.find(e => e.id === x.id);
+    if (h) h.errore = x.errore;
+    avviso(x.errore);
+  }
+  for (const h of t.storico) {
+    const e = a.eventi.find(e => e.id === h.id);
+    if (e) Object.assign(h, e);
+  }
+  for (const [k, fine] of t.visti) if (fine <= ora) t.visti.delete(k);
+  if (SUONI.modo !== 'locale' && !uscitaPC() && t.voci.size) silenzioAudio();
+  if (uscitaPC() && SUONI.acceso && a.serata === serataAudio()) {
+    applicaSuoni();
+    for (const e of a.eventi) {
+      if (e.pc !== t.dispositivo || e.serata !== a.serata || e.scade <= ora || e.esito || t.visti.has(e.id)) continue;
+      if (r.riservati.includes(e.id)) {
+        t.visti.set(e.id,e.scade);
+        if (!audioPermesso()) fineColpo(e,'interrotto');
+        else if (rigaSuono().pausa) fineColpo(e,'pausa');
+        else if (!volumiSuoni().generale || !volumiSuoni().colpi) fineColpo(e,'muto');
+        else if (!suonaColpo(e.nome, e)) fineColpo(e,'manca');
+      } else if (!e.ricevuto && !t.ricevuti.has(e.id)) {
+        t.ricevuti.add(e.id);
+      }
+    }
+    if (t.ricevuti.size && !t.invio) inviaAudio();
+    else if (t.ricevuti.size) t.ancora = true;
+  }
+  const firma = x => x && [x.pc, x.attivo, x.aiutante, x.serata, x.scelte, x.volumi, x.posti.map(p => [p.id, p.nome])];
+  if ((pannelloAudio() || schermoAperto()) && (!uguali(firma(prima), firma(a)) || r.esiti.some(x => x.errore))) ridisegna();
+  aggiornaStatoAudio();
+}
+
+// Il pannello resta aperto a tutti. L'aiutante è un nome pubblico per
+// coordinarsi al tavolo, non entra mai nella gestione di ruoli e segreti.
+function pulsanteRegistratore() {
+  const protetto = registratoreProtetto();
+  return `<div class="sc-protezione${protetto ? ' avviso-carico' : ''}">
+    <button class="btn btn--piccolo" data-a="sch-registratore" aria-pressed="${protetto}">${ico('muto')}${protetto ? 'Registratore protetto' : 'Proteggi il registratore'}</button>
+    <p class="fioco piccolo">${protetto ? 'Audio locale bloccato, anche in prova. Puoi comandare il PC. Tocca per sbloccare.' : 'Se registri qui, blocca tutti i suoni su questo dispositivo.'}</p>
+  </div>`;
+}
+function comandiPC() {
+  const a = TAVOLO_AUDIO.stato;
+  let h = '<div id="audio-stato" class="piccolo" role="status" aria-live="polite"></div>';
+  if (a) {
+    const opzioni = a.posti.map(p => `<option value="${esc(p.id)}" ${p.id === a.pc ? 'selected' : ''}>${esc(p.nome)} · ${esc(p.id.slice(-4))}</option>`).join('');
+    const assente = !a.posti.some(p => p.id === a.pc);
+    const aiutanti = [...new Set([a.aiutante, IMPOST.io, ...elenco('voci', v => !v.segreto && v.tipo === 'pg').map(v => v.giocatore || v.nome)].filter(Boolean))];
+    h += `<div class="sc-destinazione">
+      <label class="campo"><span>PC di riproduzione</span><select data-a="sch-pc">${assente ? '<option value="" selected disabled>' + (a.pc ? 'PC scollegato' : 'Nessun PC') + '</option>' : ''}${opzioni}</select></label>
+      <label class="campo"><span>Aiutante audio</span><select data-a="sch-aiutante"><option value="">Nessuno</option>${aiutanti.map(n => `<option ${n === a.aiutante ? 'selected' : ''} value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>
+      </div><p class="piccolo fioco">L’aiutante coordina i suoni. Tutti possono usare i comandi.</p>`;
+  }
+  return h;
+}
+function aggiornaStatoAudio() {
+  const t = TAVOLO_AUDIO, a = t.stato, ora = oraServer();
+  const pc = a && a.posti.find(x => x.id === a.pc && x.ultimo + 15000 > ora);
+  const el = document.getElementById('audio-stato');
+  if (el) {
+    const mio = schermoAperto() && t.pronto ? 'Questo PC · ' + t.dispositivo.slice(-4) + ' · ' : '';
+    const msg = !IMPOST.url ? 'Senza foglio del gruppo. Comandi remoti disattivati.'
+      : IMPOST.versioneScript && IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 4.'
+      : t.errore || (!a ? 'Controllo il collegamento…'
+      : !pc ? (a.pc ? 'PC scollegato. I colpi scadono dopo 30 s.' : 'Apri lo Schermo sul PC e accendi i suoni. Non serve una TV.')
+      : schermoAperto() && SUONI.acceso && !uscitaPC() ? 'In attesa. Suona ' + pc.nome + ' · ' + pc.id.slice(-4)
+      : uscitaPC() ? 'Riproduzione qui' : 'PC collegato · ' + pc.nome + ' · ' + pc.id.slice(-4));
+    const testo = mio + msg;
+    if (el.textContent !== testo) el.textContent = testo;
+  }
+  const esiti = document.getElementById('audio-esiti');
+  if (esiti) {
+    const stati = { pausa: 'in pausa', muto: 'volume a zero', errore: 'avvio fallito', manca: 'file assente', cambio: 'PC cambiato', interrotto: 'interrotto' };
+    t.storico = t.storico.filter(e => ora < e.scade + 30000);
+    const html = t.storico.map(e => {
+      const testo = e.errore || (e.esito === 'avviato' ? 'Riproduzione avviata · ' + ((e.avvio - e.quando) / 1000).toFixed(1).replace('.', ',') + ' s'
+        : e.esito ? (e.ricevuto ? 'Ricevuto' : 'Inviato') + ' · ' + stati[e.esito]
+        : e.scade <= ora ? 'Scaduto · ' + (e.ricevuto ? 'avvio non confermato' : 'ricezione non confermata')
+        : e.ricevuto ? 'Ricevuto dal PC' : e.inviato ? 'Inviato · attendo il PC' : 'In attesa di invio');
+      return `<p class="piccolo"><b>${esc(nomeSuono(e.nome))}</b> ${esc(testo)}</p>`;
+    }).join('');
+    if (esiti.innerHTML !== html) esiti.innerHTML = html;
+  }
+}
+function battitoAudio() {
+  const t = TAVOLO_AUDIO;
+  const attivo = pannelloAudio() && remotoAudio() && !schermoAperto();
+  if (attivo && !t.timer) {
+    t.timer = setInterval(() => {
+      aggiornaStatoAudio();
+      if (!document.hidden && !t.invio) inviaAudio();
+    }, SCHERMO_OGNI);
+    if (!SYNC.inCorso && !t.invio) inviaAudio();
+  }
+  if (!attivo && t.timer) { clearInterval(t.timer); t.timer = 0; }
+  aggiornaStatoAudio();
+}
+
+// =====================================================================
 // 8. COMPAGNIA COMMERCIALE (prima versione, regole da rivedere col Master)
 // ---------------------------------------------------------------------
 // Tutto sta nella tabella "commercio" del foglio, un record per riga con
@@ -8452,6 +8905,863 @@ function salvaConducente(f) {
 }
 
 // =====================================================================
+// 8. LO SCHERMO E I SUONI (1.10)
+// ---------------------------------------------------------------------
+// La pagina #/schermo, da aprire sul PC collegato alla TV accanto alla mappa di D&D Beyond:
+//   - lo stato della valle che possono vedere tutti: ora e luce, bufera, freddo e indebolimento di ogni compagno,
+//     orologi pubblici, eventi rivelati. Solo cose pubbliche anche se il PC ha la chiave del Master: qui non uso
+//     visibile() (che al Master mostra tutto) ma il filtro "pubblico" di contenutoSchermo;
+//   - "Finestra sopra": la stessa cosa in una finestrella sempre in primo piano (Document Picture-in-Picture,
+//     Chrome ed Edge da PC). La pagina sotto resta aperta e tiene i comandi;
+//   - il motore dei suoni a sei strati (ambiente, tempo, notte, tensione, colpi, musica) e le regole automatiche
+//     che, dallo stato dell'app, scelgono cosa suona (statoSonoro);
+//   - #/crediti-suoni: titolo, autore, fonte e licenza di ogni file, letti da elenco.json.
+// Solo mentre lo Schermo è aperto (la pagina o la finestra sopra) l'app si sincronizza ogni 5 secondi, con lo
+// stesso "dal" di sempre: lo script salta le tabelle che non sono cambiate. Il resto dell'app resta com'è.
+//
+// I file stanno nel repository "suoni" su GitHub Pages, di base accanto all'app (../suoni/), oppure all'indirizzo
+// scritto in Impostazioni (riga config 'suoni-indirizzo', per tutto il gruppo). L'indice è elenco.json:
+//   { versione, generato, file: [ { file: 'ambiente/citta-1.ogg', strato, nome: 'citta', durata, titolo, autore, fonte, licenza } ] }
+// I file con lo stesso nome sono varianti: se ne sceglie una a caso. Un file che manca rende muto il suo strato.
+// Dalla 1.10.2 il pannello Suoni è sempre accessibile. L'ascolto locale
+// dura solo nella scheda. Sul PC abilitato passa il suono condiviso.
+// 8-audio.js tiene comandi, ricevute, dispositivo, blocco e collegamento.
+// Modalità prova (riga config 'suoni-prova'): niente file, i suoni li genera il browser (suonoDiProva).
+// =====================================================================
+const STRATI = ['ambiente', 'tempo', 'notte', 'tensione', 'colpi', 'musica'];
+const NOMI_STRATI = { ambiente: 'Ambiente', tempo: 'Tempo', notte: 'Notte', tensione: 'Tensione', colpi: 'Colpi singoli', musica: 'Musica' };
+// volumi di partenza (0-1): la musica sta sotto l'ambiente, i colpi si sentono sopra tutto
+const VOLUMI_BASE = { generale: 0.8, ambiente: 0.7, tempo: 0.7, notte: 0.5, tensione: 0.6, colpi: 0.8, musica: 0.3 };
+const AL_CHIUSO = ['taverna', 'interno', 'grotta'];
+const DISSOLVENZA = 4;    // secondi: cambio di stato e passaggio da un brano all'altro
+const GIRO = 3.5;         // secondi: l'incrocio a fine giro dei file che si ripetono (i file non sono loop perfetti)
+const SCHERMO_OGNI = 5000; // ms fra due sincronizzazioni mentre lo Schermo è aperto
+const EVENTO_FRESCO = 30000; // ms: un evento rivelato da meno di così suona il suo colpo (dopo, è una cosa vecchia)
+const COLPO_FRESCO = 30000;      // ms: un colpo mandato dal pannello suona solo se è arrivato entro questo tempo
+const SUONO_SCADE = 12 * 3600000; // ms: dopo, le scelte a mano del pannello si dimenticano
+const PROVA_URL = {};            // i suoni di prova già generati (blob), per nome
+
+// La pagina e la finestra sopra: la finestrella (pip), il battito dei 5 secondi e la finestra dove gira (timerWin),
+// il riquadro dei volumi aperto o chiuso (resta com'era quando la pagina si ridisegna)
+const SCHERMO = { pip: null, timer: 0, timerWin: null, volumi: false };
+// Il motore dei suoni. strati[s] = { gain, nome, voci: [voce], coda: [brani della scaletta], obiettivo }
+const SUONI = {
+  ctx: null, generale: null, strati: {},
+  elenco: null, elencoDa: '', errore: '', caricando: null,
+  rotti: new Set(),       // i file che non si aprono (mancano o sono rotti): non li riprovo
+  togliTocco: () => {},   // stacca l'attesa del primo tocco (vedi accendiSuoni)
+  acceso: false,          // l'audio è acceso su questo PC
+  inPausa: false,         // spento perché lo Schermo è chiuso: torna da solo quando lo si riapre
+  attesa: false,          // il browser vuole un tocco prima di accendere l'audio
+  provato: false,         // ho già provato a riaccendere da solo (scelta ricordata per la serata)
+  lupoAl: 0,              // quando ululano i prossimi lupi (ms), 0 = nessun lupo in programma
+  eventi: new Set(),      // eventi già sentiti: id e momento della rivelazione
+  ultimoColpo: null, ultimoStato: null,
+  modo: '',               // 'locale' = il pannello sta suonando su questo telefono
+  locale: { ambiente: '', musica: '' },  // cosa ho scelto per questo telefono
+  anteprima: null,        // il volume condiviso che sto trascinando, prima di salvarlo
+  obGenerale: -1, elencoQuando: 0
+};
+
+// L'indirizzo della cartella dei suoni, sempre con la barra in fondo
+function indirizzoSuoni() {
+  const u = String(cfg('suoni-indirizzo', '') || '').trim();
+  if (!u) return new URL('../suoni/', location.href).href;
+  return /\/$/.test(u) ? u : u + '/';
+}
+// I volumi: di base, poi quelli di questo dispositivo, poi (per lo Schermo) quelli condivisi del pannello
+function volumiSuoni(locale) {
+  const qui = IMPOST.suoni && typeof IMPOST.suoni === 'object' ? IMPOST.suoni : {};
+  const comuni = locale ? {} : rigaSuono().volumi;
+  return Object.assign({}, VOLUMI_BASE, IMPOST.url ? qui : comuni, IMPOST.url ? comuni : qui, locale ? {} : SUONI.anteprima);
+}
+const modoProva = () => !!Number(cfg('suoni-prova', 0));
+// da dove vengono i file: la cartella dei suoni oppure il generatore di prova
+function fonteSuoni() { return modoProva() ? 'prova' : indirizzoSuoni(); }
+function nomeSuono(n) { const b = n.replace('citta', 'città').replace(/-/g, ' '); return b.charAt(0).toUpperCase() + b.slice(1); }
+// l'ora del foglio: PC e telefoni possono avere l'orologio sfasato, e l'età di un colpo si misura in secondi
+function oraServer() { return Date.now() + (SYNC.scarto || 0); }
+// Nella v4 ogni scelta scade per conto suo. La vecchia riga resta leggibile
+// senza foglio o in fase di aggiornamento, ma non ne eseguo mai il colpo.
+function rigaSuono() {
+  const t = TAVOLO_AUDIO, a = t.stato;
+  if (!a) {
+    const o = cfg('suono', {}) || {};
+    const viva = o.da && oraServer() - Number(o.da) < SUONO_SCADE;
+    return { blocco: !!viva && !!o.blocco, ambiente: o.ambiente || '', musica: o.musica || '',
+      senzaMusica: !!viva && !!o.senzaMusica, pausa: !!viva && !!o.pausa, volumi: o.volumi || {} };
+  }
+  const scelte = {}, volumi = Object.assign({}, a.volumi);
+  if (a.serata === serataAudio()) Object.entries(a.scelte).forEach(([k,x]) => {
+    if (x.fino > oraServer()) scelte[k] = x.valore;
+  });
+  // Un doppio tocco prima della risposta deve invertire anche una scelta in viaggio.
+  if (!schermoAperto()) t.coda.filter(c => c.serata === a.serata && c.quando + COLPO_FRESCO > oraServer()).forEach(c => {
+    if (c.campo === 'volume') volumi[c.strato] = c.valore;
+    else if (c.campo === 'automatico') { delete scelte.ambiente; delete scelte.musica; }
+    else if (['ambiente','musica','pausa','senzaMusica'].includes(c.campo)) {
+      scelte[c.campo] = c.valore;
+      if (c.campo === 'musica') scelte.senzaMusica = false;
+    }
+  });
+  return { blocco: 'ambiente' in scelte || 'musica' in scelte, ambiente: scelte.ambiente,
+    musica: scelte.musica, senzaMusica: !!scelte.senzaMusica, pausa: !!scelte.pausa, volumi };
+}
+function suoniDisponibili() { return modoProva() || (!!SUONI.elenco && SUONI.elencoDa === fonteSuoni() && SUONI.elenco.file.length > 0); }
+// Chiamata a ogni disegno: legge l'elenco quando serve (se non c'è, riprova al massimo una volta al minuto)
+// e ridisegna se il pannello deve comparire o sparire
+function controllaSuoni() {
+  const S = SUONI;
+  if (S.elenco && S.elencoDa === fonteSuoni() && (S.elenco.file.length || Date.now() - S.elencoQuando < 60000)) return;
+  const prima = suoniDisponibili();   // quello che è appena stato disegnato
+  caricaElencoSuoni(true).then(() => { if (suoniDisponibili() !== prima) ridisegna(); });
+}
+// i file di uno strato con quel nome (le varianti), tolti quelli che non si aprono
+function fileSuoni(strato, nome) { return SUONI.elenco ? SUONI.elenco.file.filter(f => f.strato === strato && f.nome === nome && !SUONI.rotti.has(f.file)) : []; }
+
+// Legge elenco.json (una volta per indirizzo). Sempre dal server, senza la copia vecchia del browser: GitHub Pages
+// la tiene 10 minuti, e un file appena aggiunto non comparirebbe. Gli errori non escono: l'elenco resta vuoto e
+// SUONI.errore dice perché (lo Schermo e i crediti lo mostrano).
+function caricaElencoSuoni(forza) {
+  const S = SUONI, base = fonteSuoni();
+  if (S.elenco && S.elencoDa === base && !forza) return Promise.resolve(S.elenco);
+  // cambiata la fonte (indirizzo o modalità prova): le voci in corso sono dei file di prima, le fermo
+  if (S.ctx && S.elencoDa && S.elencoDa !== base) Object.values(S.strati).forEach(st => { st.voci.slice().forEach(v => fermaVoce(v, 1)); st.nome = ''; st.coda = []; });
+  if (base === 'prova') {
+    // l'elenco di prova si costruisce subito (niente attese: il suono deve poter partire dentro il tocco)
+    const NOMI = { ambiente: ['citta', 'taverna', 'interno', 'tundra', 'lago', 'grotta', 'viaggio-neve'], tempo: ['vento', 'bufera'], notte: ['aurora'],
+      tensione: ['combattimento'], colpi: ['lupi', 'campana', 'corno', 'tuono', 'porta', 'tamburi', 'corvo'],
+      musica: ['esplorazione', 'citta', 'taverna', 'mistero', 'tensione', 'combattimento', 'malinconia'] };
+    if (S.elencoDa !== base || forza) {
+      S.elenco = { versione: 1, generato: '', file: STRATI.flatMap(strato => NOMI[strato].map(nome => (
+        { file: 'prova/' + strato + '/' + nome, strato, nome, durata: strato === 'colpi' ? 1.5 : 8, titolo: 'Suono di prova', prova: true }))) };
+      S.errore = ''; S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear();
+    }
+    return Promise.resolve(S.elenco);
+  }
+  if (S.caricando) return S.caricando;
+  S.caricando = (async () => {
+    try {
+      const r = await fetch(base + 'elenco.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(r.status === 404 ? 'elenco.json non c\'è (' + base + 'elenco.json)' : 'il server risponde ' + r.status);
+      const j = await r.json();
+      // indulgente: strato e nome si ricavano dal percorso se mancano ("ambiente/citta-2.ogg" → ambiente, citta)
+      const file = (Array.isArray(j.file) ? j.file : []).map(f => {
+        const percorso = String(f && f.file || '').replace(/^\/+/, '');
+        const nome = String(f.nome || (percorso.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '').replace(/-\d+$/, ''));
+        return Object.assign({}, f, { file: percorso, strato: String(f.strato || percorso.split('/')[0]), nome, durata: Number(f.durata) || 0 });
+      }).filter(f => f.file && STRATI.includes(f.strato) && f.nome);
+      S.elenco = { versione: j.versione, generato: j.generato || '', file };
+      S.errore = '';
+    } catch (e) {
+      S.elenco = { file: [] };
+      S.errore = e instanceof SyntaxError ? 'elenco.json non è un JSON valido' : e instanceof TypeError ? 'non riesco a leggere ' + base + 'elenco.json (indirizzo sbagliato o senza rete)' : e.message;
+    } finally {
+      S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear(); S.caricando = null;
+    }
+    return S.elenco;
+  })();
+  return S.caricando;
+}
+
+// I segnaposto della modalità prova: un WAV generato al volo (rumore filtrato per ambienti e tempo, toni per i
+// colpi, accordi per la musica), così regole, dissolvenze e comandi si provano senza avere i file veri.
+function suonoDiProva(f) {
+  if (registratoreProtetto()) return '';
+  const chiave = f.strato + '/' + f.nome;
+  if (PROVA_URL[chiave]) return PROVA_URL[chiave];
+  const hz = 22050, n = Math.round(f.durata * hz), dati = new DataView(new ArrayBuffer(44 + n * 2));
+  // quanto è "chiaro" il rumore di ogni ambiente (filtro passa basso: piccolo = cupo, grande = fruscio)
+  const FILTRO = { citta: 0.09, taverna: 0.16, interno: 0.02, tundra: 0.05, lago: 0.35, grotta: 0.012, 'viaggio-neve': 0.6, vento: 0.03, bufera: 0.22 };
+  // la nota di partenza di ogni musica e se l'accordo è minore
+  const ACCORDO = { esplorazione: [220, 0], citta: [262, 0], taverna: [294, 0], mistero: [196, 1], tensione: [165, 1], combattimento: [147, 1], malinconia: [175, 1] };
+  const due = 2 * Math.PI;
+  let basso = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / hz, caso = Math.random() * 2 - 1;
+    let x = 0;
+    if (f.strato === 'ambiente' || f.strato === 'tempo') {
+      const k = FILTRO[f.nome] || 0.1;
+      basso += (caso - basso) * k;
+      x = basso / Math.sqrt(k) * 0.5 * (0.75 + 0.25 * Math.sin(due * t * (f.nome === 'bufera' ? 0.6 : 0.25)));
+    } else if (f.strato === 'notte') x = 0.12 * (Math.sin(due * 330 * t) + Math.sin(due * 495 * t)) * (0.6 + 0.4 * Math.sin(due * 0.25 * t));
+    else if (f.strato === 'tensione') x = 0.7 * Math.sin(due * 62 * t) * Math.exp(-9 * (t % 0.5));
+    else if (f.strato === 'musica') {
+      const [base, minore] = ACCORDO[f.nome] || [220, 0], passo = [1, 1.335, 1.5, 1.122][Math.floor(t / 2) % 4];
+      x = [1, minore ? 1.189 : 1.26, 1.5].reduce((s, q) => s + Math.sin(due * base * passo * q * t), 0) * 0.16 * Math.min(1, (t % 2) * 6, (2 - t % 2) * 6);
+    } else if (f.nome === 'lupi') x = 0.4 * Math.sin(due * (380 * t + 140 * Math.sin(Math.PI * t / 1.5))) * Math.sin(Math.PI * t / 1.5);
+    else if (f.nome === 'campana') x = (0.4 * Math.sin(due * 660 * t) + 0.2 * Math.sin(due * 1781 * t)) * Math.exp(-3 * t);
+    else if (f.nome === 'corno') x = (0.35 * Math.sin(due * 147 * t) + 0.2 * Math.sin(due * 294 * t) + 0.1 * Math.sin(due * 441 * t)) * Math.min(1, t * 5, (1.5 - t) * 4);
+    else if (f.nome === 'tuono') { basso += (caso - basso) * 0.015; x = basso * 6 * Math.exp(-2.2 * t); }
+    else if (f.nome === 'porta') x = caso * 0.8 * (Math.exp(-40 * t) + (t > 0.35 ? Math.exp(-25 * (t - 0.35)) : 0));
+    else if (f.nome === 'tamburi') x = 0.8 * Math.sin(due * 85 * t) * Math.exp(-12 * (t % 0.4));
+    else if (f.nome === 'corvo') x = t % 0.5 < 0.3 ? (0.3 * Math.sin(due * 520 * t) + 0.2 * caso) * Math.abs(Math.sin(due * 28 * t)) : 0;
+    else x = 0.4 * Math.sin(due * 440 * t) * Math.exp(-3 * t);
+    dati.setInt16(44 + i * 2, Math.round(clamp(x, -1, 1) * 30000), true);
+  }
+  // l'intestazione di un WAV mono a 16 bit
+  const testo = (p, s) => { for (let i = 0; i < s.length; i++) dati.setUint8(p + i, s.charCodeAt(i)); };
+  testo(0, 'RIFF'); dati.setUint32(4, 36 + n * 2, true); testo(8, 'WAVEfmt '); dati.setUint32(16, 16, true);
+  dati.setUint16(20, 1, true); dati.setUint16(22, 1, true); dati.setUint32(24, hz, true); dati.setUint32(28, hz * 2, true);
+  dati.setUint16(32, 2, true); dati.setUint16(34, 16, true); testo(36, 'data'); dati.setUint32(40, n * 2, true);
+  return (PROVA_URL[chiave] = URL.createObjectURL(new Blob([dati], { type: 'audio/wav' })));
+}
+
+// ---------------------------------------------------------------------
+// LE REGOLE AUTOMATICHE: dallo stato dell'app, cosa suona (tabella "Regole automatiche in Taverna")
+// ---------------------------------------------------------------------
+// L'ambiente di un luogo: il campo Ambiente, oppure il simbolo sulla mappa, oppure (risalendo) il luogo che lo
+// contiene. Una casa di Bryn Shander senza ambiente suona come la città, finché non le si dà "interno".
+// Senza nessun indizio, la valle: tundra. da = il luogo che ha deciso, come = campo | simbolo | base
+function ambienteDiLuogo(id) {
+  let v = DB.voci[id];
+  for (let giri = 0; v && !v.segreto && !v.eliminato && giri < 12; giri++) {
+    if (v.ambiente && AMBIENTI[v.ambiente]) return { nome: v.ambiente, da: v.id, come: 'campo' };
+    if (AMBIENTE_DA_ICONA[v.icona]) return { nome: AMBIENTE_DA_ICONA[v.icona], da: v.id, come: 'simbolo' };
+    const p = risolvi(v.luogo, 'luogo');
+    if (!p || p === v.id) break;
+    v = DB.voci[p];
+  }
+  return { nome: 'tundra', da: null, come: 'base' };
+}
+// Lo stato sonoro di adesso: il nome che suona su ogni strato ('' = muto), i fattori delle regole sopra ai volumi
+// scelti (la bufera abbassa l'ambiente al 40%...), se ululano i lupi. Legge solo cose pubbliche (posizione, ora,
+// bufera, turni): niente di segreto cambia un suono.
+//   bufera            tempo = bufera; all'aperto l'ambiente scende al 40%, al chiuso la bufera si sente attutita
+//   fuori città       senza bufera: tempo = vento, basso (le raffiche sopra la tundra)
+//   aurora            all'aperto: notte = aurora (il tappeto leggero)
+//   buio di notte     all'aperto, senza bufera, dalle 18 senza luna: lupi lontani ogni 3-6 minuti (colpi)
+//   turni avviati     tensione = combattimento, ambiente a metà, musica di combattimento
+//   musica            città (anche negli interni), taverna, mistero in grotta, esplorazione fuori, malinconia
+//                     nella bufera all'aperto
+//   scelta a mano     (pannello Suoni, "Sul PC / TV") suonano solo l'ambiente e la musica scelti: niente vento,
+//                     aurora né lupi finché non si tocca "Torna automatico". La musica di combattimento porta
+//                     con sé i tamburi della tensione. I colpi e gli eventi suonano lo stesso.
+function statoSonoro() {
+  const qui = posizioneGruppo();
+  const amb = qui ? ambienteDiLuogo(qui) : { nome: 'tundra', da: null, come: 'base' };
+  const aperto = !AL_CHIUSO.includes(amb.nome);
+  const ore = oreCampagna(), luce = luceA(ore), bufera = buferaAttiva(ore), lotta = !!iniziativa().attiva;
+  const strati = { ambiente: amb.nome, tempo: '', notte: '', tensione: '', musica: '' };
+  const fattori = { ambiente: 1, tempo: 1, notte: 1, tensione: 1, musica: 1 };
+  if (bufera) { strati.tempo = 'bufera'; if (aperto) fattori.ambiente = 0.4; else fattori.tempo = 0.35; }
+  else if (aperto && amb.nome !== 'citta') { strati.tempo = 'vento'; fattori.tempo = 0.5; }
+  if (aperto && luce.causa === 'aurora') strati.notte = 'aurora';
+  // la notte vera: dalle 18 (il buio "dopo la penombra" del mattino non conta). Fra le 20 e mezzanotte la luna quasi
+  // piena fa luce (causa 'luna') e da mezzanotte alle 6 c'è l'aurora: lì niente lupi, come dice la tabella
+  const h = ((ore % 24) + 24) % 24, notte = luce.causa === 'notte' && h >= 18;
+  if (lotta) { strati.tensione = 'combattimento'; fattori.ambiente *= 0.5; }
+  strati.musica = lotta ? 'combattimento' : bufera && aperto ? 'malinconia' : amb.nome === 'grotta' ? 'mistero'
+    : amb.nome === 'taverna' ? 'taverna' : amb.nome === 'citta' || amb.nome === 'interno' ? 'citta' : 'esplorazione';
+  let lupi = aperto && notte && !bufera && !lotta;
+  const mano = rigaSuono();
+  if (mano.blocco) {
+    const musica = mano.musica ?? strati.musica;
+    Object.assign(strati, { ambiente: mano.ambiente ?? strati.ambiente, tempo: '', notte: '', tensione: musica === 'combattimento' ? 'combattimento' : '', musica });
+    Object.assign(fattori, { ambiente: strati.tensione ? 0.5 : 1, tempo: 1 });
+    lupi = false;
+  }
+  const musica = strati.musica;   // quella che suonerebbe: serve al pannello anche con la musica spenta
+  if (mano.senzaMusica) strati.musica = '';
+  return { luogo: qui, amb, aperto, bufera, lotta, luce, strati, fattori, lupi, musica, manuale: mano.blocco, pausa: mano.pausa };
+}
+
+// ---------------------------------------------------------------------
+// IL MOTORE DEI SUONI (Web Audio)
+// Ogni file passa da un elemento <audio> collegato al Web Audio (MediaElementSource): si scarica in streaming
+// solo quando serve e non si decodifica tutto in memoria (tre minuti di ambiente decodificati sono circa 60 MB).
+// Ogni voce ha il suo guadagno (le dissolvenze), sotto quello dello strato (volume × regole), sotto il generale.
+// ---------------------------------------------------------------------
+// Accende l'audio: crea il contesto la prima volta e lo fa partire. Chiamata da un tocco ("Accendi i suoni"), oppure
+// da sola se la scelta è ricordata per la serata: se il browser non la lascia partire senza tocco, aspetta il primo
+// tocco su un punto qualunque della pagina (o della finestra sopra) e riprova da lì.
+// locale: chiamata dal pannello Suoni per suonare su questo telefono; non ricorda la scelta per la serata.
+async function accendiSuoni(locale) {
+  if (registratoreProtetto() || (locale ? remotoAudio() || !pannelloAudio() : !schermoAperto())) return false;
+  const S = SUONI, tentativo = ++TAVOLO_AUDIO.tentativo;
+  const valido = () => tentativo === TAVOLO_AUDIO.tentativo && !registratoreProtetto() && schermoAperto();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { avviso('Questo browser non ha le Web Audio API: i suoni non partono'); return false; }
+  if (!S.ctx) {
+    S.ctx = new AC();
+    S.generale = S.ctx.createGain(); S.generale.gain.value = 0; S.generale.connect(S.ctx.destination);
+    STRATI.forEach(s => { const g = S.ctx.createGain(); g.connect(S.generale); S.strati[s] = { gain: g, nome: '', voci: [], coda: [], obiettivo: -1 }; });
+  }
+  if (locale) {
+    // tutto dentro lo stesso tocco, senza attese: i telefoni lasciano partire un audio solo così
+    S.togliTocco();
+    S.ctx.resume().catch(() => { /* resta sospeso */ });
+    S.modo = 'locale'; S.acceso = true; S.inPausa = false;
+    const t = S.ctx.currentTime, g = volumiSuoni(true).generale;
+    S.generale.gain.cancelScheduledValues(t); S.generale.gain.setValueAtTime(g, t); S.obGenerale = g;
+    applicaSuoni();
+    return true;
+  }
+  // resume() senza un tocco a volte non risponde: non lo aspetto più di un attimo
+  try { await Promise.race([S.ctx.resume(), new Promise(ok => setTimeout(ok, 400))]); } catch (e) { /* resta sospeso */ }
+  if (!valido()) return false;
+  if (S.ctx.state !== 'running') {
+    if (!S.attesa) {
+      S.attesa = true;
+      // il primo tocco (o tasto) sulla pagina o sulla finestra sopra riprova; togliTocco lo stacca anche se poi
+      // chi sta al PC preme "Spegni" prima di toccare (sennò il tocco dopo riaccenderebbe i suoni)
+      const doc = [document, SCHERMO.pip && SCHERMO.pip.document].filter(Boolean);
+      const tocco = () => { S.togliTocco(); accendiSuoni(); };
+      S.togliTocco = () => { doc.forEach(d => { d.removeEventListener('pointerdown', tocco, true); d.removeEventListener('keydown', tocco, true); }); S.attesa = false; S.togliTocco = () => {}; };
+      doc.forEach(d => { d.addEventListener('pointerdown', tocco, true); d.addEventListener('keydown', tocco, true); });
+      if (rotta().vista === 'schermo') render();
+    }
+    return false;
+  }
+  const primaVolta = !S.acceso || S.inPausa;
+  S.acceso = true; S.inPausa = false; S.togliTocco();
+  // ricordo la scelta per la serata (o per oggi, senza serata aperta): dopo un ricaricamento riparte da sola
+  const ser = serata();
+  try { localStorage.setItem('taverna.suoni', JSON.stringify({ giorno: oggiISO(), serata: ser ? Number(ser.inizio) : 0 })); } catch (e) { /* niente */ }
+  await caricaElencoSuoni();
+  if (!valido()) return false;
+  prenotaPostoAudio();
+  const t = S.ctx.currentTime;
+  S.generale.gain.cancelScheduledValues(t);
+  S.generale.gain.setValueAtTime(S.generale.gain.value, t);
+  S.obGenerale = rigaSuono().pausa ? 0 : volumiSuoni().generale;
+  S.generale.gain.linearRampToValueAtTime(S.obGenerale, t + (primaVolta ? 1.5 : 0.2));
+  if (rotta().vista === 'schermo') render(); else aggiornaSchermo();
+  return true;
+}
+// La scelta "suoni accesi" vale per la serata aperta o, senza serata, per oggi
+function suoniRicordati() {
+  if (registratoreProtetto()) return false;
+  try {
+    const m = JSON.parse(localStorage.getItem('taverna.suoni') || 'null');
+    const ser = serata();
+    return !!m && (ser ? m.serata === Number(ser.inizio) : !m.serata && m.giorno === oggiISO());
+  } catch (e) { return false; }
+}
+// Spegne tutto sfumando. 'pausa': lo Schermo si è chiuso, l'audio torna da solo quando lo si riapre;
+// 'spento': l'ha chiesto chi sta al PC, e la scelta ricordata si cancella; 'locale': fine dei suoni su questo
+// telefono dal pannello (subito, e se poi si apre lo Schermo vale di nuovo la scelta ricordata)
+function spegniSuoni(come) {
+  const S = SUONI;
+  TAVOLO_AUDIO.tentativo++;
+  if (come !== 'locale') lasciaPostoAudio();
+  if (come === 'pausa') S.inPausa = true;
+  else { S.acceso = false; S.inPausa = false; S.togliTocco(); }
+  if (come === 'spento') try { localStorage.removeItem('taverna.suoni'); } catch (e) { /* niente */ }
+  if (come === 'locale') { S.modo = ''; S.locale = { ambiente: '', musica: '' }; S.provato = false; }
+  S.lupoAl = 0;
+  if (!S.ctx) return;
+  Object.values(S.strati).forEach(st => { st.voci.slice().forEach(v => fermaVoce(v, come === 'pausa' ? DISSOLVENZA : come === 'locale' ? 0.3 : 1)); st.nome = ''; st.coda = []; });
+}
+
+// Il file dopo su uno strato. Musica: la scaletta dell'atmosfera mescolata, e quando è finita la rimescolo senza
+// ripetere subito l'ultimo brano. Gli altri strati: una variante a caso, diversa da quella che sta suonando se ce n'è un'altra.
+function prossimoFile(strato, attuale) {
+  const st = SUONI.strati[strato];
+  const tutti = fileSuoni(strato, st.nome);
+  if (!tutti.length) return null;
+  if (strato === 'musica') {
+    st.coda = st.coda.filter(f => tutti.includes(f));
+    if (!st.coda.length) {
+      st.coda = tutti.slice();
+      for (let i = st.coda.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [st.coda[i], st.coda[j]] = [st.coda[j], st.coda[i]]; }
+      if (attuale && st.coda.length > 1 && st.coda[0].file === attuale.file) st.coda.push(st.coda.shift());
+    }
+    return st.coda.shift();
+  }
+  const altri = tutti.filter(f => !attuale || f.file !== attuale.file);
+  const scelta = altri.length ? altri : tutti;
+  return scelta[Math.floor(Math.random() * scelta.length)];
+}
+function nuovoAudio(f) {
+  if (!audioPermesso()) return null;
+  const el = new Audio();
+  el.crossOrigin = 'anonymous';   // GitHub Pages manda l'intestazione CORS: senza, il Web Audio riceverebbe silenzio
+  el.preload = 'auto';
+  el.src = f.prova ? suonoDiProva(f) : new URL(f.file, indirizzoSuoni()).href;
+  return el;
+}
+// Fa partire un file su uno strato, con il volume che sale in "entra" secondi. Gli strati lunghi fanno da sé il
+// giro: poco prima della fine (durata − GIRO, per la musica − DISSOLVENZA) parte il file dopo e i due si incrociano;
+// 20 secondi prima il file dopo comincia a scaricarsi (pronto), così il giro non ha buchi. Il controllo lo fanno
+// gli eventi del lettore (timeupdate, ended) e, se il browser li rallenta, anche il battito dello Schermo.
+// Un file che manca (o rotto) finisce fra i "rotti" e lo strato passa a un'altra variante, se c'è; se no tace.
+function avviaVoce(strato, f, entra, pronto, evento) {
+  if (!audioPermesso() || (evento && evento.scade <= oraServer())) return null;
+  const S = SUONI, st = S.strati[strato], ctx = S.ctx;
+  const el = pronto || nuovoAudio(f);
+  if (!el) return null;
+  let src;
+  try { src = ctx.createMediaElementSource(el); } catch (e) { return null; }
+  const g = ctx.createGain(), t = ctx.currentTime;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(1, t + Math.max(0.03, entra));
+  src.connect(g); g.connect(st.gain);
+  const voce = { el, src, g, f, strato, nome: st.nome, prossima: null, finita: false, ferma: false };
+  st.voci.push(voce);
+  TAVOLO_AUDIO.voci.add(voce);
+  // play() può essere rifiutato, o restare in attesa del file. Solo playing
+  // con contesto attivo conferma l'avvio. Un caricamento lento viene annullato.
+  if (evento) {
+    let attesa = true;
+    const scadenza = setTimeout(() => {
+      if (!attesa) return;
+      el.muted = true; el.pause(); fermaVoce(voce, 0);
+    }, Math.max(0, evento.scade - oraServer()));
+    voce.esito = esito => {
+      if (!attesa) return;
+      attesa = false; clearTimeout(scadenza);
+      fineColpo(evento, esito);
+    };
+    el.addEventListener('playing', () => {
+      if (!audioPermesso() || ctx.state !== 'running' || rigaSuono().pausa ||
+          evento.scade <= oraServer() || evento.serata !== serataAudio() || !volumiSuoni().colpi || !volumiSuoni().generale) {
+        el.muted = true; el.pause(); fermaVoce(voce, 0); return;
+      }
+      voce.esito('avviato');
+      S.ultimoColpo = { nome: evento.nome, quando: Date.now() };
+    }, { once: true });
+  }
+  const errore = () => {
+    if (voce.ferma) return;
+    if (voce.esito) voce.esito('errore');
+    S.rotti.add(f.file);
+    fermaVoce(voce, 0);
+    if (strato !== 'colpi' && st.nome === voce.nome && !st.voci.length) { const altro = prossimoFile(strato, null); if (altro) avviaVoce(strato, altro, 1.5); }
+    if (rotta().vista === 'schermo') aggiornaSchermo();
+  };
+  if (strato === 'colpi') el.addEventListener('ended', () => fermaVoce(voce, 0));
+  else {
+    const incrocio = strato === 'musica' ? DISSOLVENZA : GIRO;
+    voce.controlla = () => {
+      if (voce.finita || voce.ferma || !audioPermesso()) return;
+      // la durata dell'elenco (ffprobe, esatta) prima di quella del lettore, che senza le richieste a pezzi a volte la stima
+      // (senza nessuna durata il giro si fa alla fine del file, con un attimo di silenzio)
+      const d = Number(f.durata) || (isFinite(el.duration) && el.duration > 0 ? el.duration : 0);
+      const x = d ? Math.min(incrocio, d / 3) : 0.05;   // un file cortissimo: l'incrocio non se lo mangia tutto
+      if (d && !voce.prossima && el.currentTime >= d - x - 20) { const nf = prossimoFile(strato, f); if (nf) voce.prossima = { f: nf, el: nuovoAudio(nf) }; }
+      if ((d && el.currentTime >= d - x) || el.ended) {
+        voce.finita = true;
+        const p = voce.prossima; voce.prossima = null;
+        fermaVoce(voce, x);
+        const nf = p && !S.rotti.has(p.f.file) ? p.f : prossimoFile(strato, f);
+        if (nf) avviaVoce(strato, nf, x, p && p.f === nf ? p.el : null);
+      }
+    };
+    el.addEventListener('timeupdate', voce.controlla);
+    el.addEventListener('ended', voce.controlla);
+  }
+  el.addEventListener('error', errore);
+  if (el.error) { errore(); return null; }
+  const rifiuto = e => {
+    if (voce.ferma) return;
+    if (voce.esito) voce.esito('errore');
+    if (e && e.name === 'NotSupportedError') errore();
+    else fermaVoce(voce, 0);
+  };
+  if (!audioPermesso()) { fermaVoce(voce, 0); return null; }
+  try {
+    const pr = el.play();
+    if (pr && pr.catch) pr.catch(rifiuto);
+  } catch (e) { rifiuto(e); }
+  return voce;
+}
+// Ferma una voce sfumando in "sfuma" secondi, poi libera il lettore
+function fermaVoce(voce, sfuma) {
+  if (voce.ferma) return;
+  if (voce.esito) { voce.esito('interrotto'); voce.el.muted = true; voce.el.pause(); }
+  const S = SUONI, st = S.strati[voce.strato], t = S.ctx.currentTime, s = Math.max(0.03, sfuma);
+  st.voci = st.voci.filter(v => v !== voce);
+  voce.ferma = true;
+  try {
+    voce.g.gain.cancelScheduledValues(t);
+    voce.g.gain.setValueAtTime(voce.g.gain.value, t);
+    voce.g.gain.linearRampToValueAtTime(0, t + s);
+  } catch (e) { /* già staccata */ }
+  if (voce.prossima) { voce.prossima.el.removeAttribute('src'); voce.prossima = null; }
+  setTimeout(() => { TAVOLO_AUDIO.voci.delete(voce); try { voce.el.pause(); voce.el.removeAttribute('src'); voce.el.load(); voce.src.disconnect(); voce.g.disconnect(); } catch (e) { /* niente */ } }, (s + 0.25) * 1000);
+}
+// Un colpo singolo (lupi, campana, corno…): una variante a caso, una volta. false se il file non c'è o l'audio è spento
+function suonaColpo(nome, evento) {
+  const S = SUONI;
+  if (!S.ctx || !audioPermesso()) return false;
+  const tutti = fileSuoni('colpi', nome);
+  if (!tutti.length) return false;
+  if (!avviaVoce('colpi', tutti[Math.floor(Math.random() * tutti.length)], 0.05, null, evento)) return false;
+  if (!evento) S.ultimoColpo = { nome, quando: Date.now() };
+  return true;
+}
+// Porta i suoni allo stato di adesso: è la funzione che chiama tutto il resto (a ogni disegno e ogni 5 secondi).
+// Uno strato che cambia nome sfuma in 4 secondi mentre entra il nuovo; uno strato senza file resta muto.
+// Poi i volumi (scelti × regole), i lupi, i colpi del pannello e quelli degli eventi rivelati. In modo "locale"
+// suona solo quello scelto su questo telefono: niente regole, niente colpi degli altri.
+function applicaSuoni() {
+  const S = SUONI, locale = S.modo === 'locale';
+  const lotta = S.locale.musica === 'combattimento';
+  const stato = locale ? { strati: { ambiente: S.locale.ambiente, tempo: '', notte: '', tensione: lotta ? 'combattimento' : '', musica: S.locale.musica }, fattori: { ambiente: lotta ? 0.5 : 1 } }
+    : statoSonoro();
+  if (!locale) S.ultimoStato = stato;
+  if (!S.ctx || !audioPermesso()) return stato;
+  if (!S.elenco || S.elencoDa !== fonteSuoni()) { caricaElencoSuoni().then(() => { if (S.acceso && !S.inPausa) aggiornaSchermo(); }); if (!S.elenco || S.elencoDa !== fonteSuoni()) return stato; }
+  STRATI.filter(s => s !== 'colpi').forEach(s => {
+    const st = S.strati[s], nome = stato.strati[s] || '';
+    if (st.nome !== nome || (nome && !st.voci.length)) {
+      const cambia = st.nome !== nome;
+      st.voci.slice().forEach(v => fermaVoce(v, DISSOLVENZA));
+      st.nome = nome;
+      if (cambia) st.coda = [];
+      const f = nome ? prossimoFile(s, null) : null;
+      if (f) avviaVoce(s, f, cambia ? DISSOLVENZA : 1.5);
+    } else st.voci.forEach(v => v.controlla && v.controlla());
+  });
+  // i volumi: li tocco solo quando cambiano, con una curva morbida (le regole in 1,5 secondi circa)
+  const v = volumiSuoni(locale), t = S.ctx.currentTime;
+  if (stato.pausa) S.strati.colpi.voci.slice().forEach(voce => fermaVoce(voce, 0));
+  const generale = stato.pausa ? 0 : v.generale;   // la pausa del pannello zittisce tutto senza perdere il posto
+  if (S.obGenerale !== generale) {
+    S.generale.gain.cancelScheduledValues(t); S.generale.gain.setValueAtTime(S.generale.gain.value, t);
+    S.generale.gain.setTargetAtTime(generale, t, 0.1); S.obGenerale = generale;
+  }
+  STRATI.forEach(s => {
+    const obiettivo = clamp(v[s] * (stato.fattori[s] === undefined ? 1 : stato.fattori[s]), 0, 1);
+    if (S.strati[s].obiettivo !== obiettivo) { S.strati[s].gain.gain.setTargetAtTime(obiettivo, t, S.strati[s].obiettivo < 0 ? 0.01 : 0.5); S.strati[s].obiettivo = obiettivo; }
+  });
+  if (locale) return stato;
+  // I colpi del pannello entrano da riceviAudio solo dopo la prenotazione.
+  // i lupi: ogni 3-6 minuti, finché è buio di notte all'aperto
+  const ora = Date.now();
+  if (!stato.lupi || stato.pausa) S.lupoAl = 0;
+  else if (!S.lupoAl) S.lupoAl = ora + (180 + Math.random() * 180) * 1000;
+  else if (ora >= S.lupoAl) { suonaColpo('lupi'); S.lupoAl = ora + (180 + Math.random() * 180) * 1000; }
+  // un evento rivelato (o, se era già pubblico, segnato avvenuto): un colpo, una volta sola e solo se è fresco.
+  // ultimo.il è l'ora vera del tocco del Master. In città la campana, fuori il corno.
+  eventiProgrammati().filter(e => !e.segreto && e.ultimo && e.ultimo.esito === 'avvenuto' && Number(e.ultimo.il)).forEach(e => {
+    const k = e.id + '|' + e.ultimo.il;
+    if (S.eventi.has(k) || ora - Number(e.ultimo.il) >= EVENTO_FRESCO || Number(e.ultimo.il) > ora + 3000) return;
+    S.eventi.add(k);
+    setTimeout(() => S.eventi.delete(k), EVENTO_FRESCO + 4000);
+    // Anche gli eventi automatici resistono a un ricaricamento dello Schermo.
+    try {
+      const chiave = 'taverna.eventiAudio';
+      const visti = JSON.parse(localStorage.getItem(chiave) || '[]').filter(x => x.fino > ora);
+      if (visti.some(x => x.k === k)) return;
+      visti.push({ k, fino: ora + EVENTO_FRESCO + 4000 });
+      localStorage.setItem(chiave, JSON.stringify(visti.slice(-80)));
+    } catch (e) { /* deduplica in memoria */ }
+    if (!stato.pausa) suonaColpo(['citta', 'taverna', 'interno'].includes(stato.amb.nome) ? 'campana' : 'corno');
+  });
+  return stato;
+}
+
+// ---------------------------------------------------------------------
+// LA PAGINA SCHERMO
+// ---------------------------------------------------------------------
+// Lo stato della valle, solo pubblico: è la parte che va sulla TV (nella pagina e nella finestra sopra).
+// Il filtro è esplicito (pubblico), perché il PC della TV può essere quello del Master.
+function contenutoSchermo() {
+  const pubblico = r => !!r && !r.eliminato && !r.segreto;
+  const nomeLuogo = id => { const v = DB.voci[risolvi(id, 'luogo') || id]; return pubblico(v) ? v.nome : ''; };
+  const ore = oreCampagna(), cal = calendario(ore), luce = luceA(ore);
+  const qui = posizioneGruppo();
+  let sx = `<div class="sc-testa luce-${luce.tipo}"><div class="sc-ora">${esc(testoOra(ore))}</div>
+    <div class="sc-luce"><strong>${esc(luce.testo)}</strong><span>${esc(luce.perche)}</span>
+    <span class="fioco">${esc(['Giorno ' + cal.giorno, cal.harptos, qui ? nomeLuogo(qui) : ''].filter(Boolean).join(' · '))}</span></div></div>`;
+  if (buferaAttiva(ore)) {
+    const b = cfg('bufera', null);
+    const fine = b && b.oraInizio !== undefined && b.oraInizio !== '' && Number(b.ore) ? Number(b.oraInizio) + Number(b.ore) : null;
+    sx += `<div class="sc-bufera">${ico('neve')}<div><strong>Bufera${fine !== null ? ' fino alle ' + esc(testoOra(fine)) : ' in corso'}</strong>
+      <span>Si vede a 9 metri, si sente a 30. Fiamme spente, tracce cancellate.</span></div></div>`;
+  }
+  // i compagni: il freddo (lo stesso conto della valle), l'indebolimento con il suo effetto, l'acqua gelida
+  const pgs = personaggi().filter(pubblico);
+  const righe = pgs.map(p => {
+    const abiti = p.abiti || 'asciutti', ind = clamp(Number(p.indebolimento) || 0, 0, 6);
+    const ogg = oggettoControFreddo(p);
+    // frasi corte, con la cosa che conta per prima: nella finestrella in un angolo si leggono da lontano
+    let freddo = 'al sicuro, abiti asciutti', cls = 'fioco';
+    if (razzaAdattataAlFreddo(p)) freddo = 'adattato al freddo';
+    else if (ogg) freddo = 'resiste al freddo' + (pubblico(ogg) ? ': ' + ogg.nome : '');
+    else if (abiti !== 'asciutti') { freddo = 'tira ogni ora all\'aperto: ' + (abiti === 'bagnati' ? 'abiti bagnati' : 'senza abiti pesanti'); cls = 'cera'; }
+    let acqua = '';
+    if (Number(p.acqua)) {
+      const min = Math.floor((Date.now() - Number(p.acqua)) / 60000), regge = ogg ? 0 : Number(p.cosPunteggio) || 0;
+      acqua = `<span class="${regge && min >= regge ? 'cera' : 'lanterna'}">in acqua gelida da ${min} min${ogg ? ', resiste' : regge ? ' su ' + regge : ''}</span>`;
+    }
+    return `<li class="sc-pg">${sigillo(p, 'sigillo--piccolo')}<div><strong>${esc(p.nome)}</strong><span class="${cls}">${esc(freddo)}</span>
+      ${ind ? `<span class="cera">Indebolimento ${ind}: ${esc(INDEBOLIMENTO[ind])}</span>` : ''}${acqua}</div></li>`;
+  });
+  // a tutto schermo: a sinistra l'ora, la bufera, gli orologi e gli eventi; a destra il freddo. Nella finestrella
+  // stretta le due colonne si sciolgono e il freddo sale subito dopo la bufera (order nel CSS)
+  const dx = righe.length ? `<section class="sc-blocco sc-freddo"><h2>Il freddo</h2><ul class="sc-lista">${righe.join('')}</ul></section>` : '';
+  const oro = orologi().filter(o => !o.segreto);
+  if (oro.length) sx += `<section class="sc-blocco sc-orologi"><h2>Orologi</h2><ul class="sc-lista">${oro.map(o =>
+    `<li class="sc-orologio">${cerchioOrologio(o, 24)}<div><strong>${esc(o.nome)}</strong><span class="fioco">${o.pieni} su ${o.spicchi}${o.luogo && nomeLuogo(o.luogo) ? ' · ' + esc(nomeLuogo(o.luogo)) : ''}</span></div></li>`).join('')}</ul></section>`;
+  const evt = eventiProgrammati().filter(e => !e.segreto && eventoInVista(e));
+  if (evt.length) sx += `<section class="sc-blocco sc-eventi"><h2>Eventi</h2><ul class="sc-lista">${evt.map(e => {
+    const quando = e.stato === 'attivo' ? testoMomento(e.quando, true) : 'è successo ' + testoMomento(Number((e.ultimo || {}).quando) || e.quando, true);
+    return `<li class="sc-evento">${ico('evento')}<div><strong>${esc(e.nome)}</strong><span class="fioco">${esc(quando)}${e.luogo && nomeLuogo(e.luogo) ? ' · ' + esc(nomeLuogo(e.luogo)) : ''}</span></div></li>`;
+  }).join('')}</ul></section>`;
+  return `<div class="sc-dentro"><div class="sc-sx">${sx}</div><div class="sc-dx">${dx}</div></div>`;
+}
+
+// Il riquadro "Suona adesso" sotto lo Schermo (solo nella pagina, non nella finestra sopra): cosa sceglierebbero
+// le regole e se il file c'è. Serve anche per provare prima che la cartella dei suoni sia pronta.
+// Niente nomi segreti: il luogo si nomina solo se è pubblico.
+function pannelloSuona(stato) {
+  const S = SUONI;
+  const vLuogo = stato.amb.da && DB.voci[stato.amb.da];
+  const daLuogo = vLuogo && !vLuogo.segreto && !vLuogo.eliminato ? vLuogo.nome : 'il luogo del gruppo';
+  const origine = stato.manuale ? 'scelto a mano' : stato.amb.come === 'campo' ? 'campo Ambiente di ' + daLuogo : stato.amb.come === 'simbolo' ? 'simbolo di ' + daLuogo + ' sulla mappa' : 'nessun luogo dice altro: la valle';
+  const audio = registratoreProtetto() ? 'bloccati' : !S.acceso ? 'spenti' : S.inPausa ? 'in pausa' : !uscitaPC() ? 'in attesa del PC' : 'accesi';
+  const conElenco = !!S.elenco && S.elencoDa === fonteSuoni();
+  const riga = s => {
+    const nome = s === 'colpi' ? '' : stato.strati[s];
+    if (s === 'colpi') {
+      const c = S.ultimoColpo;
+      return `<li><b>${NOMI_STRATI[s]}</b> ${stato.lupi ? 'lupi lontani' + (S.lupoAl ? ' fra ' + Math.max(1, Math.round((S.lupoAl - Date.now()) / 60000)) + ' min' : '') : 'nessuno in programma'}${c ? ` <span class="fioco">· l'ultimo: ${esc(c.nome)} alle ${esc(dataOra(c.quando))}</span>` : ''}</li>`;
+    }
+    if (!nome) return `<li><b>${NOMI_STRATI[s]}</b> <span class="fioco">niente</span></li>`;
+    const bello = nomeSuono(nome);
+    const ci = conElenco ? fileSuoni(s, nome).length : -1;
+    const suona = (S.strati[s] && S.strati[s].voci || []).slice(-1)[0];
+    return `<li><b>${NOMI_STRATI[s]}</b> ${esc(bello)}${s === 'ambiente' ? ` <span class="fioco">(${esc(origine)})</span>` : ''}
+      ${ci === 0 ? ` <span class="lanterna">manca ${esc(s + '/' + nome)}-1.ogg</span>` : suona && suona.f.titolo ? ` <span class="fioco">· ${esc(suona.f.titolo)}</span>` : ''}</li>`;
+  };
+  return `<h2 class="t3">Suona adesso <span class="fioco piccolo">suoni ${audio}</span></h2>
+    ${stato.pausa ? '<p class="avviso-carico piccolo">In pausa dal pannello Suoni. <button class="btn btn--piccolo btn--in-riga" data-a="sch-pausa">Riprendi</button></p>' : ''}
+    ${stato.manuale ? '<p class="avviso-carico piccolo">Scelta a mano dal pannello Suoni: le regole aspettano. <button class="btn btn--piccolo btn--in-riga" data-a="sch-auto">Torna automatico</button></p>' : ''}
+    ${modoProva() ? '<p class="lanterna piccolo">Modalità prova: suoni finti, generati dal browser.</p>' : ''}
+    <ul class="sc-suona-lista">${STRATI.map(riga).join('')}</ul>
+    <p class="fioco piccolo">${conElenco ? (S.errore ? `<span class="lanterna">${esc(S.errore)}</span>` : `${S.elenco.file.length} file nell'elenco${S.elenco.generato ? ', generato il ' + esc(S.elenco.generato) : ''}`) : 'L\'elenco dei suoni si legge quando li accendi'}
+      · <span class="tronca-url">${esc(fonteSuoni())}</span> <button class="btn btn--testo btn--piccolo btn--in-riga" data-a="sch-rileggi">Rileggi l'elenco</button></p>`;
+}
+
+function vistaSchermo() {
+  const S = SUONI, pipOk = 'documentPictureInPicture' in window;
+  const v = volumiSuoni();
+  const tastoSuoni = registratoreProtetto() ? '<span class="lanterna">Registratore protetto</span>' : S.acceso ? `<button class="btn btn--piccolo" data-a="sch-spegni">${ico('muto')}Spegni i suoni</button>`
+    : `<button class="btn btn--primario btn--piccolo" data-a="sch-accendi">${ico('suono')}Accendi i suoni</button>`;
+  const tastoFinestra = SCHERMO.pip ? `<button class="btn btn--piccolo" data-a="sch-finestra-chiudi">${ico('chiudi')}Chiudi la finestra sopra</button>`
+    : pipOk ? `<button class="btn btn--piccolo" data-a="sch-finestra">${ico('finestra')}Finestra sopra</button>` : '';
+  const affianca = `<p>Con la mappa di D&amp;D Beyond in un'altra finestra: su questa <b>Win+←</b>, su quella di D&amp;D Beyond <b>Win+→</b>, poi trascinate il bordo in mezzo per stringere lo Schermo. Su Windows 11 c'è anche <b>Win+Z</b>: scegliete la disposizione con una colonna stretta e mettete qui lo Schermo.</p>
+    <p>La pagina si legge sia stretta sia a tutto schermo: i caratteri crescono con la finestra.</p>`;
+  return `<div class="schermo-pagina">
+    <div class="sc-comandi">${tastoFinestra}${tastoSuoni}<a class="btn btn--testo btn--piccolo" href="#/crediti-suoni">Crediti dei suoni</a><a class="btn btn--testo btn--piccolo" href="#/home">${ico('indietro')}Esci</a></div>
+    <div id="audio-stato" role="status" class="piccolo"></div>
+    ${S.attesa ? '<p class="avviso-carico piccolo">Il browser accende i suoni solo dopo un tocco: toccate un punto qualunque della pagina.</p>' : ''}
+    ${SCHERMO.pip ? '<p class="fioco piccolo sc-nota">Lo Schermo è anche nella finestra sopra. Questa pagina tiene i comandi: lasciatela aperta, anche dietro D&amp;D Beyond.</p>' : ''}
+    ${pipOk ? '' : `<div class="avviso-carico sc-affianca"><strong>Questo browser non ha la finestra sopra</strong> (serve Chrome o Edge da PC). Affiancate le finestre:${affianca}</div>`}
+    <div class="schermo" id="schermo-stato"></div>
+    <section class="sc-suona" id="schermo-suona"></section>
+    <details class="aiuto sc-volumi"${SCHERMO.volumi ? ' open' : ''}><summary data-a="sch-volumi">Volumi</summary>
+      <div class="sc-cursori">${['generale'].concat(STRATI).map(k => `<label><span>${k === 'generale' ? 'Generale' : NOMI_STRATI[k]}</span>
+        <input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-a="sch-volume" data-dove="tv" data-k="${k}"><b>${Math.round(v[k] * 100)}</b></label>`).join('')}</div>
+      <p class="fioco piccolo">Sono gli stessi del pannello Suoni ("Sul PC / TV"): si spostano da qui o dai telefoni. Le regole li abbassano da sole quando serve (la bufera all'aperto porta l'ambiente al 40%, il combattimento a metà).</p></details>
+    ${pipOk ? `<details class="aiuto"><summary>Senza la finestra sopra: affiancare le finestre</summary><div class="lettura">${affianca}</div></details>` : ''}
+  </div>`;
+}
+
+// La finestrella sempre in primo piano. Copio lo <style> dell'app e i caratteri; dentro va solo lo stato (lo scrive
+// aggiornaSchermo), più un tasto piccolo per i suoni. I tocchi nella finestrella non arrivano al gestore della pagina:
+// le do il suo, per le sole azioni sch-*. Quando si chiude torna tutto nella pagina.
+async function apriFinestraSopra() {
+  if (!('documentPictureInPicture' in window)) { avviso('Questo browser non ha la finestra sopra: affiancate le finestre'); return; }
+  if (SCHERMO.pip) { try { SCHERMO.pip.focus(); } catch (e) { /* niente */ } return; }
+  let w;
+  try { w = await documentPictureInPicture.requestWindow({ width: 380, height: 480 }); }
+  catch (e) { avviso('Il browser non ha aperto la finestra sopra: ' + e.message); return; }
+  document.querySelectorAll('style, link[rel="stylesheet"]').forEach(n => w.document.head.appendChild(n.cloneNode(true)));
+  w.document.title = cfg('campagna', 'Taverna') + ' · Schermo';
+  w.document.documentElement.lang = 'it';
+  w.document.body.className = 'finestra-sopra';
+  w.document.body.innerHTML = '<div class="schermo" id="schermo-pip"></div><div class="sc-pip-piede" id="schermo-pip-piede"></div>';
+  w.document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && el.dataset.a.indexOf('sch-') === 0) azioneSchermo(el.dataset.a, el); });
+  w.addEventListener('pagehide', () => { if (SCHERMO.pip === w) { SCHERMO.pip = null; render(); } });
+  SCHERMO.pip = w;
+  render();
+}
+
+// Scrive lo Schermo dove serve (pagina e finestra sopra), solo se è cambiato, e porta i suoni allo stato di adesso.
+// Chiamata dopo ogni disegno (dopoRender, anche fuori dallo Schermo) e dal battito. Tiene anche il timer dei 5 secondi:
+// gira nella finestra sopra quando c'è, perché Chrome rallenta i timer di una scheda che sta dietro (fino a uno al
+// minuto) e quella della finestra sopra invece è in vista. Fuori dallo Schermo e senza finestra: timer fermo e
+// suoni in pausa (tornano da soli quando si riapre).
+function aggiornaSchermo() {
+  const S = SUONI;
+  const aperto = schermoAperto();
+  if (registratoreProtetto() && (S.acceso || S.ctx || S.attesa)) fermaRegistratoreAudio();
+  battitoAudio();
+  // i suoni di questo telefono vivono solo sulla scheda Suoni: uscendo (o passando alla TV) tacciono
+  const sulPannello = pannelloAudio();
+  if (S.modo === 'locale' && (aperto || !sulPannello || IMPOST.suoniDove === 'tv')) {
+    if (remotoAudio()) silenzioAudio();
+    spegniSuoni('locale');
+  }
+  const w = SCHERMO.pip || window;
+  if (SCHERMO.timer && (!aperto || SCHERMO.timerWin !== w)) { try { SCHERMO.timerWin.clearInterval(SCHERMO.timer); } catch (e) { /* finestra chiusa */ } SCHERMO.timer = 0; }
+  if (!aperto) {
+    if (S.attesa) { S.togliTocco(); S.provato = false; }   // il tocco sul pannello non deve accendere lo Schermo
+    if (S.modo === 'locale') applicaSuoni();
+    else if (S.acceso && !S.inPausa) spegniSuoni('pausa');
+    return;
+  }
+  if (!SCHERMO.timer) {
+    SCHERMO.timerWin = w;
+    // il battito: le novità dal foglio (lo stesso "dal" di sempre) e poi lo Schermo (i minuti in acqua, i suoni)
+    SCHERMO.timer = w.setInterval(() => { if (!SYNC.inCorso) sincronizza(); aggiornaSchermo(); }, SCHERMO_OGNI);
+  }
+  if (SUONI.acceso && !registratoreProtetto()) {
+    SUONI.inPausa = false;
+    if (SUONI.ctx?.state === 'running') prenotaPostoAudio();
+  } else if (!SUONI.acceso && !SUONI.provato && suoniRicordati()) { SUONI.provato = true; accendiSuoni(); }
+  const stato = applicaSuoni();
+  const metti = (doc, id, html) => { const el = doc && doc.getElementById(id); if (el && el._html !== html) { el.innerHTML = html; el._html = html; } };
+  const contenuto = contenutoSchermo();
+  metti(document, 'schermo-stato', contenuto);
+  metti(document, 'schermo-suona', pannelloSuona(stato));
+  if (SCHERMO.pip) {
+    metti(SCHERMO.pip.document, 'schermo-pip', contenuto);
+    const S = SUONI, acceso = S.acceso && !S.attesa;
+    metti(SCHERMO.pip.document, 'schermo-pip-piede', registratoreProtetto() ? 'Registratore protetto' : `<button class="btn-icona btn-icona--mini" data-a="${acceso ? 'sch-spegni' : 'sch-accendi'}" aria-label="${acceso ? 'Spegni i suoni' : 'Accendi i suoni'}">${ico(acceso ? 'suono' : 'muto')}</button>
+      <span class="fioco">${acceso ? esc([stato.strati.ambiente, stato.strati.tempo, stato.strati.musica ? 'musica ' + stato.strati.musica : ''].filter(Boolean).join(' · ').replace(/citta/g, 'città').replace('-', ' ')) : S.attesa ? 'toccate qui per i suoni' : 'suoni spenti'}</span>`);
+  }
+}
+
+// I crediti: tutto quello che c'è in elenco.json, strato per strato, con titolo, autore, fonte e licenza
+// (CC BY chiede il nome dell'autore: è qui che si legge). La licenza e la fonte diventano link solo se sono indirizzi web.
+function vistaCreditiSuoni() {
+  const S = SUONI, base = indirizzoSuoni();
+  let h = `<div class="testa-vista"><h1 class="t1">Crediti dei suoni</h1><div class="azioni"><a class="btn btn--testo btn--piccolo" href="#/schermo">${ico('schermo')}Schermo</a></div></div>`;
+  if (modoProva()) return h + '<p class="lettura">Modalità prova accesa: i suoni sono segnaposto generati dal browser, senza crediti. Si spegne in <a href="#/impostazioni">Impostazioni</a>, Schermo e suoni.</p>';
+  if (!S.elenco || S.elencoDa !== base) {
+    caricaElencoSuoni().then(() => { if (rotta().vista === 'crediti-suoni') render(); });
+    return h + '<p class="fioco">Leggo l\'elenco dei suoni…</p>';
+  }
+  if (S.errore) return h + `<p class="avviso-carico">Non trovo i suoni: ${esc(S.errore)}.</p><p class="fioco piccolo">Indirizzo: ${esc(base)}. Si cambia in <a href="#/impostazioni">Impostazioni</a>, Schermo e suoni.</p>`;
+  const tutti = S.elenco.file;
+  const licenze = [...new Set(tutti.map(f => String(f.licenza || '').trim()).filter(Boolean))];
+  h += `<p class="lettura">Ambienti, effetti e musica che suonano sullo Schermo. Solo materiale con licenza libera (CC0 o CC BY): per i file CC BY il credito qui sotto è obbligatorio.</p>
+    <p class="fioco piccolo">${tutti.length} file${S.elenco.generato ? ', elenco generato il ' + esc(S.elenco.generato) : ''}${licenze.length ? ' · licenze: ' + esc(licenze.join(', ')) : ''}.</p>`;
+  if (!tutti.length) return h + '<p class="vuoto">L\'elenco è vuoto.</p>';
+  const web = u => /^https?:\/\//i.test(String(u || '').trim());
+  const linkLicenza = l => {
+    const m = String(l || '').match(/CC[\s-]?BY(?:[\s-]?(SA))?[\s-]*(\d\.\d)/i);
+    if (m) return `https://creativecommons.org/licenses/by${m[1] ? '-sa' : ''}/${m[2]}/`;
+    return /CC0|pubblico dominio|public domain/i.test(String(l || '')) ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '';
+  };
+  STRATI.forEach(s => {
+    const qui = tutti.filter(f => f.strato === s);
+    if (!qui.length) return;
+    h += `<section class="sezione"><h2>${NOMI_STRATI[s]} <span class="conta">${qui.length}</span></h2><ul class="lista">${qui.map(f => {
+      const lic = String(f.licenza || '').trim(), ll = linkLicenza(lic);
+      const sotto = [f.autore ? 'di ' + esc(f.autore) : '', lic ? (ll ? `<a href="${esc(ll)}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)) : '<span class="lanterna">senza licenza nei crediti</span>',
+        f.fonte ? (web(f.fonte) ? `<a href="${esc(String(f.fonte).trim())}" target="_blank" rel="noopener">fonte</a>` : esc(f.fonte)) : ''].filter(Boolean).join(' · ');
+      return `<li class="riga"><div class="corpo"><div class="tit">${esc(f.titolo || f.nome)}</div><div class="sub">${sotto}</div><div class="sub">${esc(f.file)}${f.durata ? ' · ' + esc(durata(f.durata * 1000).replace(/^00:/, '')) : ''}</div></div></li>`;
+    }).join('')}</ul></section>`;
+  });
+  return h;
+}
+
+// ---------------------------------------------------------------------
+// IL PANNELLO SUONI (scheda di Stasera, vedi in cima al file)
+// ---------------------------------------------------------------------
+function sezioneSuoni() {
+  const S = SUONI;
+  const schermoQui = !!SCHERMO.pip, tv = remotoAudio();
+  const protetto = registratoreProtetto();
+  if (modoProva()) caricaElencoSuoni();
+  const pronto = suoniDisponibili();
+  const mano = rigaSuono(), stato = tv ? statoSonoro() : null;
+  const scelto = tv ? { ambiente: stato.strati.ambiente, musica: stato.strati.musica } : S.locale;
+  const nomi = strato => [...new Set((pronto ? S.elenco.file : []).filter(f => f.strato === strato).map(f => f.nome))];
+  const chip = (azione, n, testo, on) => `<button class="chip chip--tasto${on ? ' on' : ''}" data-a="${azione}" data-n="${esc(n)}" aria-pressed="${on}">${esc(testo)}</button>`;
+  const blocco = (titolo, azione, strato, acceso) => { const l = nomi(strato); return l.length ? `<section class="sezione"><h2>${titolo}</h2><div class="chips">${l.map(n => chip(azione, n, nomeSuono(n), acceso === n)).join('')}</div></section>` : ''; };
+
+  let h = pulsanteRegistratore();
+  if (!pronto) h += '<p class="fioco piccolo">Qui non c’è ancora niente da suonare. Controlla l’elenco o la modalità prova nelle <a href="#/impostazioni">impostazioni</a>.</p>';
+  if (modoProva()) h += '<p class="avviso-carico piccolo">Modalità prova · suoni generati dal browser.</p>';
+  if (!schermoQui && !protetto) {
+    h += `<div class="chips" role="group" aria-label="Dove suona">${chip('sch-dove', 'qui', 'Su questo telefono', !tv)}${chip('sch-dove', 'tv', 'Sul PC / TV', tv)}</div>
+      <p class="fioco piccolo">${tv ? 'Qui resta tutto muto. Il suono esce dal PC scelto.' : 'Suona solo qui. Uscendo da questa scheda tutto tace.'}</p>`;
+    const ser = serata();
+    if (!tv && ser && !ser.fine && !registrazioneSerata(ser).inPausa) h += '<p class="avviso-carico piccolo">La serata sta registrando. Se registri qui, attiva la protezione prima di ascoltare.</p>';
+  }
+  // Gli esiti si aggiornano sotto i colpi: non spostano i tasti durante un secondo tocco.
+  const colpi = nomi('colpi');
+  if (colpi.length) h += `<section class="sezione"><h2>Colpi</h2><div class="azioni">${colpi.map(n => `<button class="btn btn--piccolo" data-a="sch-colpo" data-n="${esc(n)}">${esc(nomeSuono(n))}</button>`).join('')}</div></section>`;
+  if (tv) h += '<div id="audio-esiti" role="status" aria-live="polite"></div>' + comandiPC();
+  if (tv) h += `<div class="azioni">${mano.blocco ? '<button class="btn btn--primario btn--piccolo" data-a="sch-auto">Torna automatico</button>' : ''}
+      <button class="btn btn--piccolo" data-a="sch-pausa">${mano.pausa ? ico('suono') + 'Riprendi audio' : ico('pausa') + 'Pausa audio'}</button></div>
+    <p class="piccolo ${mano.blocco || mano.pausa ? 'lanterna' : 'fioco'}">${mano.pausa ? 'In pausa. Il PC tace.' : mano.blocco ? 'A mano: le regole aspettano.' : 'Automatico: segue il gioco. Toccando un ambiente o una musica passi a mano.'}</p>`;
+  else if (S.modo === 'locale') h += `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-ferma">${ico('muto')}Ferma tutto</button></div>`;
+
+  h += blocco('Ambiente', 'sch-amb', 'ambiente', scelto.ambiente) + blocco('Musica', 'sch-mus', 'musica', scelto.musica);
+  if (tv) h += `<label class="interruttore"><span>Musica sul PC</span><input type="checkbox" data-a="sch-musica" ${mano.senzaMusica ? '' : 'checked'}></label>`;
+
+  // i volumi: quelli dello Schermo (condivisi) oppure quelli di questo telefono
+  const v = tv ? (schermoQui ? volumiSuoni() : Object.assign({}, VOLUMI_BASE, mano.volumi)) : volumiSuoni(true);
+  h += `<details class="aiuto sc-volumi"${SCHERMO.volumi ? ' open' : ''}><summary data-a="sch-volumi">Volumi ${tv ? 'del PC' : 'di questo telefono'}</summary>
+    <div class="sc-cursori">${(tv ? ['generale'].concat(STRATI) : ['generale', 'ambiente', 'colpi', 'musica']).map(k => `<label><span>${k === 'generale' ? 'Generale' : NOMI_STRATI[k]}</span>
+      <input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-a="sch-volume" data-dove="${tv ? 'tv' : 'qui'}" data-k="${k}"><b>${Math.round(v[k] * 100)}</b></label>`).join('')}</div></details>`;
+  return h;
+}
+
+// Le azioni dello Schermo e del pannello Suoni (tasti sch-* nella pagina e nella finestra sopra, i cursori)
+function azioneSchermo(a, el) {
+  const S = SUONI, tv = remotoAudio(), n = el && el.dataset.n;
+  if (registratoreProtetto() && (a === 'sch-accendi' || (a === 'sch-dove' && n === 'qui') || el?.dataset.dove === 'qui')) return;
+  switch (a) {
+    case 'sch-registratore': proteggiRegistratore(); break;
+    case 'sch-dove': IMPOST.suoniDove = n; salvaLocale('impost'); ridisegna(); break;
+    case 'sch-colpo':
+      if (tv) {
+        comandoAudio('colpo', n);
+      } else {
+        const nuovo = S.modo !== 'locale';
+        accendiSuoni(true); suonaColpo(n);
+        if (nuovo) ridisegna();   // compare "Ferma tutto"
+      }
+      break;
+    case 'sch-amb': case 'sch-mus': {
+      const k = a === 'sch-amb' ? 'ambiente' : 'musica';
+      if (tv) {
+        // passando a mano tengo quello che suona adesso sull'altra riga; ritoccare la scelta la spegne
+        const mano = rigaSuono(), stato = statoSonoro();
+        const scelta = mano.blocco && mano[k] === n && !(k === 'musica' && mano.senzaMusica) ? '' : n;
+        comandoAudio(k, scelta, { base: k === 'ambiente' ? stato.musica : stato.strati.ambiente });
+      } else {
+        S.locale[k] = S.locale[k] === n ? '' : n;
+        accendiSuoni(true);
+      }
+      ridisegna();
+      break;
+    }
+    case 'sch-ferma': spegniSuoni('locale'); ridisegna(); break;
+    case 'sch-auto': comandoAudio('automatico', true); ridisegna(); break;
+    case 'sch-pausa': comandoAudio('pausa', !rigaSuono().pausa); ridisegna(); break;
+    case 'sch-musica': comandoAudio('senzaMusica', !el.checked); el.blur(); ridisegna(); break;
+    case 'sch-finestra': apriFinestraSopra(); break;
+    case 'sch-finestra-chiudi': if (SCHERMO.pip) SCHERMO.pip.close(); break;
+    case 'sch-accendi': SUONI.provato = true; accendiSuoni(); break;
+    case 'sch-spegni': spegniSuoni('spento'); if (rotta().vista === 'schermo') render(); else aggiornaSchermo(); break;
+    case 'sch-rileggi': caricaElencoSuoni(true).then(() => { avviso(SUONI.errore ? 'Elenco dei suoni: ' + SUONI.errore : 'Elenco riletto: ' + SUONI.elenco.file.length + ' file'); aggiornaSchermo(); }); break;
+    // il click arriva prima che il riquadro si apra o si chiuda: lo stato nuovo è il contrario di quello di adesso
+    case 'sch-volumi': SCHERMO.volumi = !el.parentElement.open; break;
+    // mentre si trascina: sul telefono vale e si salva subito; per la TV è un'anteprima, si scrive al rilascio
+    case 'sch-volume': case 'sch-volume-fine': {
+      const k = el.dataset.k, val = clamp(Number(el.value) / 100, 0, 1);
+      if (el.nextElementSibling) el.nextElementSibling.textContent = Math.round(val * 100);
+      if (el.dataset.dove === 'qui' || (!IMPOST.url && !registratoreProtetto() && schermoAperto())) { IMPOST.suoni = Object.assign({}, IMPOST.suoni || {}, { [k]: val }); salvaLocale('impost'); }
+      else if (a === 'sch-volume' && !registratoreProtetto()) S.anteprima = Object.assign({}, S.anteprima, { [k]: val });
+      else if (a === 'sch-volume-fine') { S.anteprima = null; comandoAudio('volume', val, { strato: k }); }
+      if (a === 'sch-volume-fine') el.blur();   // sennò l'app pensa che stia scrivendo e non ridisegna più
+      if (S.ctx && S.acceso && !S.inPausa) applicaSuoni();
+      break;
+    }
+  }
+}
+
+// =====================================================================
 // 8. STASERA (AL TAVOLO) E NELLA VALLE
 // ---------------------------------------------------------------------
 // Strumenti per la serata e per Icewind Dale, tutti nella vista #/stasera (prima #/tavolo, che funziona ancora):
@@ -8482,7 +9792,8 @@ function salvaConducente(f) {
 // e Manuale del Giocatore): le tabelle del Master (incontri, meteo…) le scrive lui in Regia e restano segrete.
 // =====================================================================
 // Le schede di Stasera, in quest'ordine (testaSezione in 2-viste.js). minore: in fondo e in grigio;
-// master: solo con la chiave del Master (né nella barra delle schede né nei tasti della Home per gli altri)
+// master: solo con la chiave del Master (né nella barra delle schede né nei tasti della Home per gli altri);
+// Suoni resta raggiungibile anche senza elenco, per proteggere il registratore.
 const SEZIONI_TAVOLO = {
   valle: { nome: 'La valle', ico: 'neve' },
   viaggio: { nome: 'Viaggio', ico: 'slitta' },
@@ -8490,6 +9801,7 @@ const SEZIONI_TAVOLO = {
   date: { nome: 'Date', ico: 'orologio' },
   dicerie: { nome: 'Dicerie', ico: 'diceria' },
   regia: { nome: 'Regia', ico: 'regia', master: true },
+  suoni: { nome: 'Suoni', ico: 'suono' },
   turni: { nome: 'Turni', ico: 'arma', minore: true }
 };
 const CONDIZIONI = ['accecato', 'affascinato', 'afferrato', 'assordato', 'avvelenato', 'incapacitato', 'invisibile', 'paralizzato', 'pietrificato', 'privo di sensi', 'prono', 'spaventato', 'stordito', 'trattenuto'];
@@ -8656,6 +9968,7 @@ function vistaTavolo(sez) {
     case 'date': h += sezioneDate(); break;
     case 'dicerie': h += sezioneDicerie(); break;
     case 'regia': h += sezioneRegia(); break;
+    case 'suoni': h += sezioneSuoni(); break;
   }
   return h;
 }
@@ -10728,6 +12041,8 @@ document.addEventListener('click', async e => {
   const a = el.dataset.a;
   // gli strumenti della vista Al tavolo hanno il loro gestore (8-tavolo.js)
   if (a.indexOf('tav-') === 0) { await azioneTavolo(a, el, null); return; }
+  // lo Schermo e i suoni (1.10, 8-schermo.js). Sincrono: "Accendi i suoni" deve far partire l'audio dentro il tocco
+  if (a.indexOf('sch-') === 0) { azioneSchermo(a, el); return; }
   switch (a) {
     case 'chiudi':
       // il "clic fantasma" che segue un tocco sulla mappa non deve richiudere il foglio appena aperto
@@ -11301,6 +12616,19 @@ document.addEventListener('change', async e => {
     case 'imp-io': IMPOST.io = el.value.trim(); salvaLocale('impost'); break;
     case 'imp-campagna': setCfg('campagna', el.value.trim()); render(); break;
     case 'imp-master': setCfg('master', el.value.trim()); break;
+    case 'imp-suoni': {
+      // l'indirizzo della cartella dei suoni (1.10): vuoto = accanto all'app. Cambiato, l'elenco si rilegge
+      const u = el.value.trim();
+      if (u && !/^https?:\/\//i.test(u)) { avviso("L'indirizzo dei suoni deve cominciare con https://"); break; }
+      setCfg('suoni-indirizzo', u);
+      SUONI.elenco = null;
+      avviso(u ? 'Indirizzo dei suoni salvato' : 'Suoni dalla cartella accanto all\'app');
+      break;
+    }
+    case 'imp-prova': setCfg('suoni-prova', el.checked ? 1 : 0); el.blur(); render(); break;
+    case 'sch-pc': case 'sch-aiutante': comandoAudio(el.dataset.a.slice(4), el.value); el.blur(); break;
+    case 'sch-musica': azioneSchermo('sch-musica', el); break;
+    case 'sch-volume': azioneSchermo('sch-volume-fine', el); break;
     case 'imp-neve': IMPOST.neve = el.checked; salvaLocale('impost'); break;
     case 'imp-percorso': IMPOST.percorso = el.checked; salvaLocale('impost'); MAPPA.sporca = true; break;
     case 'backup-importa': {
@@ -11392,6 +12720,7 @@ document.addEventListener('input', e => {
   if (el.matches && el.matches('textarea.breve')) altezzaTesto(el);
   switch (el.dataset.a) {
     case 'slitta-calcola': aggiornaContoSlitta(); break;
+    case 'sch-volume': azioneSchermo('sch-volume', el); break;
     // la tabella della Regia mentre il Master la scrive: quante righe e cosa non torna (8-tavolo.js)
     case 'reg-anteprima': { const f = el.form, box = document.getElementById('anteprima-tabella'); if (f && box) box.innerHTML = anteprimaTabella(f.querySelector('[name="dado"]').value, f.querySelector('[name="testo"]').value); break; }
     case 'ed-catalogo': compilaDaCatalogo(el); break;
@@ -11450,6 +12779,7 @@ window.addEventListener('scroll', () => { const s = document.getElementById('sug
 // Salvo l'indirizzo della web app, provo il collegamento e scarico i dati del gruppo
 async function collega(f) {
   const esito = document.getElementById('esito-collegamento');
+  resetAudioTavolo();
   IMPOST.url = f.querySelector('[name="url"]').value.trim();
   IMPOST.chiave = f.querySelector('[name="chiave"]').value.trim();
   IMPOST.chiaveMaster = f.querySelector('[name="chiaveMaster"]').value.trim();
@@ -11514,7 +12844,10 @@ function avvia() {
   // quando l'app va in secondo piano scrivo subito quello che è in attesa: Android può chiuderla senza avvisare
   document.addEventListener('visibilitychange', () => { if (document.hidden) salvaLocaleSubito(); else sincronizza(); mappaNeve(); });
   window.addEventListener('pagehide', () => salvaLocaleSubito());
-  window.addEventListener('online', () => sincronizza());
+  window.addEventListener('online', () => {
+    sincronizza();
+    if (TAVOLO_AUDIO.coda.length || TAVOLO_AUDIO.conferme.length) inviaAudio();
+  });
   window.addEventListener('offline', () => { SYNC.stato = 'offline'; aggiornaStatoSync(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker funziona lo stesso, solo non offline */ });
 }
