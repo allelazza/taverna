@@ -1344,6 +1344,103 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
   .cruscotto .cr-blocco { margin-top: 6px; padding-block: 6px; }
 }
 
+/* ---------- Biblioteca dei suoni e pannello rapido (1.10.3) ----------
+   Le stesse liste con filetto del wiki: una riga per suono, il tasto grande a sinistra, varianti e stella a destra.
+   In lanterna quello che suona e i preferiti, cioè quello che ha scelto chi usa l'app. */
+.i.su { transform: rotate(-90deg); }
+.i.giu { transform: rotate(90deg); }
+/* dove suona: resta attaccata sotto la barra in alto mentre si scorre */
+.bib-dest { position: sticky; top: calc(var(--top-h) + var(--safe-t)); z-index: 20; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px;
+  padding: 9px 0 8px; background: var(--notte); border-bottom: 1px solid rgba(236,230,214,.1); }
+.bib-dove { display: flex; gap: 7px; min-width: 0; }
+.bib-dove .chip { min-height: 36px; padding: 0 11px; }
+.bib-dove strong { display: flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 700; }
+.bib-dove strong .i { color: var(--lanterna); }
+.bib-dest .btn-icona { width: 40px; height: 40px; border: 1px solid var(--brina-2); }
+.bib-dest .btn-icona.on { color: #22170A; background: var(--lanterna); border-color: var(--lanterna); }
+.bib-stato { grid-column: 1 / -1; min-height: 19px; font-size: 13.5px; line-height: 19px; color: var(--brina); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bib-dest #audio-stato { margin: 0; }
+/* due righe sempre riservate: quando arriva l'esito di un colpo i tasti sotto non si spostano */
+.bib-dest:has(#audio-ultimo:empty) #audio-stato { white-space: normal; height: 42px; }
+#audio-ultimo:empty { display: none; }
+.bib-stato p { margin: 0; font-size: inherit; overflow: hidden; text-overflow: ellipsis; }
+.bib-stato b { color: var(--avorio-2); font-weight: 500; }
+.bib-regole { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.bib.sezione { margin-top: 22px; }
+.bib .cerca { margin-bottom: 10px; }
+
+.bib-schede { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--brina-2); }
+.bib-schede button { appearance: none; min-width: 0; min-height: 48px; padding: 4px 2px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--brina); font: 700 15px/1.15 var(--f-testo); cursor: pointer; }
+.bib-schede button.on { color: var(--avorio); border-bottom-color: var(--lanterna); }
+.bib-schede small { display: block; font: 500 12.5px/1.2 var(--f-testo); color: var(--brina); }
+/* una fila di filtri: sul telefono scorre di lato (il bordo sfumato dice che continua), sul PC va a capo */
+.bib-fila { display: flex; gap: 7px; overflow-x: auto; padding: 10px 22px 2px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+.bib-fila .chip { flex: none; min-height: 34px; padding: 0 11px; }
+@media (min-width: 700px) { .bib-fila { flex-wrap: wrap; overflow: visible; padding-right: 0; -webkit-mask-image: none; mask-image: none; } }
+.bib-filtri { margin-top: 10px; padding: 10px 0; border-bottom: 1px solid rgba(236,230,214,.08); }
+.bib-filtri summary { gap: 10px; align-items: baseline; font-size: 15px; }
+.bib-filtri summary span { flex: 1; min-width: 0; font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bib-filtri .campo { margin: 12px 0; }
+.bib-filtri .etichetta { margin: 14px 0 7px; }
+.bib-filtri .chip { min-height: 34px; padding: 0 11px; }
+.bib-conto { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-top: 8px; font-size: 15px; color: var(--avorio-2); }
+.bib-conto b { font-weight: 700; color: var(--avorio); }
+
+.bib-lista, .bib-griglia { list-style: none; margin: 0; padding: 0; }
+/* le righe fuori dallo schermo il browser non le disegna: con centinaia di suoni la lista resta leggera */
+.bib-lista > li { border-bottom: 1px solid rgba(236,230,214,.07); content-visibility: auto; contain-intrinsic-size: auto 60px; }
+.bib-riga { display: flex; align-items: center; gap: 2px; }
+.bib-suona, .bib-tasto { appearance: none; display: flex; align-items: center; gap: 11px; min-width: 0; background: none; border: 0; color: var(--avorio); font: inherit; text-align: left; cursor: pointer; }
+.bib-suona { flex: 1; min-height: 60px; padding: 7px 2px; }
+.bib-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--brina-2); color: var(--avorio-2); }
+.bib-ico .i { width: 16px; height: 16px; }
+.bib-testo { flex: 1; min-width: 0; }
+.bib-testo b { display: block; font-size: 16.5px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.bib-testo small { display: block; margin-top: 1px; font-size: 13.5px; line-height: 1.3; color: var(--brina); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bib-suona.on b, .bib-tasto.on b { color: var(--lanterna-2); }
+.on > .bib-ico { color: #22170A; background: var(--lanterna); border-color: var(--lanterna); }
+.bib-suona:active .bib-ico, .bib-tasto:active .bib-ico { border-color: var(--lanterna); color: var(--lanterna); }
+.bib-suona[disabled], .bib-tasto[disabled] { cursor: default; }
+.bib-suona[disabled] .bib-ico, .bib-tasto[disabled] .bib-ico { opacity: .35; }
+.bib-suona[disabled] b, .bib-tasto[disabled] b, .assente b { color: var(--brina); }
+.assente small { color: var(--lanterna-2); }
+.bib-varianti { appearance: none; flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 8px; border: 0; background: none; color: var(--avorio-2); font: 500 15px var(--f-testo); font-variant-numeric: tabular-nums; cursor: pointer; }
+.bib-varianti .i { width: 15px; height: 15px; color: var(--brina); }
+.bib-stella { width: 44px; height: 44px; color: var(--brina); }
+.bib-stella .i { width: 21px; height: 21px; }
+.bib-stella.on { color: var(--lanterna); }
+.bib-stella.on .i path { fill: currentColor; }
+.bib-sotto { margin: 0 0 8px 17px; padding-left: 17px; border-left: 1px solid var(--brina-2); }
+.bib-sotto .bib-suona { width: 100%; min-height: 48px; padding: 4px 0; }
+.bib-sotto .bib-ico { width: 28px; height: 28px; }
+.bib-sotto .bib-ico .i { width: 13px; height: 13px; }
+.bib-sotto b { font-size: 15.5px; }
+.bib-ordina { display: flex; align-items: center; min-height: 56px; }
+.bib-ordina .btn-icona { width: 44px; height: 44px; }
+.bib-ordina .btn-icona[disabled] { opacity: .3; }
+
+/* preferiti e recenti: tasti grandi, due per riga sul telefono */
+.bib-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+.bib-griglia > li { display: flex; min-width: 0; }
+.bib-tasto { width: 100%; min-height: 58px; padding: 7px 10px; gap: 9px; border: 1px solid var(--brina-2); border-radius: 12px; }
+.bib-tasto .bib-ico { width: 28px; height: 28px; }
+.bib-tasto .bib-ico .i { width: 13px; height: 13px; }
+.bib-tasto b { font-size: 15.5px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.bib-tasto.on { border-color: var(--lanterna); background: var(--lanterna-ombra); }
+.bib-tasto.manca { border-style: dashed; cursor: default; }
+.bib-tasto.manca b { color: var(--brina); }
+
+/* il pannello rapido: un riquadro sopra la barra in basso, a portata di pollice; sul PC in alto a destra */
+#apri-rapido.on { color: var(--lanterna); }
+#rapido { position: fixed; left: 8px; right: 8px; bottom: calc(var(--nav-h) + var(--safe-b) + 8px); z-index: 45; max-height: calc(100dvh - var(--nav-h) - var(--top-h) - var(--safe-b) - var(--safe-t) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px 14px 14px; border-radius: 18px; background: var(--ardesia); border: 1px solid rgba(236,230,214,.14); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+#rapido .rp-testa { display: flex; align-items: center; }
+#rapido .rp-testa h2 { flex: 1; }
+#rapido .rp-testa .btn-icona { margin-right: -8px; }
+#rapido .bib-dest { position: static; background: none; margin-bottom: 10px; padding-top: 2px; }
+#rapido .vuoto { margin: 0; }
+@media (min-width: 900px) { #rapido { left: auto; right: 14px; top: calc(var(--top-h) + 8px); bottom: auto; width: 390px; } }
+
 </style>
 </head>
 <body>
@@ -1351,11 +1448,13 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
   <button class="btn-icona indietro" data-a="indietro" aria-label="Indietro" hidden></button>
   <a class="marchio" href="#/home">Taverna</a>
   <a class="btn-icona mio-pg" id="link-scheda" href="#/home" hidden></a>
+  <button class="btn-icona" id="apri-rapido" data-a="bib-rapido" aria-label="Suoni rapidi" aria-controls="rapido" aria-expanded="false" hidden></button>
   <button class="btn-icona stato-sync" data-a="sync" data-s="locale" aria-label="Sincronizza"></button>
   <a class="btn-icona" id="link-impostazioni" href="#/impostazioni" aria-label="Impostazioni"></a>
 </header>
 <main id="vista"></main>
 <section id="vista-mappa" aria-label="Mappa"></section>
+<aside id="rapido" aria-label="Suoni rapidi" hidden></aside>
 <nav class="nav" aria-label="Sezioni"></nav>
 <div class="velo" data-a="chiudi"></div>
 <div class="foglio" role="dialog" aria-modal="true"></div>
@@ -1381,6 +1480,7 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
      7-schede.js   schede dei personaggi (capacità, risorse, riposi)
      8-commercio.js compagnia commerciale (slitte, conducenti, tratte, spedizioni)
      8-audio.js    audio condiviso, ricevute e protezione del registratore (1.10.2)
+     8-biblioteca.js  l'indice dei suoni (v1 e v2), la biblioteca, i preferiti e il pannello rapido (1.10.3)
      8-schermo.js  la pagina Schermo per la TV, la finestra sopra e il motore dei suoni (1.10)
      8-tavolo.js   Stasera: orologio e luce, freddo, viaggio, bottino, date, dicerie, turni
      9-avvio.js    gestione dei clic e avvio dell'app
@@ -1389,7 +1489,7 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.10.2';
+const VERSIONE = '1.10.3';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
 const SCRIPT_CONSIGLIATO = 4; // indispensabile solo per l'audio condiviso
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
@@ -2639,7 +2739,7 @@ function render() {
   document.title = cfg('campagna', 'Taverna');
   clearInterval(TIMER_VISTA);
   // anche sulla mappa lo Schermo nella finestra sopra resta aggiornato (e i suoni vanno avanti)
-  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); aggiornaSchermo(); return; }
+  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); controllaSuoni(); aggiornaSchermo(); return; }
   if (MAPPA.montata) mappaNeve();   // fuori dalla mappa la neve si ferma
 
   let html;
@@ -3484,7 +3584,7 @@ function vistaImpostazioni() {
     <p class="fioco" style="margin-top:0">Sul PC, anche senza TV, lo Schermo mostra ora, luce, freddo, orologi ed eventi pubblici. I suoni seguono il gioco.</p>
     <div class="azioni" style="margin:0 0 16px"><a class="btn" href="#/schermo">${ico('schermo')}Apri lo Schermo</a><a class="btn btn--testo" href="#/crediti-suoni">${ico('suono')}Crediti dei suoni</a></div>
     <label class="campo"><span>Indirizzo dei suoni</span><input type="url" data-a="imp-suoni" value="${esc(cfg('suoni-indirizzo', ''))}" placeholder="${esc(new URL('../suoni/', location.href).href)}" autocomplete="off" spellcheck="false">
-      <small>Vuoto: la cartella suoni accanto all'app, sullo stesso indirizzo di GitHub Pages. Vale per tutto il gruppo.</small></label>
+      <small>La cartella che contiene elenco.json. Vuoto: la cartella suoni accanto all'app, sullo stesso indirizzo di GitHub Pages. Vale per tutto il gruppo.</small></label>
     <label class="interruttore"><span>Modalità prova (suoni finti)</span><input type="checkbox" data-a="imp-prova" ${modoProva() ? 'checked' : ''}></label>
     <p class="fioco piccolo" style="margin-top:0">Per provare il pannello Suoni e lo Schermo senza i file: i suoni li genera il browser. Vale per tutto il gruppo.</p>
   </section>
@@ -7938,10 +8038,8 @@ const TAVOLO_AUDIO = {
   pronto: false, rilascia: null, attesaLock: false, timer: 0, scadenza: 0,
   protetto: false, voci: new Set(), tentativo: 0
 };
-function pannelloAudio() {
-  const r = rotta();
-  return (r.vista === 'stasera' || r.vista === 'tavolo') && r.q.get('sez') === 'suoni';
-}
+// Dove vivono i comandi audio: la scheda Suoni oppure, dalla 1.10.3, il pannello rapido aperto su mappa e wiki
+function pannelloAudio() { return paginaSuoni() || (BIBLIO.rapido && VISTE_RAPIDO.includes(rotta().vista)); }
 function schermoAperto() { return rotta().vista === 'schermo' || !!SCHERMO.pip; }
 function registratoreProtetto() {
   // La chiave è separata da IMPOST. Un salvataggio da una scheda vecchia
@@ -8173,7 +8271,7 @@ function riceviAudio(r, partenza) {
     else if (t.ricevuti.size) t.ancora = true;
   }
   const firma = x => x && [x.pc, x.attivo, x.aiutante, x.serata, x.scelte, x.volumi, x.posti.map(p => [p.id, p.nome])];
-  if ((pannelloAudio() || schermoAperto()) && (!uguali(firma(prima), firma(a)) || r.esiti.some(x => x.errore))) ridisegna();
+  if ((pannelloAudio() || schermoAperto()) && (!uguali(firma(prima), firma(a)) || r.esiti.some(x => x.errore))) ridisegnaSuoni();
   aggiornaStatoAudio();
 }
 
@@ -8188,7 +8286,7 @@ function pulsanteRegistratore() {
 }
 function comandiPC() {
   const a = TAVOLO_AUDIO.stato;
-  let h = '<div id="audio-stato" class="piccolo" role="status" aria-live="polite"></div>';
+  let h = '';   // lo stato del collegamento è nella barra della destinazione (barraDestinazione)
   if (a) {
     const opzioni = a.posti.map(p => `<option value="${esc(p.id)}" ${p.id === a.pc ? 'selected' : ''}>${esc(p.nome)} · ${esc(p.id.slice(-4))}</option>`).join('');
     const assente = !a.posti.some(p => p.id === a.pc);
@@ -8215,8 +8313,8 @@ function aggiornaStatoAudio() {
     const testo = mio + msg;
     if (el.textContent !== testo) el.textContent = testo;
   }
-  const esiti = document.getElementById('audio-esiti');
-  if (esiti) {
+  const esiti = document.getElementById('audio-esiti'), ultimo = document.getElementById('audio-ultimo');
+  if (esiti || ultimo) {
     const stati = { pausa: 'in pausa', muto: 'volume a zero', errore: 'avvio fallito', manca: 'file assente', cambio: 'PC cambiato', interrotto: 'interrotto' };
     t.storico = t.storico.filter(e => ora < e.scade + 30000);
     const html = t.storico.map(e => {
@@ -8224,9 +8322,11 @@ function aggiornaStatoAudio() {
         : e.esito ? (e.ricevuto ? 'Ricevuto' : 'Inviato') + ' · ' + stati[e.esito]
         : e.scade <= ora ? 'Scaduto · ' + (e.ricevuto ? 'avvio non confermato' : 'ricezione non confermata')
         : e.ricevuto ? 'Ricevuto dal PC' : e.inviato ? 'Inviato · attendo il PC' : 'In attesa di invio');
-      return `<p class="piccolo"><b>${esc(nomeSuono(e.nome))}</b> ${esc(testo)}</p>`;
-    }).join('');
-    if (esiti.innerHTML !== html) esiti.innerHTML = html;
+      return `<p class="piccolo"><b>${esc(titoloSuono('colpi', e.nome))}</b> ${esc(testo)}</p>`;
+    });
+    // tutti in fondo alla scheda Suoni, l'ultimo nella barra della destinazione (anche nel pannello rapido)
+    if (esiti && esiti._html !== html.join('')) esiti.innerHTML = esiti._html = html.join('');
+    if (ultimo && ultimo._html !== (html[0] || '')) ultimo.innerHTML = ultimo._html = html[0] || '';
   }
 }
 function battitoAudio() {
@@ -8241,6 +8341,452 @@ function battitoAudio() {
   }
   if (!attivo && t.timer) { clearInterval(t.timer); t.timer = 0; }
   aggiornaStatoAudio();
+}
+
+// =====================================================================
+// LA BIBLIOTECA DEI SUONI (1.10.3)
+// ---------------------------------------------------------------------
+// Contratto dei dati: SPECIFICA-INDICE-AUDIO.md (versione 2). Qui dentro non c'è nessun elenco di categorie,
+// famiglie, tag o campagne: tutto esce da elenco.json. Per aggiungere, togliere o rinominare un suono si aggiorna
+// solo il repository dei suoni, l'app non si tocca. Gli unici valori fissi sono i sei strati del motore (STRATI).
+//
+// COME FUNZIONA, IN ORDINE
+//   1. caricaElencoSuoni (8-schermo.js) scarica elenco.json e lo passa a normalizzaElenco, che legge la versione 1
+//      e la 2, scarta le righe non valide (dicendo quali e perché) e prepara le mappe di ricerca.
+//   2. trovaFile risolve un riferimento. Un riferimento può essere, in quest'ordine: il nome tecnico (quello delle
+//      regole automatiche: 'citta', 'corno'), l'id di un file, il gruppoId, il percorso senza estensione, un nome
+//      tecnico di prima (alias). Il motore e i comandi al PC passano tutti da qui.
+//   3. La scheda Suoni di Stasera disegna la biblioteca (corpoBiblioteca): Rapidi, Effetti, Ambiente, Musica.
+//      I filtri lavorano sui file, le righe sono i gruppi: il conteggio delle varianti segue i filtri.
+//   4. Su mappa e wiki l'altoparlante in alto apre il pannello rapido (disegnaRapido) con i primi sei preferiti.
+//
+// COSA SI RICORDA, E DOVE
+//   localStorage 'taverna.suoni.scelte' = { v: 1, reale: {...}, sintetico: {...} }, ognuno con
+//     preferiti  fino a 12, in ordine: { g: gruppoId, s: strato, n: nome, t: titolo }. Conta solo g; gli altri campi
+//                servono a dire "non disponibile" con il suo nome e ad agganciare un vecchio preferito della v1
+//     recenti    gli ultimi 8 gruppi toccati, stessa forma
+//     campagna   l'ultimo filtro campagna scelto
+//   I cataloghi di collaudo (natura: 'sintetico') hanno il loro cassetto: le prove non toccano i preferiti veri.
+//   IndexedDB 'suoni:<indirizzo>' = { testo, alias }: l'ultimo elenco.json valido e i nomi tecnici di prima.
+//
+// Un preferito che non c'è nell'indice NON si cancella mai da solo: resta con scritto "non disponibile" e, se il suono
+// torna con lo stesso gruppoId, riprende a funzionare.
+// =====================================================================
+const CHIAVE_SCELTE = 'taverna.suoni.scelte';
+const MAX_PREFERITI = 12, NEL_RAPIDO = 6, MAX_RECENTI = 8, TAG_IN_VISTA = 18;
+const VISTE_RAPIDO = ['mappa', 'wiki', 'voce'];   // dove c'è l'altoparlante del pannello rapido
+// Le schede sono un modo di sfogliare i sei strati del motore, non una classificazione dei suoni
+const SCHEDE_BIBLIO = {
+  rapidi: { nome: 'Rapidi', get strati() { return STRATI; } },   // tutti (STRATI sta in 8-schermo.js, letto dopo)
+  colpi: { nome: 'Effetti', strati: ['colpi'] },
+  ambiente: { nome: 'Ambiente', strati: ['ambiente', 'tempo', 'notte', 'tensione'] },
+  musica: { nome: 'Musica', strati: ['musica'] }
+};
+// Lo stato della vista: vive solo finché la pagina è aperta. categoria e famiglia: null = tutte, '' = "Altro"
+const BIBLIO = {
+  scheda: '', q: '', strato: '', categoria: null, famiglia: null, tag: [], tagOvunque: false, tuttiTag: false,
+  soloPreferiti: false, filtri: false, ordina: false, aperti: new Set(),
+  rapido: false,          // il pannello rapido è aperto
+  memoria: null           // copia delle scelte, se il browser non lascia usare localStorage
+};
+
+// ---------------------------------------------------------------------
+// L'INDICE: dalla v1 o dalla v2 alla forma usata dall'app
+// ---------------------------------------------------------------------
+// Restituisce { versione, natura, generato, file, gruppi, perId, perNome, perFile, alias, problemi }.
+//   file      i record validi, completi di tutti i campi della v2 (più cerca, il testo dove guarda la ricerca)
+//   gruppi    Map gruppoId → { id, strato, nome, titolo, file: [varianti in ordine], rif }
+//   perNome   Map 'strato/nome' → file: è la strada delle regole automatiche
+//   problemi  [{ riga, file, perche, scartata }]: scartata = la riga non si usa; altrimenti è stata solo corretta
+// Solleva un errore se l'indice intero non si può usare (non è un oggetto con "file", o la versione è sconosciuta).
+function normalizzaElenco(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.file)) throw new Error('elenco.json non contiene l\'elenco "file"');
+  const versione = j.versione === undefined || Number(j.versione) === 1 ? 1 : j.versione;
+  if (typeof versione !== 'number') throw new Error('in elenco.json "versione" deve essere un numero');
+  if (versione !== 1 && versione !== 2) throw new Error(`elenco.json è in versione ${String(versione).slice(0, 20)}: questa Taverna legge la 1 e la 2. Aggiorna l'app`);
+  const v2 = versione === 2;
+  const E = { versione, natura: j.natura === 'sintetico' ? 'sintetico' : 'reale', generato: typeof j.generato === 'string' ? j.generato : '',
+    file: [], gruppi: new Map(), perId: new Map(), perNome: new Map(), perFile: new Map(), alias: new Map(), problemi: [] };
+  const testo = x => typeof x === 'string' ? x.trim() : '';
+  const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+  j.file.forEach((r, i) => {
+    const problema = (perche, scartata) => E.problemi.push({ riga: i + 1, file: testo(r && r.file) || testo(r && r.id), perche, scartata });
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { problema('non è un record', true); return; }
+    // --- le parti che servono per suonare e per riconoscere il file: se non vanno bene, la riga si salta ---
+    const percorso = v2 ? testo(r.file) : testo(r.file).replace(/^\/+/, '');
+    const pezzi = percorso.split('/');
+    const radice = (pezzi[pezzi.length - 1] || '').replace(/\.[a-z0-9]+$/i, '');   // corno-1.ogg → corno-1
+    let { id, gruppoId, strato, nome, variante } = r;
+    if (v2) {
+      const manca = ['id', 'gruppoId', 'file', 'strato', 'nome'].filter(k => !testo(r[k]));
+      if (manca.length) { problema('manca ' + manca.join(', '), true); return; }
+      if (!/^([a-z0-9-]+\/)*[a-z0-9-]+\.ogg$/.test(r.file)) { problema('percorso non ammesso', true); return; }
+      if (!SLUG.test(nome)) { problema('nome tecnico non valido', true); return; }
+      if (!Number.isInteger(variante) || variante < 1) { problema('variante non valida', true); return; }
+    } else {
+      // v1, indulgente: strato e nome si ricavano dal percorso ("ambiente/citta-2.ogg" → ambiente, citta)
+      if (!percorso || /^[a-z][a-z0-9+.-]*:|\\|(^|\/)\.\.(\/|$)|[?#]/i.test(percorso)) { problema('percorso non ammesso', true); return; }
+      strato = testo(strato) || pezzi[0];
+      nome = testo(nome) || radice.replace(/-\d+$/, '');
+      if (!nome) { problema('manca il nome', true); return; }
+      // senza id e gruppoId: chiavi provvisorie "legacy", che non si confondono con gli identificativi veri
+      gruppoId = testo(gruppoId) || 'legacy:' + strato + '/' + nome;
+      id = testo(id);
+      if (!id || E.perId.has(id)) id = 'legacy:' + percorso;
+    }
+    if (!STRATI.includes(strato)) { problema('strato sconosciuto', true); return; }
+    if (E.perId.has(id)) { problema('id ripetuto', true); return; }
+    const chiaveFile = percorso.replace(/\.[^./]+$/, '');
+    if (E.perFile.has(chiaveFile)) { problema('percorso ripetuto', true); return; }
+    let g = E.gruppi.get(gruppoId);
+    if (g && (g.strato !== strato || g.nome !== nome)) { problema('lo stesso gruppoId ha strato o nome diversi', true); return; }
+    const presi = g ? g.file.map(f => f.variante) : [];
+    if (v2 && presi.includes(variante)) { problema('variante ripetuta nel gruppo', true); return; }
+    if (!v2 && (!Number.isInteger(variante) || variante < 1 || presi.includes(variante))) {
+      variante = Number((radice.match(/-(\d+)$/) || [])[1]) || 1;
+      while (presi.includes(variante)) variante++;
+    }
+
+    // --- i dati di contorno: se il tipo è sbagliato uso il valore vuoto e lo segnalo, ma il suono resta ---
+    const corretti = [];
+    const stringa = k => { if (typeof r[k] === 'string') return r[k].trim(); if (v2 || r[k] !== undefined) corretti.push(k); return ''; };
+    const elencoDi = (k, x) => {
+      if (Array.isArray(x) && x.every(y => typeof y === 'string')) return [...new Set(x.map(y => y.trim()).filter(Boolean))];
+      if (v2 || x !== undefined) corretti.push(k);
+      return [];
+    };
+    const f = Object.assign({}, r, { id, gruppoId, file: percorso, strato, nome, variante,
+      titolo: stringa('titolo'), categoria: stringa('categoria'), famiglia: stringa('famiglia'),
+      tags: elencoDi('tags', v2 ? r.tags : r.tags || r.tag), campagne: elencoDi('campagne', r.campagne),
+      autore: stringa('autore'), fonte: stringa('fonte'), licenza: stringa('licenza') });
+    f.durata = typeof r.durata === 'number' && r.durata > 0 && isFinite(r.durata) ? r.durata : (!v2 && Number(r.durata)) || 0;
+    if (v2 && !f.durata) corretti.push('durata');
+    if (!['singolo', 'continuo', 'musica'].includes(r.riproduzione)) {
+      if (v2 || r.riproduzione !== undefined) corretti.push('riproduzione');
+      f.riproduzione = strato === 'colpi' ? 'singolo' : strato === 'musica' ? 'musica' : 'continuo';
+    }
+    if (typeof r.loop !== 'boolean') { if (v2 || r.loop !== undefined) corretti.push('loop'); f.loop = f.riproduzione === 'continuo'; }
+    if (corretti.length) problema('campo non valido: ' + corretti.join(', '), false);
+    // dove guarda la ricerca: titolo, nome, categoria, famiglia e tutte le parole chiave, senza accenti né trattini
+    f.cerca = ' ' + norm([f.titolo, f.nome, f.categoria, f.famiglia, f.tags.join(' ')].join(' '));
+
+    if (!g) E.gruppi.set(gruppoId, g = { id: gruppoId, strato, nome, titolo: '', file: [], rif: nome });
+    g.file.push(f);
+    E.file.push(f);
+    E.perId.set(id, f);
+    E.perFile.set(chiaveFile, f);
+    const k = strato + '/' + nome;
+    if (!E.perNome.has(k)) E.perNome.set(k, []);
+    E.perNome.get(k).push(f);
+  });
+
+  E.gruppi.forEach(g => {
+    g.file.sort((a, b) => a.variante - b.variante);
+    // il titolo del gruppo è quello delle varianti se è lo stesso per tutte, se no il nome tecnico scritto bene
+    g.titolo = g.file[0].titolo && g.file.every(f => f.titolo === g.file[0].titolo) ? g.file[0].titolo : nomeSuono(g.nome);
+    // Cosa mando al PC quando si tocca il gruppo: il nome tecnico, come ha sempre fatto il protocollo (così capisce
+    // anche un PC rimasto alla 1.10.2). Se due gruppi hanno lo stesso nome nello stesso strato, il nome non basta: gruppoId
+    if (E.perNome.get(g.strato + '/' + g.nome).some(f => f.gruppoId !== g.id)) {
+      g.rif = g.id;
+      E.problemi.push({ riga: 0, file: g.strato + '/' + g.nome, perche: 'due gruppi con lo stesso strato e nome: le regole automatiche li suonano insieme', scartata: false });
+    }
+    // Una variante precisa viaggia con il suo id. Il server accetta solo lettere, numeri e trattini: se l'id ha
+    // altri caratteri (o è provvisorio) mando il nome del file senza estensione, che nel suo strato è unico
+    g.file.forEach(f => { f.rif = /^[a-z0-9_-]{1,90}$/i.test(f.id) && !E.perNome.has(f.strato + '/' + f.id) ? f.id : f.file.split('/').pop().replace(/\.[^.]+$/, ''); });
+  });
+  return E;
+}
+
+// I file di un riferimento su uno strato, anche quelli che non si aprono (li toglie fileSuoni). Vedi in cima l'ordine
+function trovaFile(strato, rif) {
+  const e = SUONI.elenco, k = strato + '/' + rif;
+  if (!rif || !e || !e.gruppi) return [];
+  if (e.perNome.has(k)) return e.perNome.get(k);
+  const uno = e.perId.get(rif) || e.perFile.get(k);
+  const g = e.gruppi.get(rif) || e.gruppi.get(e.alias.get(k));
+  return (uno ? [uno] : g ? g.file : []).filter(f => f.strato === strato);
+}
+// Il nome tecnico dietro a un riferimento: le regole ragionano per nome ('combattimento') anche se è stata scelta una variante
+function nomeDiRif(strato, rif) { const f = trovaFile(strato, rif)[0]; return f ? f.nome : rif; }
+// Come si scrive: il titolo del gruppo, più il numero se il riferimento è una variante sola di un gruppo che ne ha altre
+function titoloSuono(strato, rif) {
+  const file = trovaFile(strato, rif), g = file[0] && SUONI.elenco.gruppi.get(file[0].gruppoId);
+  if (!g) return nomeSuono(rif);
+  return rif !== g.rif && file.length === 1 && g.file.length > 1 ? (file[0].titolo || g.titolo) + ' ' + file[0].variante : g.titolo;
+}
+
+// ---------------------------------------------------------------------
+// PREFERITI E RECENTI (di questo browser)
+// ---------------------------------------------------------------------
+// Legge il cassetto giusto (reale o sintetico). Con cambia(cassetto) lo modifica e lo salva. Rileggo sempre da
+// localStorage, così due schede aperte insieme non si cancellano le scelte a vicenda.
+function scelteSuoni(cambia) {
+  let tutto = BIBLIO.memoria;
+  try { tutto = JSON.parse(localStorage.getItem(CHIAVE_SCELTE) || 'null') || tutto; } catch (e) { /* resta la copia in memoria */ }
+  if (!tutto || typeof tutto !== 'object') tutto = { v: 1 };
+  const dove = SUONI.elenco && SUONI.elenco.natura === 'sintetico' ? 'sintetico' : 'reale';
+  const c = tutto[dove] = Object.assign({ preferiti: [], recenti: [], campagna: '' }, tutto[dove]);
+  ['preferiti', 'recenti'].forEach(k => { c[k] = (Array.isArray(c[k]) ? c[k] : []).filter(x => x && typeof x.g === 'string'); });
+  if (cambia) {
+    cambia(c);
+    try { localStorage.setItem(CHIAVE_SCELTE, JSON.stringify(tutto)); } catch (e) { avviso('Memoria del browser piena: la scelta vale finché tieni aperta la pagina'); }
+  }
+  BIBLIO.memoria = tutto;
+  return c;
+}
+// Il gruppo di un preferito o di un recente, null se nell'indice di adesso non c'è. Con un indice v1 (senza gruppoId)
+// un preferito della v2 si ritrova per strato e nome, che lì sono l'identità del gruppo; il preferito salvato non cambia
+function gruppoScelto(x) {
+  const e = SUONI.elenco;
+  if (!e || !e.gruppi) return null;
+  return e.gruppi.get(x.g) || (e.versione === 1 && e.gruppi.get('legacy:' + x.s + '/' + x.n)) || null;
+}
+// Dopo ogni lettura dell'indice: aggiorno i titoli salvati e aggancio al gruppoId i preferiti nati con la v1, solo se la
+// corrispondenza strato e nome è una sola. Gli altri restano come sono. Non si toglie mai niente.
+function agganciaScelte() {
+  const e = SUONI.elenco;
+  if (!e || !e.gruppi || !e.file.length) return;
+  const prima = JSON.stringify(scelteSuoni());
+  const nuovo = c => [c.preferiti, c.recenti].forEach(lista => lista.forEach(x => {
+    let g = e.gruppi.get(x.g);
+    if (!g && e.versione === 2 && x.g.indexOf('legacy:') === 0) {
+      const uguali = [...e.gruppi.values()].filter(y => y.strato === x.s && y.nome === x.n);
+      if (uguali.length === 1 && !lista.some(y => y.g === uguali[0].id)) { g = uguali[0]; x.g = g.id; }
+    }
+    if (g) Object.assign(x, { s: g.strato, n: g.nome, t: g.titolo });
+  }));
+  const copia = JSON.parse(prima);
+  nuovo(copia);
+  if (JSON.stringify(copia) !== prima) scelteSuoni(nuovo);
+}
+// Un'altra scheda dell'app ha cambiato i preferiti
+window.addEventListener('storage', e => { if (e.key === CHIAVE_SCELTE) { if (paginaSuoni()) ridisegna(); disegnaRapido(); } });
+
+// ---------------------------------------------------------------------
+// I PEZZI DELLA PAGINA
+// ---------------------------------------------------------------------
+function paginaSuoni() { const r = rotta(); return (r.vista === 'stasera' || r.vista === 'tavolo') && r.q.get('sez') === 'suoni'; }
+// Dopo un comando: la pagina Suoni, oppure solo il pannello rapido (senza ridisegnare mappa o wiki)
+function ridisegnaSuoni() { if (BIBLIO.rapido && !paginaSuoni()) aggiornaSchermo(); else ridisegna(); }
+
+// Dove suona, sempre in vista: resta attaccata in alto mentre si scorre la biblioteca, ed è in cima al pannello rapido
+function barraDestinazione() {
+  const S = SUONI, tv = remotoAudio(), protetto = registratoreProtetto();
+  const chip = (n, testo, on) => `<button class="chip chip--tasto${on ? ' on' : ''}" data-a="sch-dove" data-n="${n}" aria-pressed="${on}">${testo}</button>`;
+  const pausa = tv && rigaSuono().pausa;
+  return `<div class="bib-dest">
+    <div class="bib-dove" role="group" aria-label="Dove suona">${protetto || SCHERMO.pip ? `<strong>${ico('schermo')}Sul PC / TV</strong>`
+      : chip('qui', 'Su questo telefono', !tv) + chip('tv', 'Sul PC / TV', tv)}</div>
+    ${tv ? `<button class="btn-icona btn-icona--mini${pausa ? ' on' : ''}" data-a="sch-pausa" aria-label="${pausa ? 'Riprendi audio' : 'Pausa audio'}" title="${pausa ? 'Riprendi audio' : 'Pausa audio'}">${ico(pausa ? 'riprendi' : 'pausa')}</button>`
+      : S.modo === 'locale' ? `<button class="btn-icona btn-icona--mini" data-a="sch-ferma" aria-label="Ferma tutto" title="Ferma tutto">${ico('muto')}</button>` : ''}
+    ${tv ? '<div id="audio-stato" class="bib-stato" role="status" aria-live="polite"></div><div id="audio-ultimo" class="bib-stato"></div>'
+      : `<div class="bib-stato">${paginaSuoni() ? 'Suona solo qui. Uscendo da Suoni tace.' : 'Suona solo qui. Chiudendo il pannello tace.'}</div>`}
+  </div>`;
+}
+
+// Un suono da toccare. g = gruppo, f = una sua variante (o null per il gruppo intero), come = 'riga' | 'tasto'.
+// attivi = il riferimento che suona su ogni strato. Il PC accetta a mano colpi, ambiente e musica; tempo, notte e
+// tensione li guidano le regole del gioco, quindi verso il PC restano in vista ma non si toccano.
+function tastoSuono(g, f, come, attivi, tv) {
+  const s = g.strato, n = f ? f.rif : g.rif, adesso = attivi[s];
+  const azione = { colpi: 'sch-colpo', ambiente: 'sch-amb', musica: 'sch-mus' }[s] || 'sch-strato';
+  const lungo = s !== 'colpi', bloccato = tv && azione === 'sch-strato';
+  const file = f ? [f] : g.file, assente = file.every(x => SUONI.rotti.has(x.file));
+  const on = lungo && !!adesso && !assente && (f ? adesso === n : adesso === n || (trovaFile(s, adesso)[0] || {}).gruppoId === g.id);
+  const tempo = x => x.durata ? durata(Math.max(1, Math.round(x.durata)) * 1000).replace(/^00:0?/, '') : '';
+  const sotto = assente ? 'file non disponibile' : come === 'tasto' ? (bloccato ? 'non dal PC' : NOMI_STRATI[s].split(' ')[0])
+    : f ? [f.titolo && f.titolo !== g.titolo ? f.titolo : '', tempo(f), f.tags.slice(0, 4).join(', ')].filter(Boolean).join(' · ')
+    : [SCHEDE_BIBLIO.ambiente.strati.includes(s) && s !== 'ambiente' ? NOMI_STRATI[s] : '', g.file[0].categoria ? nomeSuono(g.file[0].categoria) : 'Altro',
+        g.file[0].famiglia && g.file[0].famiglia !== g.file[0].categoria ? nomeSuono(g.file[0].famiglia) : '', g.file.length === 1 ? tempo(g.file[0]) : ''].filter(Boolean).join(' · ');
+  return `<button class="${come === 'tasto' ? 'bib-tasto' : 'bib-suona'}${on ? ' on' : ''}${assente ? ' assente' : ''}" data-a="${azione}" data-s="${s}" data-n="${esc(n)}"${lungo ? ` aria-pressed="${on}"` : ''}${bloccato ? ' disabled' : ''}>
+    <span class="bib-ico">${ico(on ? 'suono' : 'riprendi')}</span><span class="bib-testo"><b>${esc(f ? 'Variante ' + f.variante : g.titolo)}</b><small>${esc(sotto)}</small></span></button>`;
+}
+
+// Tutto quello che sta sotto la casella di ricerca: schede, filtri, risultati. Si ridisegna da solo a ogni lettera
+// (disegnaBiblioteca), senza toccare la casella. I numeri accanto ai filtri contano i suoni (i gruppi), non i file.
+function corpoBiblioteca() {
+  const S = SUONI, B = BIBLIO, e = S.elenco, tv = remotoAudio();
+  const mie = scelteSuoni(), attivi = tv ? statoSonoro().strati : S.locale;
+  const preferiti = new Set(mie.preferiti.map(x => (gruppoScelto(x) || {}).id).filter(Boolean));
+  if (!B.scheda) B.scheda = mie.preferiti.length ? 'rapidi' : 'colpi';
+  const strati = SCHEDE_BIBLIO[B.scheda].strati;
+  const parole = norm(B.q).split(' ').filter(Boolean);
+  const campagne = [...new Set(e.file.flatMap(f => f.campagne))].sort();
+  const campagna = campagne.includes(mie.campagna) ? mie.campagna : '';
+  // una categoria, una famiglia o un tag spariti dall'indice non devono lasciare la pagina vuota
+  if (B.categoria !== null && !e.file.some(f => strati.includes(f.strato) && f.categoria === B.categoria)) B.categoria = B.famiglia = null;
+  if (B.famiglia !== null && !e.file.some(f => f.categoria === B.categoria && f.famiglia === B.famiglia)) B.famiglia = null;
+  B.tag = B.tag.filter(t => e.file.some(f => f.tags.includes(t)));
+
+  // Ogni parola cercata deve cominciare una parola del file ("bos not" trova "bosco notte"). Poi i filtri.
+  const diBase = e.file.filter(f => parole.every(p => f.cerca.includes(' ' + p)) &&
+    (!campagna || !f.campagne.length || f.campagne.includes(campagna)) && (!B.soloPreferiti || preferiti.has(f.gruppoId)) &&
+    (!B.tag.length || (B.tagOvunque ? B.tag.some(t => f.tags.includes(t)) : B.tag.every(t => f.tags.includes(t)))));
+  const quanti = file => new Set(file.map(f => f.gruppoId)).size;
+  const nellaScheda = diBase.filter(f => strati.includes(f.strato));
+  const conStrato = nellaScheda.filter(f => !B.strato || f.strato === B.strato);
+  const conCategoria = conStrato.filter(f => B.categoria === null || f.categoria === B.categoria);
+  const trovati = conCategoria.filter(f => B.famiglia === null || f.famiglia === B.famiglia);
+  const filtrato = !!(parole.length || campagna || B.soloPreferiti || B.tag.length || B.strato || B.categoria !== null);
+
+  // le voci di un filtro, ricavate dai file: valore → quanti suoni, in ordine alfabetico e "Altro" in fondo
+  const voci = (file, campo) => [...new Set(file.map(f => f[campo]))].map(v => [v, quanti(file.filter(f => f[campo] === v))])
+    .sort((a, b) => !a[0] - !b[0] || a[0].localeCompare(b[0], 'it'));
+  const chip = (k, v, testo, n, on) => `<button class="chip chip--tasto${on ? ' on' : ''}" data-a="bib-filtro" data-k="${k}"${v === null ? '' : ` data-v="${esc(v)}"`} aria-pressed="${on}">${esc(testo)}${n === '' ? '' : ` <span class="conta">${n}</span>`}</button>`;
+  const fila = (k, nome, lista, scelto, tutte) => `<div class="bib-fila" role="group" aria-label="${nome}">${chip(k, null, tutte, '', scelto === null)}${lista.map(([v, n]) => chip(k, v, k === 'strato' ? NOMI_STRATI[v] : v ? nomeSuono(v) : 'Altro', n, scelto === v)).join('')}</div>`;
+
+  let h = `<div class="bib-schede" role="group" aria-label="Biblioteca">${Object.entries(SCHEDE_BIBLIO).map(([k, x]) =>
+    `<button data-a="bib-scheda" data-k="${k}" class="${B.scheda === k ? 'on' : ''}" aria-pressed="${B.scheda === k}">${x.nome}${k === 'rapidi' && !parole.length ? '' : `<small>${quanti(diBase.filter(f => x.strati.includes(f.strato)))}</small>`}</button>`).join('')}</div>`;
+
+  // --- Rapidi: preferiti in ordine e recenti. Con una ricerca scritta diventa la ricerca in tutta la biblioteca ---
+  if (B.scheda === 'rapidi' && !parole.length) {
+    const tessera = (x, i) => {
+      const g = gruppoScelto(x);
+      const spento = `<b>${esc(x.t || nomeSuono(x.n || ''))}</b><small>non disponibile</small>`;
+      if (B.ordina) return `<li class="bib-ordina"><span class="bib-testo">${g ? `<b>${esc(g.titolo)}</b><small>${esc(NOMI_STRATI[g.strato])}</small>` : spento}</span>
+        <button class="btn-icona" data-a="bib-sposta" data-g="${esc(x.g)}" data-d="-1" aria-label="Sposta su" ${i ? '' : 'disabled'}>${ico('avanti', 'su')}</button>
+        <button class="btn-icona" data-a="bib-sposta" data-g="${esc(x.g)}" data-d="1" aria-label="Sposta giù" ${i < mie.preferiti.length - 1 ? '' : 'disabled'}>${ico('avanti', 'giu')}</button>
+        <button class="btn-icona" data-a="bib-togli" data-g="${esc(x.g)}" aria-label="Togli dai preferiti">${ico('chiudi')}</button></li>`;
+      return `<li>${g ? tastoSuono(g, null, 'tasto', attivi, tv) : `<div class="bib-tasto manca"><span class="bib-testo">${spento}</span></div>`}</li>`;
+    };
+    h += `<div class="bib-conto"><span>Preferiti <b>${mie.preferiti.length} di ${MAX_PREFERITI}</b></span>${mie.preferiti.length ? `<button class="btn btn--testo btn--piccolo" data-a="bib-ordina">${B.ordina ? 'Fatto' : 'Riordina'}</button>` : ''}</div>`;
+    h += mie.preferiti.length ? `<ul class="${B.ordina ? 'bib-lista' : 'bib-griglia'}">${mie.preferiti.map(tessera).join('')}</ul>
+        <p class="fioco piccolo">I primi ${NEL_RAPIDO} sono anche su mappa e wiki, toccando l'altoparlante in alto.</p>`
+      : `<p class="vuoto">Tocca la stella accanto a un suono per averlo qui. I primi ${NEL_RAPIDO} compaiono anche su mappa e wiki.</p>`;
+    const recenti = mie.recenti.map(gruppoScelto).filter(Boolean);
+    if (recenti.length && !B.ordina) h += `<div class="bib-conto"><span>Recenti</span></div><ul class="bib-griglia">${recenti.map(g => `<li>${tastoSuono(g, null, 'tasto', attivi, tv)}</li>`).join('')}</ul>`;
+    return h;
+  }
+
+  // --- I filtri: strato (solo nella scheda Ambiente), categoria, famiglia; gli altri nel riquadro che si apre ---
+  const vociStrato = strati.map(s => [s, quanti(nellaScheda.filter(f => f.strato === s))]).filter(x => x[1]);
+  if (strati.length > 1 && vociStrato.length > 1) h += fila('strato', 'Strato', vociStrato, B.strato || null, 'Tutti');
+  const categorie = voci(conStrato, 'categoria');
+  if (categorie.length > 1 || B.categoria !== null) h += fila('categoria', 'Categoria', categorie, B.categoria, 'Tutte');
+  const famiglie = B.categoria === null ? [] : voci(conCategoria, 'famiglia');
+  if (famiglie.length > 1 || B.famiglia !== null) h += fila('famiglia', 'Famiglia', famiglie, B.famiglia, 'Tutte le famiglie');
+  // i tag dei risultati: prima quelli scelti, poi i più usati; un tag che hanno tutti non serve a scegliere
+  const contaTag = new Map();
+  trovati.forEach(f => f.tags.forEach(t => { if (!contaTag.has(t)) contaTag.set(t, new Set()); contaTag.get(t).add(f.gruppoId); }));
+  const totale = quanti(trovati);
+  const tag = B.tag.map(t => [t, contaTag.has(t) ? contaTag.get(t).size : 0]).concat([...contaTag].map(([t, x]) => [t, x.size])
+    .filter(([t, n]) => !B.tag.includes(t) && (n < totale || B.tagOvunque)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it')));
+  const riassunto = [campagna ? nomeSuono(campagna) : '', B.soloPreferiti ? 'preferiti' : '', ...B.tag].filter(Boolean).join(', ');
+  h += `<details class="aiuto bib-filtri"${B.filtri ? ' open' : ''}><summary data-a="bib-filtri">Filtri${riassunto ? ' <span class="lanterna">' + esc(riassunto) + '</span>' : ' <span class="fioco">campagna, tag, preferiti</span>'}</summary>
+    ${campagne.length ? `<label class="campo"><span>Campagna</span><select data-a="bib-campagna"><option value="">Tutte</option>${campagne.map(c => `<option value="${esc(c)}" ${c === campagna ? 'selected' : ''}>${esc(nomeSuono(c))}</option>`).join('')}</select></label>` : ''}
+    <div class="chips">${chip('preferiti', '1', 'Solo preferiti', '', B.soloPreferiti)}${B.tag.length > 1 ? chip('ovunque', '1', B.tagOvunque ? 'Basta un tag' : 'Tutti i tag insieme', '', true) : ''}</div>
+    ${tag.length ? `<p class="etichetta">Tag</p><div class="chips">${tag.slice(0, B.tuttiTag ? undefined : Math.max(TAG_IN_VISTA, B.tag.length)).map(([t, n]) => chip('tag', t, t.replace(/-/g, ' '), n, B.tag.includes(t))).join('')}
+      ${tag.length > TAG_IN_VISTA ? `<button class="btn btn--testo btn--piccolo" data-a="bib-tag-tutti">${B.tuttiTag ? 'Meno tag' : 'Altri ' + (tag.length - TAG_IN_VISTA) + ' tag'}</button>` : ''}</div>` : ''}</details>`;
+
+  h += `<div class="bib-conto"><span role="status">${totale === 1 ? '1 suono' : totale + ' suoni'} <span class="fioco">${trovati.length === 1 ? '1 file' : trovati.length + ' file'}</span></span>${filtrato ? '<button class="btn btn--testo btn--piccolo" data-a="bib-azzera">Azzera filtri</button>' : ''}</div>`;
+  if (tv && strati.includes('tempo') && trovati.some(f => ['tempo', 'notte', 'tensione'].includes(f.strato))) h += '<p class="fioco piccolo">Sul PC tempo, notte e tensione seguono le regole del gioco. Per ascoltarli passa a «Su questo telefono».</p>';
+  if (!trovati.length) {
+    const altrove = Object.entries(SCHEDE_BIBLIO).filter(([k, x]) => k !== 'rapidi' && k !== B.scheda && diBase.some(f => x.strati.includes(f.strato)));
+    return h + `<p class="vuoto">Nessun suono con questi filtri.${altrove.length ? ' Ce ne sono in ' + altrove.map(([k, x]) => `<button class="btn btn--in-riga" data-a="bib-scheda" data-k="${k}">${x.nome}</button>`).join(', ') + '.' : ''}</p>`;
+  }
+
+  // --- I risultati: una riga per gruppo. Se il filtro prende solo alcune varianti le mostro subito, aperte:
+  // toccando la riga del gruppo ne suona una qualunque, e chi ha cercato "vichinghi" vuole quella giusta
+  const perGruppo = new Map();
+  trovati.forEach(f => { if (!perGruppo.has(f.gruppoId)) perGruppo.set(f.gruppoId, new Set()); perGruppo.get(f.gruppoId).add(f); });
+  const gruppi = [...perGruppo.keys()].map(id => e.gruppi.get(id)).sort((a, b) => a.titolo.localeCompare(b.titolo, 'it') || STRATI.indexOf(a.strato) - STRATI.indexOf(b.strato));
+  return h + `<ul class="bib-lista">${gruppi.map(g => {
+    const presi = perGruppo.get(g.id), parte = presi.size < g.file.length, aperto = B.aperti.has(g.id) !== parte;
+    const pref = preferiti.has(g.id);
+    return `<li data-g="${esc(g.id)}"><div class="bib-riga">${tastoSuono(g, null, 'riga', attivi, tv)}
+      ${g.file.length > 1 ? `<button class="bib-varianti" data-a="bib-apri" data-g="${esc(g.id)}" aria-expanded="${aperto}" aria-label="${parte ? presi.size + ' di ' : ''}${g.file.length} varianti di ${esc(g.titolo)}">${parte ? presi.size + '/' : ''}${g.file.length}${ico('avanti', aperto ? 'su' : 'giu')}</button>` : ''}
+      <button class="btn-icona bib-stella${pref ? ' on' : ''}" data-a="bib-pref" data-g="${esc(g.id)}" aria-pressed="${pref}" aria-label="${pref ? 'Togli dai' : 'Aggiungi ai'} preferiti: ${esc(g.titolo)}">${ico('punto')}</button></div>
+      ${aperto && g.file.length > 1 ? `<div class="bib-sotto">${g.file.filter(f => !parte || presi.has(f)).map(f => tastoSuono(g, f, 'riga', attivi, tv)).join('')}</div>` : ''}</li>`;
+  }).join('')}</ul>`;
+}
+
+// Ridisegna solo la biblioteca. Chi usa la tastiera ritrova il fuoco sullo stesso tasto
+function disegnaBiblioteca() {
+  const el = document.getElementById('bib-corpo');
+  if (!el || !suoniDisponibili()) return;
+  const fuoco = el.contains(document.activeElement) ? JSON.stringify(document.activeElement.dataset) : '';
+  el.innerHTML = corpoBiblioteca();
+  if (fuoco) { const t = [...el.querySelectorAll('[data-a]')].find(x => JSON.stringify(x.dataset) === fuoco); if (t) t.focus({ preventScroll: true }); }
+}
+
+// ---------------------------------------------------------------------
+// IL PANNELLO RAPIDO (mappa, wiki e pagine del wiki)
+// ---------------------------------------------------------------------
+// Chiamata a ogni disegno (aggiornaSchermo). Accende o spegne l'altoparlante in alto e, se è aperto, riscrive il
+// pannello. Con "Su questo telefono" i suoni vivono finché il pannello è aperto, come già fa la scheda Suoni.
+function disegnaRapido() {
+  const B = BIBLIO, el = document.getElementById('rapido'), tasto = document.getElementById('apri-rapido');
+  const qui = VISTE_RAPIDO.includes(rotta().vista) && suoniDisponibili();
+  if (!qui) B.rapido = false;
+  tasto.hidden = !qui;
+  tasto.setAttribute('aria-expanded', B.rapido);
+  tasto.classList.toggle('on', B.rapido);
+  if (el.hidden !== !B.rapido) el.hidden = !B.rapido;
+  if (!B.rapido) { el.innerHTML = el._html = ''; return; }
+  const tv = remotoAudio(), attivi = tv ? statoSonoro().strati : SUONI.locale;
+  const primi = scelteSuoni().preferiti.slice(0, NEL_RAPIDO);
+  const ser = serata();
+  const html = `<div class="rp-testa"><h2 class="t3">Suoni rapidi</h2><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=suoni">Biblioteca</a>
+      <button class="btn-icona" data-a="bib-rapido" aria-label="Chiudi i suoni rapidi">${ico('chiudi')}</button></div>
+    ${barraDestinazione()}
+    ${!tv && ser && !ser.fine && !registrazioneSerata(ser).inPausa ? '<p class="lanterna piccolo">La serata sta registrando. Se registri qui, proteggi prima il registratore da Suoni.</p>' : ''}
+    ${primi.length ? `<ul class="bib-griglia">${primi.map(x => { const g = gruppoScelto(x); return `<li>${g ? tastoSuono(g, null, 'tasto', attivi, tv) : `<div class="bib-tasto manca"><span class="bib-testo"><b>${esc(x.t || x.n || '')}</b><small>non disponibile</small></span></div>`}</li>`; }).join('')}</ul>`
+      : '<p class="vuoto">Non hai ancora preferiti. Apri la biblioteca e tocca la stella accanto ai suoni che usi di più.</p>'}`;
+  if (el._html !== html) { el.innerHTML = html; el._html = html; }
+  aggiornaStatoAudio();
+}
+
+// ---------------------------------------------------------------------
+// LE AZIONI bib-* (clic, casella di ricerca e tendina: le chiama 9-avvio.js)
+// ---------------------------------------------------------------------
+function azioneBiblioteca(a, el) {
+  const B = BIBLIO, d = el.dataset;
+  switch (a) {
+    case 'bib-cerca': B.q = el.value; break;
+    case 'bib-scheda': Object.assign(B, { scheda: d.k, strato: '', categoria: null, famiglia: null, ordina: false }); break;
+    case 'bib-filtro': {
+      const v = d.v === undefined ? null : d.v;
+      if (d.k === 'strato') { B.strato = B.strato === v ? '' : v || ''; B.categoria = B.famiglia = null; }
+      else if (d.k === 'categoria') { B.categoria = B.categoria === v ? null : v; B.famiglia = null; }
+      else if (d.k === 'famiglia') B.famiglia = B.famiglia === v ? null : v;
+      else if (d.k === 'tag') B.tag = B.tag.includes(v) ? B.tag.filter(t => t !== v) : B.tag.concat(v);
+      else if (d.k === 'ovunque') B.tagOvunque = !B.tagOvunque;
+      else if (d.k === 'preferiti') B.soloPreferiti = !B.soloPreferiti;
+      break;
+    }
+    case 'bib-campagna': scelteSuoni(c => { c.campagna = el.value; }); el.blur(); break;
+    case 'bib-azzera': {
+      Object.assign(B, { q: '', strato: '', categoria: null, famiglia: null, tag: [], soloPreferiti: false });
+      scelteSuoni(c => { c.campagna = ''; });
+      const casella = document.querySelector('[data-a=bib-cerca]');
+      if (casella) casella.value = '';
+      break;
+    }
+    // il click arriva prima che il riquadro si apra o si chiuda: segno lo stato nuovo e lascio fare al browser
+    case 'bib-filtri': B.filtri = !el.parentElement.open; return;
+    case 'bib-tag-tutti': B.tuttiTag = !B.tuttiTag; break;
+    case 'bib-apri': if (B.aperti.has(d.g)) B.aperti.delete(d.g); else B.aperti.add(d.g); break;
+    case 'bib-pref': {
+      const g = SUONI.elenco.gruppi.get(d.g);
+      if (!g) break;
+      scelteSuoni(c => {
+        const gia = c.preferiti.find(x => gruppoScelto(x) === g);
+        if (gia) c.preferiti = c.preferiti.filter(x => x !== gia);
+        else if (c.preferiti.length >= MAX_PREFERITI) avviso(`Hai già ${MAX_PREFERITI} preferiti: togline uno da Rapidi, Riordina`);
+        else c.preferiti.push({ g: g.id, s: g.strato, n: g.nome, t: g.titolo });
+      });
+      break;
+    }
+    case 'bib-ordina': B.ordina = !B.ordina; break;
+    case 'bib-togli': scelteSuoni(c => { c.preferiti = c.preferiti.filter(x => x.g !== d.g); if (!c.preferiti.length) B.ordina = false; }); break;
+    case 'bib-sposta': scelteSuoni(c => {
+      const i = c.preferiti.findIndex(x => x.g === d.g), j = i + Number(d.d);
+      if (i >= 0 && c.preferiti[j]) [c.preferiti[i], c.preferiti[j]] = [c.preferiti[j], c.preferiti[i]];
+    }); break;
+    case 'bib-rapido': B.rapido = !B.rapido; aggiornaSchermo(); return;
+  }
+  disegnaBiblioteca();
 }
 
 // =====================================================================
@@ -8922,7 +9468,9 @@ function salvaConducente(f) {
 // I file stanno nel repository "suoni" su GitHub Pages, di base accanto all'app (../suoni/), oppure all'indirizzo
 // scritto in Impostazioni (riga config 'suoni-indirizzo', per tutto il gruppo). L'indice è elenco.json:
 //   { versione, generato, file: [ { file: 'ambiente/citta-1.ogg', strato, nome: 'citta', durata, titolo, autore, fonte, licenza } ] }
-// I file con lo stesso nome sono varianti: se ne sceglie una a caso. Un file che manca rende muto il suo strato.
+// Dalla 1.10.3 vale SPECIFICA-INDICE-AUDIO.md: versione 2, con id, gruppoId, categorie, famiglie, tag e campagne. La
+// lettura dell'indice (anche la versione 1) e la biblioteca sono in 8-biblioteca.js.
+// Le varianti di un gruppo si alternano: se ne sceglie una a caso. Un file che manca rende muto il suo strato.
 // Dalla 1.10.2 il pannello Suoni è sempre accessibile. L'ascolto locale
 // dura solo nella scheda. Sul PC abilitato passa il suono condiviso.
 // 8-audio.js tiene comandi, ricevute, dispositivo, blocco e collegamento.
@@ -8958,7 +9506,7 @@ const SUONI = {
   eventi: new Set(),      // eventi già sentiti: id e momento della rivelazione
   ultimoColpo: null, ultimoStato: null,
   modo: '',               // 'locale' = il pannello sta suonando su questo telefono
-  locale: { ambiente: '', musica: '' },  // cosa ho scelto per questo telefono
+  locale: { ambiente: '', musica: '' },  // cosa ho scelto per questo telefono, strato per strato (anche tempo, notte, tensione)
   anteprima: null,        // il volume condiviso che sto trascinando, prima di salvarlo
   obGenerale: -1, elencoQuando: 0
 };
@@ -9008,20 +9556,26 @@ function rigaSuono() {
     musica: scelte.musica, senzaMusica: !!scelte.senzaMusica, pausa: !!scelte.pausa, volumi };
 }
 function suoniDisponibili() { return modoProva() || (!!SUONI.elenco && SUONI.elencoDa === fonteSuoni() && SUONI.elenco.file.length > 0); }
-// Chiamata a ogni disegno: legge l'elenco quando serve (se non c'è, riprova al massimo una volta al minuto)
-// e ridisegna se il pannello deve comparire o sparire
+// Chiamata a ogni disegno: legge l'elenco quando serve e ridisegna solo se è cambiato qualcosa. Se non c'è, è vuoto o
+// non si è potuto leggere riprova al massimo una volta al minuto; se va bene lo ricontrolla ogni 10 minuti, così un
+// suono aggiunto al repository compare anche a serata iniziata (GitHub risponde "non è cambiato" senza riscaricarlo).
 function controllaSuoni() {
-  const S = SUONI;
-  if (S.elenco && S.elencoDa === fonteSuoni() && (S.elenco.file.length || Date.now() - S.elencoQuando < 60000)) return;
-  const prima = suoniDisponibili();   // quello che è appena stato disegnato
-  caricaElencoSuoni(true).then(() => { if (suoniDisponibili() !== prima) ridisegna(); });
+  const S = SUONI, ogni = S.errore || !S.elenco || !S.elenco.file.length ? 60000 : 600000;
+  if (S.elenco && S.elencoDa === fonteSuoni() && (modoProva() || Date.now() - S.elencoQuando < ogni)) return;
+  const prima = suoniDisponibili(), vecchio = S.elenco, errore = S.errore;   // quello che è appena stato disegnato
+  caricaElencoSuoni(true).then(() => {
+    if (suoniDisponibili() === prima && S.errore === errore && (S.elenco === vecchio || !S.elenco.file.length)) return;
+    if (paginaSuoni() || rotta().vista === 'schermo') ridisegna(); else aggiornaSchermo();
+  });
 }
-// i file di uno strato con quel nome (le varianti), tolti quelli che non si aprono
-function fileSuoni(strato, nome) { return SUONI.elenco ? SUONI.elenco.file.filter(f => f.strato === strato && f.nome === nome && !SUONI.rotti.has(f.file)) : []; }
+// I file di un riferimento su uno strato (nome tecnico, id, gruppoId: vedi trovaFile), tolti quelli che non si aprono
+function fileSuoni(strato, rif) { return trovaFile(strato, rif).filter(f => !SUONI.rotti.has(f.file)); }
 
 // Legge elenco.json (una volta per indirizzo). Sempre dal server, senza la copia vecchia del browser: GitHub Pages
-// la tiene 10 minuti, e un file appena aggiunto non comparirebbe. Gli errori non escono: l'elenco resta vuoto e
-// SUONI.errore dice perché (lo Schermo e i crediti lo mostrano).
+// la tiene 10 minuti, e un file appena aggiunto non comparirebbe. Gli errori non escono: SUONI.errore dice perché
+// (biblioteca, Schermo e crediti lo mostrano) e resta in uso l'ultimo elenco valido di quell'indirizzo, quello in
+// memoria oppure la copia tenuta nel browser (IndexedDB). Un elenco di una versione sconosciuta è un errore come gli altri.
+// Qui non si apre mai un file audio: si legge solo l'elenco.
 function caricaElencoSuoni(forza) {
   const S = SUONI, base = fonteSuoni();
   if (S.elenco && S.elencoDa === base && !forza) return Promise.resolve(S.elenco);
@@ -9033,31 +9587,49 @@ function caricaElencoSuoni(forza) {
       tensione: ['combattimento'], colpi: ['lupi', 'campana', 'corno', 'tuono', 'porta', 'tamburi', 'corvo'],
       musica: ['esplorazione', 'citta', 'taverna', 'mistero', 'tensione', 'combattimento', 'malinconia'] };
     if (S.elencoDa !== base || forza) {
-      S.elenco = { versione: 1, generato: '', file: STRATI.flatMap(strato => NOMI[strato].map(nome => (
-        { file: 'prova/' + strato + '/' + nome, strato, nome, durata: strato === 'colpi' ? 1.5 : 8, titolo: 'Suono di prova', prova: true }))) };
+      S.elenco = normalizzaElenco({ versione: 1, natura: 'sintetico', file: STRATI.flatMap(strato => NOMI[strato].map(nome => (
+        { file: 'prova/' + strato + '/' + nome, strato, nome, durata: strato === 'colpi' ? 1.5 : 8, titolo: '', prova: true }))) });
       S.errore = ''; S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear();
     }
     return Promise.resolve(S.elenco);
   }
   if (S.caricando) return S.caricando;
   S.caricando = (async () => {
+    const copia = 'suoni:' + base;
+    let valido = S.elencoDa === base && S.elenco && S.elenco.file.length ? S.elenco : null;
+    const conservato = async () => { try { return await idb('get', copia); } catch (e) { return null; } };
     try {
       const r = await fetch(base + 'elenco.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error(r.status === 404 ? 'elenco.json non c\'è (' + base + 'elenco.json)' : 'il server risponde ' + r.status);
-      const j = await r.json();
-      // indulgente: strato e nome si ricavano dal percorso se mancano ("ambiente/citta-2.ogg" → ambiente, citta)
-      const file = (Array.isArray(j.file) ? j.file : []).map(f => {
-        const percorso = String(f && f.file || '').replace(/^\/+/, '');
-        const nome = String(f.nome || (percorso.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '').replace(/-\d+$/, ''));
-        return Object.assign({}, f, { file: percorso, strato: String(f.strato || percorso.split('/')[0]), nome, durata: Number(f.durata) || 0 });
-      }).filter(f => f.file && STRATI.includes(f.strato) && f.nome);
-      S.elenco = { versione: j.versione, generato: j.generato || '', file };
+      const testo = await r.text();
+      // stesso testo di prima: tengo l'elenco già pronto, così la musica non perde la sua scaletta
+      if (!valido || valido.testo !== testo) {
+        const nuovo = normalizzaElenco(JSON.parse(testo));
+        nuovo.testo = testo;
+        // Un gruppo (stesso gruppoId) ha cambiato nome tecnico: ricordo quello di prima, che può essere ancora in una regola
+        // automatica, in un luogo o in una scelta a mano. Vale solo se nessun altro suono ha preso quel nome (trovaFile)
+        const prima = await conservato();
+        try {
+          if (prima) {
+            (prima.alias || new Map()).forEach((g, k) => nuovo.alias.set(k, g));
+            normalizzaElenco(JSON.parse(prima.testo)).gruppi.forEach(g => {
+              const ora = nuovo.gruppi.get(g.id);
+              if (ora && (ora.nome !== g.nome || ora.strato !== g.strato)) nuovo.alias.set(g.strato + '/' + g.nome, g.id);
+            });
+          }
+        } catch (e) { /* copia vecchia illeggibile: la sostituisco */ }
+        valido = nuovo;
+        if (nuovo.file.length) idb('put', copia, { testo, alias: nuovo.alias }).catch(() => { /* niente copia, pazienza */ });
+      }
       S.errore = '';
     } catch (e) {
-      S.elenco = { file: [] };
       S.errore = e instanceof SyntaxError ? 'elenco.json non è un JSON valido' : e instanceof TypeError ? 'non riesco a leggere ' + base + 'elenco.json (indirizzo sbagliato o senza rete)' : e.message;
+      const prima = valido ? null : await conservato();
+      if (prima) try { valido = normalizzaElenco(JSON.parse(prima.testo)); valido.testo = prima.testo; valido.alias = prima.alias || new Map(); } catch (x) { valido = null; }
     } finally {
+      S.elenco = valido || normalizzaElenco({ file: [] });
       S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear(); S.caricando = null;
+      agganciaScelte();
     }
     return S.elenco;
   })();
@@ -9156,8 +9728,9 @@ function statoSonoro() {
   let lupi = aperto && notte && !bufera && !lotta;
   const mano = rigaSuono();
   if (mano.blocco) {
+    // la scelta può essere un nome tecnico o una variante precisa (il suo id): per la regola conta il nome
     const musica = mano.musica ?? strati.musica;
-    Object.assign(strati, { ambiente: mano.ambiente ?? strati.ambiente, tempo: '', notte: '', tensione: musica === 'combattimento' ? 'combattimento' : '', musica });
+    Object.assign(strati, { ambiente: mano.ambiente ?? strati.ambiente, tempo: '', notte: '', tensione: nomeDiRif('musica', musica) === 'combattimento' ? 'combattimento' : '', musica });
     Object.assign(fattori, { ambiente: strati.tensione ? 0.5 : 1, tempo: 1 });
     lupi = false;
   }
@@ -9326,6 +9899,8 @@ function avviaVoce(strato, f, entra, pronto, evento) {
     if (voce.ferma) return;
     if (voce.esito) voce.esito('errore');
     S.rotti.add(f.file);
+    // chi ascolta da questo dispositivo deve sapere perché non sente niente (lo Schermo lo scrive in "Suona adesso")
+    if (S.modo === 'locale') { if (strato === 'colpi' || !fileSuoni(strato, voce.nome).length) avviso('File non disponibile: ' + (f.titolo || nomeSuono(f.nome))); setTimeout(ridisegnaSuoni, 0); }
     fermaVoce(voce, 0);
     if (strato !== 'colpi' && st.nome === voce.nome && !st.voci.length) { const altro = prossimoFile(strato, null); if (altro) avviaVoce(strato, altro, 1.5); }
     if (rotta().vista === 'schermo') aggiornaSchermo();
@@ -9337,6 +9912,12 @@ function avviaVoce(strato, f, entra, pronto, evento) {
       if (voce.finita || voce.ferma || !audioPermesso()) return;
       // la durata dell'elenco (ffprobe, esatta) prima di quella del lettore, che senza le richieste a pezzi a volte la stima
       // (senza nessuna durata il giro si fa alla fine del file, con un attimo di silenzio)
+      // loop = false (o "singolo") su uno strato lungo: il file finisce e lo strato tace, finché non cambia la scelta.
+      // Per la musica loop è solo un'intenzione: la scaletta dell'atmosfera va avanti come sempre
+      if (strato !== 'musica' && (!f.loop || f.riproduzione === 'singolo')) {
+        if (el.ended) { voce.finita = true; st.concluso = voce.nome; fermaVoce(voce, 0); }
+        return;
+      }
       const d = Number(f.durata) || (isFinite(el.duration) && el.duration > 0 ? el.duration : 0);
       const x = d ? Math.min(incrocio, d / 3) : 0.05;   // un file cortissimo: l'incrocio non se lo mangia tutto
       if (d && !voce.prossima && el.currentTime >= d - x - 20) { const nf = prossimoFile(strato, f); if (nf) voce.prossima = { f: nf, el: nuovoAudio(nf) }; }
@@ -9381,7 +9962,8 @@ function fermaVoce(voce, sfuma) {
   if (voce.prossima) { voce.prossima.el.removeAttribute('src'); voce.prossima = null; }
   setTimeout(() => { TAVOLO_AUDIO.voci.delete(voce); try { voce.el.pause(); voce.el.removeAttribute('src'); voce.el.load(); voce.src.disconnect(); voce.g.disconnect(); } catch (e) { /* niente */ } }, (s + 0.25) * 1000);
 }
-// Un colpo singolo (lupi, campana, corno…): una variante a caso, una volta. false se il file non c'è o l'audio è spento
+// Un colpo singolo (lupi, campana, corno…): una variante a caso, una volta; con l'id di una variante, proprio quella.
+// false se il file non c'è o l'audio è spento
 function suonaColpo(nome, evento) {
   const S = SUONI;
   if (!S.ctx || !audioPermesso()) return false;
@@ -9397,16 +9979,17 @@ function suonaColpo(nome, evento) {
 // suona solo quello scelto su questo telefono: niente regole, niente colpi degli altri.
 function applicaSuoni() {
   const S = SUONI, locale = S.modo === 'locale';
-  const lotta = S.locale.musica === 'combattimento';
-  const stato = locale ? { strati: { ambiente: S.locale.ambiente, tempo: '', notte: '', tensione: lotta ? 'combattimento' : '', musica: S.locale.musica }, fattori: { ambiente: lotta ? 0.5 : 1 } }
+  const lotta = nomeDiRif('musica', S.locale.musica) === 'combattimento';
+  const stato = locale ? { strati: Object.assign({ tempo: '', notte: '' }, S.locale, { tensione: S.locale.tensione || (lotta ? 'combattimento' : '') }), fattori: { ambiente: lotta ? 0.5 : 1 } }
     : statoSonoro();
   if (!locale) S.ultimoStato = stato;
   if (!S.ctx || !audioPermesso()) return stato;
   if (!S.elenco || S.elencoDa !== fonteSuoni()) { caricaElencoSuoni().then(() => { if (S.acceso && !S.inPausa) aggiornaSchermo(); }); if (!S.elenco || S.elencoDa !== fonteSuoni()) return stato; }
   STRATI.filter(s => s !== 'colpi').forEach(s => {
     const st = S.strati[s], nome = stato.strati[s] || '';
-    if (st.nome !== nome || (nome && !st.voci.length)) {
+    if (st.nome !== nome || (nome && !st.voci.length && st.concluso !== nome)) {
       const cambia = st.nome !== nome;
+      if (cambia) st.concluso = '';   // il file senza ripetizione che era finito (vedi avviaVoce)
       st.voci.slice().forEach(v => fermaVoce(v, DISSOLVENZA));
       st.nome = nome;
       if (cambia) st.coda = [];
@@ -9518,21 +10101,21 @@ function pannelloSuona(stato) {
     const nome = s === 'colpi' ? '' : stato.strati[s];
     if (s === 'colpi') {
       const c = S.ultimoColpo;
-      return `<li><b>${NOMI_STRATI[s]}</b> ${stato.lupi ? 'lupi lontani' + (S.lupoAl ? ' fra ' + Math.max(1, Math.round((S.lupoAl - Date.now()) / 60000)) + ' min' : '') : 'nessuno in programma'}${c ? ` <span class="fioco">· l'ultimo: ${esc(c.nome)} alle ${esc(dataOra(c.quando))}</span>` : ''}</li>`;
+      return `<li><b>${NOMI_STRATI[s]}</b> ${stato.lupi ? 'lupi lontani' + (S.lupoAl ? ' fra ' + Math.max(1, Math.round((S.lupoAl - Date.now()) / 60000)) + ' min' : '') : 'nessuno in programma'}${c ? ` <span class="fioco">· l'ultimo: ${esc(titoloSuono('colpi', c.nome))} alle ${esc(dataOra(c.quando))}</span>` : ''}</li>`;
     }
     if (!nome) return `<li><b>${NOMI_STRATI[s]}</b> <span class="fioco">niente</span></li>`;
-    const bello = nomeSuono(nome);
+    const bello = nomeSuono(nomeDiRif(s, nome)), atteso = (trovaFile(s, nome)[0] || { file: s + '/' + nome + '-1.ogg' }).file;
     const ci = conElenco ? fileSuoni(s, nome).length : -1;
     const suona = (S.strati[s] && S.strati[s].voci || []).slice(-1)[0];
     return `<li><b>${NOMI_STRATI[s]}</b> ${esc(bello)}${s === 'ambiente' ? ` <span class="fioco">(${esc(origine)})</span>` : ''}
-      ${ci === 0 ? ` <span class="lanterna">manca ${esc(s + '/' + nome)}-1.ogg</span>` : suona && suona.f.titolo ? ` <span class="fioco">· ${esc(suona.f.titolo)}</span>` : ''}</li>`;
+      ${ci === 0 ? ` <span class="lanterna">manca ${esc(atteso)}</span>` : suona && suona.f.titolo ? ` <span class="fioco">· ${esc(suona.f.titolo)}</span>` : ''}</li>`;
   };
   return `<h2 class="t3">Suona adesso <span class="fioco piccolo">suoni ${audio}</span></h2>
     ${stato.pausa ? '<p class="avviso-carico piccolo">In pausa dal pannello Suoni. <button class="btn btn--piccolo btn--in-riga" data-a="sch-pausa">Riprendi</button></p>' : ''}
     ${stato.manuale ? '<p class="avviso-carico piccolo">Scelta a mano dal pannello Suoni: le regole aspettano. <button class="btn btn--piccolo btn--in-riga" data-a="sch-auto">Torna automatico</button></p>' : ''}
     ${modoProva() ? '<p class="lanterna piccolo">Modalità prova: suoni finti, generati dal browser.</p>' : ''}
     <ul class="sc-suona-lista">${STRATI.map(riga).join('')}</ul>
-    <p class="fioco piccolo">${conElenco ? (S.errore ? `<span class="lanterna">${esc(S.errore)}</span>` : `${S.elenco.file.length} file nell'elenco${S.elenco.generato ? ', generato il ' + esc(S.elenco.generato) : ''}`) : 'L\'elenco dei suoni si legge quando li accendi'}
+    <p class="fioco piccolo">${conElenco ? (S.errore ? `<span class="lanterna">${esc(S.errore)}</span>${S.elenco.file.length ? ' Uso l\'ultimo elenco valido. ' : ''}` : `${S.elenco.file.length} file nell'elenco${S.elenco.generato ? ', generato il ' + esc(S.elenco.generato) : ''}`) : 'L\'elenco dei suoni si legge quando li accendi'}
       · <span class="tronca-url">${esc(fonteSuoni())}</span> <button class="btn btn--testo btn--piccolo btn--in-riga" data-a="sch-rileggi">Rileggi l'elenco</button></p>`;
 }
 
@@ -9589,6 +10172,7 @@ async function apriFinestraSopra() {
 function aggiornaSchermo() {
   const S = SUONI;
   const aperto = schermoAperto();
+  disegnaRapido();   // l'altoparlante e il pannello rapido su mappa e wiki (8-biblioteca.js)
   if (registratoreProtetto() && (S.acceso || S.ctx || S.attesa)) fermaRegistratoreAudio();
   battitoAudio();
   // i suoni di questo telefono vivono solo sulla scheda Suoni: uscendo (o passando alla TV) tacciono
@@ -9623,7 +10207,7 @@ function aggiornaSchermo() {
     metti(SCHERMO.pip.document, 'schermo-pip', contenuto);
     const S = SUONI, acceso = S.acceso && !S.attesa;
     metti(SCHERMO.pip.document, 'schermo-pip-piede', registratoreProtetto() ? 'Registratore protetto' : `<button class="btn-icona btn-icona--mini" data-a="${acceso ? 'sch-spegni' : 'sch-accendi'}" aria-label="${acceso ? 'Spegni i suoni' : 'Accendi i suoni'}">${ico(acceso ? 'suono' : 'muto')}</button>
-      <span class="fioco">${acceso ? esc([stato.strati.ambiente, stato.strati.tempo, stato.strati.musica ? 'musica ' + stato.strati.musica : ''].filter(Boolean).join(' · ').replace(/citta/g, 'città').replace('-', ' ')) : S.attesa ? 'toccate qui per i suoni' : 'suoni spenti'}</span>`);
+      <span class="fioco">${acceso ? esc([nomeDiRif('ambiente', stato.strati.ambiente), stato.strati.tempo, stato.strati.musica ? 'musica ' + nomeDiRif('musica', stato.strati.musica) : ''].filter(Boolean).join(' · ').replace(/citta/g, 'città').replace('-', ' ')) : S.attesa ? 'toccate qui per i suoni' : 'suoni spenti'}</span>`);
   }
 }
 
@@ -9637,7 +10221,8 @@ function vistaCreditiSuoni() {
     caricaElencoSuoni().then(() => { if (rotta().vista === 'crediti-suoni') render(); });
     return h + '<p class="fioco">Leggo l\'elenco dei suoni…</p>';
   }
-  if (S.errore) return h + `<p class="avviso-carico">Non trovo i suoni: ${esc(S.errore)}.</p><p class="fioco piccolo">Indirizzo: ${esc(base)}. Si cambia in <a href="#/impostazioni">Impostazioni</a>, Schermo e suoni.</p>`;
+  if (S.errore && S.elenco.file.length) h += `<p class="avviso-carico piccolo">Elenco non aggiornato: ${esc(S.errore)}. Questi sono i crediti dell'ultimo elenco valido.</p>`;
+  else if (S.errore) return h + `<p class="avviso-carico">Non trovo i suoni: ${esc(S.errore)}.</p><p class="fioco piccolo">Indirizzo: ${esc(base)}. Si cambia in <a href="#/impostazioni">Impostazioni</a>, Schermo e suoni.</p>`;
   const tutti = S.elenco.file;
   const licenze = [...new Set(tutti.map(f => String(f.licenza || '').trim()).filter(Boolean))];
   h += `<p class="lettura">Ambienti, effetti e musica che suonano sullo Schermo. Solo materiale con licenza libera (CC0 o CC BY): per i file CC BY il credito qui sotto è obbligatorio.</p>
@@ -9663,46 +10248,42 @@ function vistaCreditiSuoni() {
 }
 
 // ---------------------------------------------------------------------
-// IL PANNELLO SUONI (scheda di Stasera, vedi in cima al file)
+// LA SCHEDA SUONI DI STASERA
 // ---------------------------------------------------------------------
+// Dall'alto: la protezione del registratore, dove suona (sempre in vista), automatico o a mano, la biblioteca
+// (8-biblioteca.js), poi quello che si tocca di rado: esiti, scelta del PC, volumi, stato dell'indice.
 function sezioneSuoni() {
-  const S = SUONI;
-  const schermoQui = !!SCHERMO.pip, tv = remotoAudio();
-  const protetto = registratoreProtetto();
+  const S = SUONI, tv = remotoAudio();
   if (modoProva()) caricaElencoSuoni();
-  const pronto = suoniDisponibili();
-  const mano = rigaSuono(), stato = tv ? statoSonoro() : null;
-  const scelto = tv ? { ambiente: stato.strati.ambiente, musica: stato.strati.musica } : S.locale;
-  const nomi = strato => [...new Set((pronto ? S.elenco.file : []).filter(f => f.strato === strato).map(f => f.nome))];
-  const chip = (azione, n, testo, on) => `<button class="chip chip--tasto${on ? ' on' : ''}" data-a="${azione}" data-n="${esc(n)}" aria-pressed="${on}">${esc(testo)}</button>`;
-  const blocco = (titolo, azione, strato, acceso) => { const l = nomi(strato); return l.length ? `<section class="sezione"><h2>${titolo}</h2><div class="chips">${l.map(n => chip(azione, n, nomeSuono(n), acceso === n)).join('')}</div></section>` : ''; };
+  const pronto = suoniDisponibili(), mano = rigaSuono();
 
-  let h = pulsanteRegistratore();
-  if (!pronto) h += '<p class="fioco piccolo">Qui non c’è ancora niente da suonare. Controlla l’elenco o la modalità prova nelle <a href="#/impostazioni">impostazioni</a>.</p>';
+  let h = pulsanteRegistratore() + barraDestinazione();
+  const ser = serata();
+  if (!tv && ser && !ser.fine && !registrazioneSerata(ser).inPausa) h += '<p class="avviso-carico piccolo">La serata sta registrando. Se registri qui, attiva la protezione prima di ascoltare.</p>';
   if (modoProva()) h += '<p class="avviso-carico piccolo">Modalità prova · suoni generati dal browser.</p>';
-  if (!schermoQui && !protetto) {
-    h += `<div class="chips" role="group" aria-label="Dove suona">${chip('sch-dove', 'qui', 'Su questo telefono', !tv)}${chip('sch-dove', 'tv', 'Sul PC / TV', tv)}</div>
-      <p class="fioco piccolo">${tv ? 'Qui resta tutto muto. Il suono esce dal PC scelto.' : 'Suona solo qui. Uscendo da questa scheda tutto tace.'}</p>`;
-    const ser = serata();
-    if (!tv && ser && !ser.fine && !registrazioneSerata(ser).inPausa) h += '<p class="avviso-carico piccolo">La serata sta registrando. Se registri qui, attiva la protezione prima di ascoltare.</p>';
-  }
-  // Gli esiti si aggiornano sotto i colpi: non spostano i tasti durante un secondo tocco.
-  const colpi = nomi('colpi');
-  if (colpi.length) h += `<section class="sezione"><h2>Colpi</h2><div class="azioni">${colpi.map(n => `<button class="btn btn--piccolo" data-a="sch-colpo" data-n="${esc(n)}">${esc(nomeSuono(n))}</button>`).join('')}</div></section>`;
-  if (tv) h += '<div id="audio-esiti" role="status" aria-live="polite"></div>' + comandiPC();
-  if (tv) h += `<div class="azioni">${mano.blocco ? '<button class="btn btn--primario btn--piccolo" data-a="sch-auto">Torna automatico</button>' : ''}
-      <button class="btn btn--piccolo" data-a="sch-pausa">${mano.pausa ? ico('suono') + 'Riprendi audio' : ico('pausa') + 'Pausa audio'}</button></div>
-    <p class="piccolo ${mano.blocco || mano.pausa ? 'lanterna' : 'fioco'}">${mano.pausa ? 'In pausa. Il PC tace.' : mano.blocco ? 'A mano: le regole aspettano.' : 'Automatico: segue il gioco. Toccando un ambiente o una musica passi a mano.'}</p>`;
-  else if (S.modo === 'locale') h += `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-ferma">${ico('muto')}Ferma tutto</button></div>`;
+  if (tv) h += `<p class="bib-regole piccolo ${mano.blocco || mano.pausa ? 'lanterna' : 'fioco'}"><span>${mano.pausa ? 'In pausa. Il PC tace.' : mano.blocco ? 'A mano: le regole aspettano.' : 'Automatico: segue il gioco. Toccando un ambiente o una musica passi a mano.'}</span>
+    ${mano.blocco ? '<button class="btn btn--primario btn--piccolo" data-a="sch-auto">Torna automatico</button>' : ''}</p>`;
 
-  h += blocco('Ambiente', 'sch-amb', 'ambiente', scelto.ambiente) + blocco('Musica', 'sch-mus', 'musica', scelto.musica);
-  if (tv) h += `<label class="interruttore"><span>Musica sul PC</span><input type="checkbox" data-a="sch-musica" ${mano.senzaMusica ? '' : 'checked'}></label>`;
+  if (S.errore) h += `<p class="avviso-carico piccolo">${pronto ? 'Elenco dei suoni non aggiornato' : 'Non trovo i suoni'}: ${esc(S.errore)}.${pronto ? ' Uso l\'ultimo elenco valido.' : ''}</p>`;
+  if (pronto) h += `<section class="sezione bib"><h2>Biblioteca${S.elenco.natura === 'sintetico' && !modoProva() ? ' <span class="conta">elenco di collaudo</span>' : ''}</h2>
+    <div class="cerca">${ico('cerca')}<input type="search" data-a="bib-cerca" value="${esc(BIBLIO.q)}" placeholder="Cerca per titolo o parola chiave" aria-label="Cerca un suono" autocomplete="off" enterkeyhint="search"></div>
+    <div id="bib-corpo">${corpoBiblioteca()}</div></section>`;
+  else h += '<p class="fioco piccolo">Qui non c’è ancora niente da suonare. Controlla l’indirizzo dei suoni o la modalità prova nelle <a href="#/impostazioni">impostazioni</a>.</p>';
+
+  if (tv) h += `<section class="sezione"><h2>Sul PC</h2><div id="audio-esiti"></div>${comandiPC()}
+    <label class="interruttore"><span>Musica sul PC</span><input type="checkbox" data-a="sch-musica" ${mano.senzaMusica ? '' : 'checked'}></label></section>`;
 
   // i volumi: quelli dello Schermo (condivisi) oppure quelli di questo telefono
-  const v = tv ? (schermoQui ? volumiSuoni() : Object.assign({}, VOLUMI_BASE, mano.volumi)) : volumiSuoni(true);
+  const v = tv ? (SCHERMO.pip ? volumiSuoni() : Object.assign({}, VOLUMI_BASE, mano.volumi)) : volumiSuoni(true);
   h += `<details class="aiuto sc-volumi"${SCHERMO.volumi ? ' open' : ''}><summary data-a="sch-volumi">Volumi ${tv ? 'del PC' : 'di questo telefono'}</summary>
-    <div class="sc-cursori">${(tv ? ['generale'].concat(STRATI) : ['generale', 'ambiente', 'colpi', 'musica']).map(k => `<label><span>${k === 'generale' ? 'Generale' : NOMI_STRATI[k]}</span>
+    <div class="sc-cursori">${['generale'].concat(STRATI).map(k => `<label><span>${k === 'generale' ? 'Generale' : NOMI_STRATI[k]}</span>
       <input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-a="sch-volume" data-dove="${tv ? 'tv' : 'qui'}" data-k="${k}"><b>${Math.round(v[k] * 100)}</b></label>`).join('')}</div></details>`;
+  // lo stato dell'indice, con le righe che non si possono usare: serve a chi tiene il repository dei suoni
+  const guai = S.elenco && S.elenco.problemi || [], saltate = guai.filter(x => x.scartata).length;
+  h += `<details class="aiuto"><summary>Elenco dei suoni${guai.length ? ` <span class="lanterna">${guai.length === 1 ? '1 segnalazione' : guai.length + ' segnalazioni'}</span>` : ''}</summary>
+    ${S.elenco && S.elenco.gruppi ? `<p class="fioco piccolo">${S.elenco.file.length} file in ${S.elenco.gruppi.size} suoni · formato ${S.elenco.versione}${S.elenco.generato ? ' · generato il ' + esc(S.elenco.generato) : ''} · <span class="tronca-url">${esc(fonteSuoni())}</span></p>` : ''}
+    ${guai.length ? `<p class="piccolo">${saltate ? (saltate === 1 ? '1 riga saltata' : saltate + ' righe saltate') + ', le altre funzionano.' : 'Nessun suono perso.'}</p><ul class="piccolo fioco">${guai.slice(0, 30).map(x => `<li>${x.riga ? 'Riga ' + x.riga + ', ' : ''}${esc(x.file || 'senza nome')}: ${esc(x.perche)}</li>`).join('')}${guai.length > 30 ? `<li>e altre ${guai.length - 30}</li>` : ''}</ul>` : ''}
+    <div class="azioni"><button class="btn btn--piccolo" data-a="sch-rileggi">${ico('sync')}Rileggi l'elenco</button><a class="btn btn--testo btn--piccolo" href="#/crediti-suoni">Crediti dei suoni</a></div></details>`;
   return h;
 }
 
@@ -9710,20 +10291,38 @@ function sezioneSuoni() {
 function azioneSchermo(a, el) {
   const S = SUONI, tv = remotoAudio(), n = el && el.dataset.n;
   if (registratoreProtetto() && (a === 'sch-accendi' || (a === 'sch-dove' && n === 'qui') || el?.dataset.dove === 'qui')) return;
+  // dopo una ricerca il cursore è ancora nella casella: la lascio, se no l'app crede che stia scrivendo e non ridisegna
+  const att = document.activeElement;
+  if (att && att.dataset.a === 'bib-cerca') att.blur();
+  // un suono toccato finisce nei recenti. Se sto toccando proprio da Rapidi e c'è già, resta dov'è: i tasti non
+  // devono spostarsi sotto il dito
+  const tocca = s => {
+    const f = trovaFile(s, n)[0], g = f && S.elenco.gruppi.get(f.gruppoId);
+    if (g) scelteSuoni(c => {
+      const gia = c.recenti.find(x => gruppoScelto(x) === g);
+      if (gia && BIBLIO.scheda === 'rapidi') return;
+      c.recenti = [{ g: g.id, s: g.strato, n: g.nome, t: g.titolo }].concat(c.recenti.filter(x => x !== gia)).slice(0, MAX_RECENTI);
+    });
+  };
   switch (a) {
     case 'sch-registratore': proteggiRegistratore(); break;
-    case 'sch-dove': IMPOST.suoniDove = n; salvaLocale('impost'); ridisegna(); break;
+    case 'sch-dove': IMPOST.suoniDove = n; salvaLocale('impost'); ridisegnaSuoni(); break;
     case 'sch-colpo':
+      tocca('colpi');
       if (tv) {
         comandoAudio('colpo', n);
       } else {
         const nuovo = S.modo !== 'locale';
-        accendiSuoni(true); suonaColpo(n);
-        if (nuovo) ridisegna();   // compare "Ferma tutto"
+        accendiSuoni(true);
+        if (!suonaColpo(n)) avviso('File non disponibile: ' + titoloSuono('colpi', n));
+        if (nuovo) ridisegnaSuoni();   // compare "Ferma tutto"
       }
       break;
-    case 'sch-amb': case 'sch-mus': {
-      const k = a === 'sch-amb' ? 'ambiente' : 'musica';
+    // sch-strato: tempo, notte e tensione, solo su questo telefono (al PC il protocollo manda colpi, ambiente e musica)
+    case 'sch-amb': case 'sch-mus': case 'sch-strato': {
+      const k = a === 'sch-amb' ? 'ambiente' : a === 'sch-mus' ? 'musica' : el.dataset.s;
+      if (tv && a === 'sch-strato') break;
+      tocca(k);
       if (tv) {
         // passando a mano tengo quello che suona adesso sull'altra riga; ritoccare la scelta la spegne
         const mano = rigaSuono(), stato = statoSonoro();
@@ -9732,19 +10331,20 @@ function azioneSchermo(a, el) {
       } else {
         S.locale[k] = S.locale[k] === n ? '' : n;
         accendiSuoni(true);
+        if (S.locale[k] && !fileSuoni(k, n).length) avviso('File non disponibile: ' + titoloSuono(k, n));
       }
-      ridisegna();
+      ridisegnaSuoni();
       break;
     }
-    case 'sch-ferma': spegniSuoni('locale'); ridisegna(); break;
-    case 'sch-auto': comandoAudio('automatico', true); ridisegna(); break;
-    case 'sch-pausa': comandoAudio('pausa', !rigaSuono().pausa); ridisegna(); break;
+    case 'sch-ferma': spegniSuoni('locale'); ridisegnaSuoni(); break;
+    case 'sch-auto': comandoAudio('automatico', true); ridisegnaSuoni(); break;
+    case 'sch-pausa': comandoAudio('pausa', !rigaSuono().pausa); ridisegnaSuoni(); break;
     case 'sch-musica': comandoAudio('senzaMusica', !el.checked); el.blur(); ridisegna(); break;
     case 'sch-finestra': apriFinestraSopra(); break;
     case 'sch-finestra-chiudi': if (SCHERMO.pip) SCHERMO.pip.close(); break;
     case 'sch-accendi': SUONI.provato = true; accendiSuoni(); break;
     case 'sch-spegni': spegniSuoni('spento'); if (rotta().vista === 'schermo') render(); else aggiornaSchermo(); break;
-    case 'sch-rileggi': caricaElencoSuoni(true).then(() => { avviso(SUONI.errore ? 'Elenco dei suoni: ' + SUONI.errore : 'Elenco riletto: ' + SUONI.elenco.file.length + ' file'); aggiornaSchermo(); }); break;
+    case 'sch-rileggi': caricaElencoSuoni(true).then(() => { avviso(SUONI.errore ? 'Elenco dei suoni: ' + SUONI.errore : 'Elenco riletto: ' + SUONI.elenco.file.length + ' file'); if (paginaSuoni()) ridisegna(); else aggiornaSchermo(); }); break;
     // il click arriva prima che il riquadro si apra o si chiuda: lo stato nuovo è il contrario di quello di adesso
     case 'sch-volumi': SCHERMO.volumi = !el.parentElement.open; break;
     // mentre si trascina: sul telefono vale e si salva subito; per la TV è un'anteprima, si scrive al rilascio
@@ -12043,6 +12643,8 @@ document.addEventListener('click', async e => {
   if (a.indexOf('tav-') === 0) { await azioneTavolo(a, el, null); return; }
   // lo Schermo e i suoni (1.10, 8-schermo.js). Sincrono: "Accendi i suoni" deve far partire l'audio dentro il tocco
   if (a.indexOf('sch-') === 0) { azioneSchermo(a, el); return; }
+  // la biblioteca dei suoni, i preferiti e il pannello rapido (1.10.3, 8-biblioteca.js)
+  if (a.indexOf('bib-') === 0) { azioneBiblioteca(a, el); return; }
   switch (a) {
     case 'chiudi':
       // il "clic fantasma" che segue un tocco sulla mappa non deve richiudere il foglio appena aperto
@@ -12628,6 +13230,7 @@ document.addEventListener('change', async e => {
     case 'imp-prova': setCfg('suoni-prova', el.checked ? 1 : 0); el.blur(); render(); break;
     case 'sch-pc': case 'sch-aiutante': comandoAudio(el.dataset.a.slice(4), el.value); el.blur(); break;
     case 'sch-musica': azioneSchermo('sch-musica', el); break;
+    case 'bib-campagna': azioneBiblioteca('bib-campagna', el); break;
     case 'sch-volume': azioneSchermo('sch-volume-fine', el); break;
     case 'imp-neve': IMPOST.neve = el.checked; salvaLocale('impost'); break;
     case 'imp-percorso': IMPOST.percorso = el.checked; salvaLocale('impost'); MAPPA.sporca = true; break;
@@ -12721,6 +13324,7 @@ document.addEventListener('input', e => {
   switch (el.dataset.a) {
     case 'slitta-calcola': aggiornaContoSlitta(); break;
     case 'sch-volume': azioneSchermo('sch-volume', el); break;
+    case 'bib-cerca': azioneBiblioteca('bib-cerca', el); break;
     // la tabella della Regia mentre il Master la scrive: quante righe e cosa non torna (8-tavolo.js)
     case 'reg-anteprima': { const f = el.form, box = document.getElementById('anteprima-tabella'); if (f && box) box.innerHTML = anteprimaTabella(f.querySelector('[name="dado"]').value, f.querySelector('[name="testo"]').value); break; }
     case 'ed-catalogo': compilaDaCatalogo(el); break;
@@ -12772,6 +13376,7 @@ document.addEventListener('keydown', e => {
   const sugg = document.getElementById('suggerimenti');
   if (!sugg.hidden) { sugg.hidden = true; return; }
   if (foglioAperto()) { chiudiFoglio(); return; }
+  if (BIBLIO.rapido) { BIBLIO.rapido = false; aggiornaSchermo(); document.getElementById('apri-rapido').focus(); return; }
   if (rotta().vista === 'mappa' && MAPPA.sel) mappaSeleziona(null);
 });
 window.addEventListener('scroll', () => { const s = document.getElementById('suggerimenti'); if (!s.hidden && !foglioAperto()) s.hidden = true; }, { passive: true });
@@ -12823,6 +13428,7 @@ function costruisciShell() {
   document.querySelector('.barra-top .indietro').innerHTML = ico('indietro');
   document.querySelector('.stato-sync').innerHTML = ico('sync');
   document.getElementById('link-impostazioni').innerHTML = ico('impostazioni');
+  document.getElementById('apri-rapido').innerHTML = ico('suono');
 }
 
 function avvia() {
