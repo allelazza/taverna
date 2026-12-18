@@ -1441,6 +1441,105 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
 #rapido .vuoto { margin: 0; }
 @media (min-width: 900px) { #rapido { left: auto; right: 14px; top: calc(var(--top-h) + 8px); bottom: auto; width: 390px; } }
 
+/* Ambiente · gli stessi filetti e cursori della biblioteca */
+.mix { margin: 12px 0; min-width: 0; overflow-wrap: anywhere; }
+.mix summary { min-height: 44px; align-content: center; }
+.mix .campo, .mix select { width: 100%; min-width: 0; }
+.mix .btn { min-height: 44px; white-space: normal; text-align: left; }
+.mix-riga { display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-top: 1px solid rgba(236,230,214,.1); }
+.mix-riga > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mix-riga .btn-icona { flex: 0 0 44px; height: 44px; }
+.mix-livello { flex: 1; display: grid; grid-template-columns: minmax(0,1fr) 48px; align-items: center; gap: 0 8px; }
+.mix-livello span { grid-column: 1 / -1; color: var(--avorio); }
+.mix-livello input { width: 100%; height: 44px; min-width: 0; accent-color: var(--lanterna); }
+.mix-livello b { text-align: right; color: var(--brina); font-variant-numeric: tabular-nums; }
+.mix .t3 { margin: 16px 0 8px; }
+
+/* ---------- In scena (1.11) ----------
+   Chi parla adesso, sullo Schermo. Tutto si misura su --lato, il lato del ritratto: dipende dalla finestra (vh e vw),
+   così la stessa figura sta in una finestrella di 240 px e su una TV. Il ritratto ha il bordo del suo tipo, come i
+   sigilli; lo sconosciuto è sempre uguale, tratteggiato e senza colore: nemmeno quello deve dire chi è. */
+.t-ignota, .sigillo.t-ignota { --tc: var(--brina); }
+.sigillo.t-ignota { border-style: dashed; }
+.scena { --lato: min(46vh, 70vw, 480px); display: grid; justify-items: center; align-items: start; gap: 2.4vmin; margin: 14px 0 6px; }
+/* in due stanno vicini, come in un dialogo, anche su una TV larga */
+.scena.due { --lato: min(42vh, 41vw, 440px); grid-template-columns: repeat(2, minmax(0, calc(var(--lato) * 1.4))); justify-content: center; }
+.sc-figura { position: relative; display: grid; justify-items: center; align-content: start; gap: .55em; width: 100%; min-width: 0; margin: 0; text-align: center; font-size: clamp(14px, calc(var(--lato) * .068), 34px); }
+.sc-ritratto { width: var(--lato); aspect-ratio: 1; overflow: hidden; border-radius: 9%; display: grid; place-items: center; color: var(--avorio);
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--tc) 30%, var(--ardesia-2)), var(--ardesia) 76%);
+  border: 2px solid color-mix(in srgb, var(--tc) 72%, transparent); box-shadow: 0 .4em 1.6em rgba(0, 0, 0, .38); }
+.sc-ritratto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-ritratto.vuoto { font: 400 calc(var(--lato) * .42)/1 var(--f-titolo); }
+.sc-ritratto.vuoto span { display: grid; place-items: center; }
+.sc-ritratto.vuoto .i { width: calc(var(--lato) * .5); height: calc(var(--lato) * .5); color: var(--tc); }
+.sc-ritratto.vuoto .i path { stroke-width: 1.1; }
+.sc-figura.t-ignota .sc-ritratto { border-style: dashed; }
+.sc-figura figcaption { min-width: 0; max-width: 100%; }
+.sc-figura figcaption strong { display: block; font: 400 1.95em/1.06 var(--f-titolo); overflow-wrap: anywhere; text-wrap: balance; }
+.sc-figura figcaption span { display: block; margin-top: .2em; color: var(--avorio-2); line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
+/* il tasto per togliere: sul PC compare passando col mouse o con la tastiera, per non stare fisso sulla TV */
+.sc-via { position: absolute; top: .3em; right: max(0px, calc(50% - var(--lato) / 2 + .3em)); background: rgba(23, 33, 43, .72); opacity: 0; transition: opacity .15s; }
+.sc-figura:hover .sc-via, .sc-via:focus-visible { opacity: 1; }
+@media (hover: none) { .sc-via { opacity: .75; } }
+.sc-figura.entra { animation: sc-entra .7s cubic-bezier(.2, .7, .3, 1); }
+@keyframes sc-entra { from { opacity: 0; transform: translateY(1em) scale(.97); } }
+.sc-riduci { display: none; }
+/* a tutto schermo: solo chi è in scena, sopra la pagina (il browser a schermo intero è un'altra cosa: scn-intero) */
+body.in-schermo.scena-piena { overflow: hidden; }
+body.in-schermo.scena-piena #schermo-scena { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 3vh 3vw; align-content: center; background: radial-gradient(circle at 50% 30%, var(--ardesia), var(--notte) 70%); }
+body.in-schermo.scena-piena .scena, body.finestra-sopra.scena-piena .scena { --lato: min(62vh, 84vw); }
+body.in-schermo.scena-piena .scena.due, body.finestra-sopra.scena-piena .scena.due { --lato: min(60vh, 43vw); }
+body.in-schermo.scena-piena .sc-figura { font-size: clamp(14px, calc(var(--lato) * .062), 46px); }
+body.in-schermo.scena-piena .sc-riduci { display: grid; position: fixed; z-index: 61; top: 10px; right: 10px; opacity: .45; background: rgba(23, 33, 43, .6); }
+body.in-schermo.scena-piena .sc-riduci:hover, body.in-schermo.scena-piena .sc-riduci:focus-visible { opacity: 1; }
+/* la finestra sopra: il ritratto prende il posto principale e la valle continua sotto; "a tutto schermo" la nasconde */
+body.finestra-sopra .scena { --lato: min(44vh, 72vw); margin: 0 0 10px; }
+body.finestra-sopra .scena.due { --lato: min(40vh, 42vw); gap: 10px; }
+body.finestra-sopra.scena-piena .scena { flex: 1; align-content: center; margin: 0; }
+body.finestra-sopra.scena-piena .schermo { display: none; }
+.sc-pip-piede .sc-pip-pieno { margin-left: auto; }
+/* una finestrella bassa: il nome accanto al ritratto, e in due resta solo il nome */
+@media (max-height: 340px) {
+  body.finestra-sopra .scena:not(.due), body.finestra-sopra.scena-piena .scena:not(.due) { --lato: min(62vh, 38vw); }
+  body.finestra-sopra .scena:not(.due) .sc-figura { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; text-align: left; font-size: clamp(13px, 4.6vw, 22px); }
+  body.finestra-sopra .scena:not(.due) .sc-via { right: auto; left: calc(var(--lato) - 2.4em); }
+  body.finestra-sopra .scena.due, body.finestra-sopra.scena-piena .scena.due { --lato: min(46vh, 40vw); }
+  body.finestra-sopra .scena.due .sc-figura { gap: 4px; font-size: 11.5px; }
+  body.finestra-sopra .scena.due figcaption span { display: none; }
+}
+@media (max-width: 290px) { body.finestra-sopra .scena:not(.due) .sc-figura { font-size: 11px; gap: 10px; } }
+
+/* La scheda In scena di Stasera. Quello che vede solo il Master ha il viola della Regia */
+.scn-voce { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid rgba(236, 230, 214, .07); }
+.scn-voce .riga { flex: 1; min-width: 0; border-bottom: 0; }
+.scn-voce .tit, .scn-voce .sub { display: block; }
+.scn-voce .btn-icona { color: var(--brina); }
+.riga .scn-vero, .scn-segreta .riga .sub { color: #C9B8FF; }
+.scn-vero .i, .scn-segreta .sub .i { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; color: #A98BFF; }
+.scn-adesso { margin-top: 0; }
+.scn-adesso > p { margin: 0; }
+.scn-adesso .riga { padding: 8px 2px; gap: 12px; }
+.scn-chi { margin-top: 18px; }
+#scn-adesso:empty + .scn-chi { margin-top: 0; }
+.scn-chi > p { margin: 0 0 10px; }
+#scn-adesso:not(:empty) + .scn-chi > p { display: none; }
+.scn-chi .cerca { margin-bottom: 10px; }
+.scn-recenti { margin: 12px 0 0; }
+.scn-pc { margin-top: 22px; }
+.scn-pc > p { margin: 14px 0 6px; color: var(--avorio-2); }
+.scn-master .chip { border-color: rgba(169, 139, 255, .55); }
+.scn-master .chip .i { color: #A98BFF; }
+.scn-alias { margin: -8px 0 18px; }
+.scn-file { margin-top: 10px; }
+.scn-anteprima { display: flex; align-items: center; gap: 14px; margin: 8px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--ardesia-2); }
+.scn-anteprima .sigillo { --d: 64px; }
+.scn-anteprima strong { min-width: 0; font: 400 22px/1.15 var(--f-titolo); overflow-wrap: anywhere; }
+.scn-comparsi { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; }
+.scn-comparsi li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-top: 1px solid rgba(236, 230, 214, .07); }
+.scn-comparsi time { color: var(--brina); font-variant-numeric: tabular-nums; }
+.scn-comparsi .seg-testo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
 </style>
 </head>
 <body>
@@ -1480,7 +1579,10 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
      7-schede.js   schede dei personaggi (capacità, risorse, riposi)
      8-commercio.js compagnia commerciale (slitte, conducenti, tratte, spedizioni)
      8-audio.js    audio condiviso, ricevute e protezione del registratore (1.10.2)
+     8-ambiente.js    mixer, preset e associazioni a PG e PNG (1.10.4)
+     8-offline.js     download espliciti e spazio sul dispositivo (1.10.4)
      8-biblioteca.js  l'indice dei suoni (v1 e v2), la biblioteca, i preferiti e il pannello rapido (1.10.3)
+     8-scena.js    chi è in scena sullo Schermo: mostra, sconosciuto, rivela, temi e suoni bassi (1.11)
      8-schermo.js  la pagina Schermo per la TV, la finestra sopra e il motore dei suoni (1.10)
      8-tavolo.js   Stasera: orologio e luce, freddo, viaggio, bottino, date, dicerie, turni
      9-avvio.js    gestione dei clic e avvio dell'app
@@ -1489,9 +1591,9 @@ body.finestra-sopra .schermo { margin: 0; flex: 1; }
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.10.3';
+const VERSIONE = '1.11';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
-const SCRIPT_CONSIGLIATO = 4; // indispensabile solo per l'audio condiviso
+const SCRIPT_CONSIGLIATO = 5; // mixer remoto, colpi compatibili dalla versione 4
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
 
 // Una cella del foglio Google tiene 50.000 caratteri. Tengo un margine: oltre questo un campo non parte
@@ -1641,6 +1743,8 @@ const ICONE = {
   riprendi: 'M7.5 4.8v14.4L19 12z',
   // lo Schermo e i suoni (1.10): la TV, la finestra sopra (un riquadro dentro lo schermo), l'altoparlante acceso e spento
   schermo: 'M3 4.5h18v12H3z M8.5 20.5h7 M12 16.5v4',
+  // chi è in scena (1.11): un ritratto in cornice
+  scena: 'M4 3.5h16v17H4z M12 12.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M7 17.7c.6-2.8 2.5-4.2 5-4.2s4.4 1.4 5 4.2',
   finestra: 'M3 5h18v14H3z M12.5 11.5h6v5h-6z',
   suono: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4z M15.5 9a4 4 0 0 1 0 6 M18 6.5a7.5 7.5 0 0 1 0 11',
   muto: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4z M16 9.5l5 5 M21 9.5l-5 5'
@@ -1954,7 +2058,7 @@ async function sincronizza(manuale) {
     if (audio && generazione === TAVOLO_AUDIO.generazione) {
       if (r.audio) riceviAudio(r.audio, partenza);
       else {
-        TAVOLO_AUDIO.errore = r.erroreAudio || 'Per l’audio condiviso serve Code.gs 4';
+        TAVOLO_AUDIO.errore = r.erroreAudio || 'Per l’audio condiviso aggiorna a Code.gs 5';
         aggiornaStatoAudio();
       }
     }
@@ -2781,7 +2885,13 @@ function ridisegna() {
   if (MAPPA.montata) MAPPA.sporca = true;
   const att = document.activeElement;
   const staScrivendo = att && att.closest && att.closest('#vista') && /INPUT|TEXTAREA|SELECT/.test(att.tagName);
-  if (foglioAperto() || staScrivendo) { DA_RIDISEGNARE = true; return; }
+  if (foglioAperto() || staScrivendo) {
+    DA_RIDISEGNARE = true;
+    // In scena (1.11): chi sta cercando un nome vede lo stesso chi è appena entrato
+    const adesso = staScrivendo && att.dataset.a === 'scn-cerca' && document.getElementById('scn-adesso');
+    if (adesso) adesso.innerHTML = adessoScena();
+    return;
+  }
   const y = window.scrollY;
   render();
   window.scrollTo(0, y);
@@ -2800,18 +2910,23 @@ function dopoRender(r) {
   //  - il cronometro della serata (Home e Stasera, 1.9): data-audio = i ms d'audio al momento del disegno,
   //    data-da = quel momento; corre solo se c'è data-corre (in pausa e a serata conclusa sta fermo);
   //  - i minuti in acqua gelida (ogni secondo nella Home, ogni 10 in La valle, come prima);
-  //  - durante il combattimento i turni devono arrivare in fretta: sincronizzo ogni 12 secondi, solo con i turni aperti.
+  //  - i turni del combattimento e chi è in scena devono arrivare in fretta: sincronizzo ogni 12 secondi, solo con quella
+  //    scheda aperta.
   const stasera = r.vista === 'tavolo' || r.vista === 'stasera';
   const turni = stasera && (r.q.get('sez') || 'valle') === 'turni' && iniziativa().attiva;
+  // chi è in scena lo cambiano tutti: con la scheda aperta le novità arrivano in fretta, come per i turni (1.11)
+  const scena = stasera && r.q.get('sez') === 'scena';
   const crono = !!document.querySelector('.cronometro[data-corre]');
   const acqua = (r.vista === 'home' || stasera) && !!document.querySelector('[data-acqua]');
-  if (turni || crono || acqua) {
+  if (turni || scena || crono || acqua) {
     let battiti = 0;
     TIMER_VISTA = setInterval(() => {
       battiti++;
       if (crono) document.querySelectorAll('.cronometro[data-corre]').forEach(c => { c.textContent = durata(Number(c.dataset.audio) + Date.now() - Number(c.dataset.da)); });
       if (acqua && (r.vista === 'home' || battiti % 10 === 0)) aggiornaAcqua();
-      if (turni && battiti % 12 === 0 && !document.hidden && !SYNC.inCorso) sincronizza();
+      if ((turni || scena) && battiti % 12 === 0 && !document.hidden && !SYNC.inCorso) sincronizza();
+      // "sto inviando" accanto a una figura: appena la coda è vuota la scheda si ridisegna
+      if (scena && document.querySelector('.scn-attesa') && !Object.keys(OUTBOX).some(k => k.indexOf('config|scn-') === 0)) ridisegna();
     }, 1000);
   }
   controllaSuoni();   // carica i nomi disponibili nel pannello
@@ -3014,15 +3129,15 @@ function bloccoTaccuino() {
     const t = TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota;
     const mio = !n.chi || n.chi === io || IMPOST.master;
     return `<li class="seg-${esc(n.tipo || 'nota')}${t.cambio ? ' seg-cambio' : ''}"><time>${durata(minutoSegnalibro(n, ser, reg))}</time>
-      <span class="seg-tipo">${ico(t.ico)}${esc(t.nome)}</span><span class="seg-testo">${esc(n.testo || '')}${n.chi ? ` <span class="fioco piccolo">${esc(n.chi)}</span>` : ''}</span>
+      <span class="seg-tipo">${ico(t.ico)}${esc(t.nome)}</span><span class="seg-testo">${esc(t.auto ? testoComparso(n) : n.testo || '')}${n.chi ? ` <span class="fioco piccolo">${esc(n.chi)}</span>` : ''}</span>
       ${mio ? `<button class="btn-icona btn-icona--mini" data-a="tac-togli" data-id="${esc(n.id)}" aria-label="Togli ${t.cambio ? 'la ' + esc(t.nome.toLowerCase()) : 'il segnalibro'}">${ico('chiudi')}</button>` : ''}</li>`;
   };
   // dal più recente: durante la serata contano gli ultimi
   const recenti = note.slice().reverse();
   if (inCorso) {
-    const tasti = Object.keys(TIPI_SEGNALIBRO).filter(k => k !== 'nota' && !TIPI_SEGNALIBRO[k].cambio && (!TIPI_SEGNALIBRO[k].master || IMPOST.master));
-    // nel cruscotto le pause non prendono il posto dei segnalibri: si vedono nell'elenco intero
-    const soloVeri = recenti.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio);
+    const tasti = Object.keys(TIPI_SEGNALIBRO).filter(k => k !== 'nota' && !TIPI_SEGNALIBRO[k].cambio && !TIPI_SEGNALIBRO[k].auto && (!TIPI_SEGNALIBRO[k].master || IMPOST.master));
+    // nel cruscotto le pause e i comparsi in scena non prendono il posto dei segnalibri: si vedono nell'elenco intero
+    const soloVeri = recenti.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio && !(TIPI_SEGNALIBRO[n.tipo] || {}).auto);
     const veri = SEGNALIBRI_TUTTI ? recenti : soloVeri;
     const quanti = SEGNALIBRI_TUTTI ? veri.length : SEGNALIBRI_IN_VISTA;
     const altri = soloVeri.length - Math.min(SEGNALIBRI_IN_VISTA, soloVeri.length);
@@ -3034,7 +3149,7 @@ function bloccoTaccuino() {
       ${SEGNALIBRI_TUTTI || altri > 0 ? `<button class="btn btn--testo btn--piccolo tac-tutti" data-a="tac-tutti">${SEGNALIBRI_TUTTI ? 'Solo gli ultimi ' + SEGNALIBRI_IN_VISTA : (altri === 1 ? 'Un altro segnalibro' : 'Altri ' + altri + ' segnalibri')}</button>` : ''}</section>`;
   }
   // serata conclusa (o segnalibri rimasti senza serata): la barra con Importa e Riprendi, e l'elenco intero
-  const veri = note.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio).length;
+  const veri = note.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio && !(TIPI_SEGNALIBRO[n.tipo] || {}).auto).length;
   const lista = recenti.length ? `<ol class="segnalibri">${recenti.map(riga).join('')}</ol>` : '';
   return `<section class="taccuino">${ser ? barraSerata('home') : ''}
     <div class="testa"><h2 class="t3">Segnalibri pronti per l'import</h2><span class="fioco piccolo">${veri}</span></div>
@@ -3077,6 +3192,9 @@ function cruscottoSerata() {
     const resiste = !!oggettoControFreddo(p);
     righe.push(`<a class="cr-riga" href="#/stasera?sez=valle">${ico('orologio')}<span class="${resiste ? 'fioco' : regge && min >= regge ? 'cera' : 'lanterna'}" data-acqua="${Number(p.acqua)}" data-regge="${resiste ? 0 : regge}" data-chi="${esc(p.nome)}"${resiste ? ' data-resiste="1"' : ''}>${esc(p.nome)} è in acqua da ${min} min${resiste ? ': resiste al freddo' : regge ? ' su ' + regge : ''}</span></a>`);
   });
+  // chi è sullo Schermo adesso (1.11): solo quando c'è qualcuno, perché il cruscotto sta in uno schermo
+  const sulPalco = inScena();
+  if (sulPalco.length) righe.push(`<a class="cr-riga" href="#/stasera?sez=scena">${ico('scena')}In scena: ${esc(sulPalco.map(f => f.nome).join(' e '))}</a>`);
   const indeboliti = pgs.filter(p => Number(p.indebolimento) > 0);
   if (indeboliti.length) righe.push(`<a class="cr-riga cera" href="#/stasera?sez=valle">${ico('teschio')}Indebolimento: ${esc(indeboliti.map(p => p.nome + ' ' + clamp(Number(p.indebolimento), 1, 6)).join(', '))}</a>`);
   // gli orologi narrativi (1.8): ai giocatori i pubblici, al Master tutti; chip piccoli, perché il cruscotto sta in uno schermo
@@ -3099,7 +3217,7 @@ function cruscottoSerata() {
     h += `<p class="fioco piccolo cr-nota">Scegli il tuo personaggio nelle <a href="#/impostazioni">impostazioni</a>: qui compariranno le sue risorse.</p>`;
   }
   // il Master, che non ha il riquadro delle risorse, ha anche la sua Regia a un tocco
-  h += `<nav class="cr-link"><a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn btn--testo btn--piccolo" href="#/stasera">${ico('d20')}Strumenti di Stasera</a><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=suoni">${ico('suono')}Suoni</a>${IMPOST.master ? `<a class="btn btn--testo btn--piccolo" href="#/stasera?sez=regia">${ico('regia')}Regia</a>` : ''}</nav>`;
+  h += `<nav class="cr-link"><a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn btn--testo btn--piccolo" href="#/stasera">${ico('d20')}Strumenti di Stasera</a><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=scena">${ico('scena')}In scena</a><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=suoni">${ico('suono')}Suoni</a>${IMPOST.master ? `<a class="btn btn--testo btn--piccolo" href="#/stasera?sez=regia">${ico('regia')}Regia</a>` : ''}</nav>`;
   return `<div class="cruscotto">${h}</div>`;
 }
 
@@ -3393,6 +3511,7 @@ function vistaVoce(id) {
     h += `<div class="azioni azioni--master"><button class="btn btn--primario btn--piccolo" data-a="rivela" data-id="${esc(id)}">${ico('occhio')}Rivela al gruppo</button>
       <button class="btn btn--piccolo${v.previsto ? ' attivo' : ''}" data-a="previsto" data-id="${esc(id)}" aria-pressed="${v.previsto ? 'true' : 'false'}">${ico('segna')}${v.previsto ? 'Prevista stasera' : 'Segna come prevista stasera'}</button></div>`;
   }
+  h += tastiScena(v);   // ritratto e nome sul PC del tavolo (1.11, 8-scena.js)
   if (v.tipo === 'luogo') h += infoLuogoHTML(v);
   if (v.descrizione) h += `<section class="sezione"><div class="lettura">${testoRicco(v.descrizione)}</div></section>`;
   if (v.tipo === 'pg' && v.background) h += `<section class="sezione"><h2>Background</h2><div class="lettura">${testoRicco(v.background)}</div></section>`;
@@ -3585,6 +3704,7 @@ function vistaImpostazioni() {
     <div class="azioni" style="margin:0 0 16px"><a class="btn" href="#/schermo">${ico('schermo')}Apri lo Schermo</a><a class="btn btn--testo" href="#/crediti-suoni">${ico('suono')}Crediti dei suoni</a></div>
     <label class="campo"><span>Indirizzo dei suoni</span><input type="url" data-a="imp-suoni" value="${esc(cfg('suoni-indirizzo', ''))}" placeholder="${esc(new URL('../suoni/', location.href).href)}" autocomplete="off" spellcheck="false">
       <small>La cartella che contiene elenco.json. Vuoto: la cartella suoni accanto all'app, sullo stesso indirizzo di GitHub Pages. Vale per tutto il gruppo.</small></label>
+    <button class="btn btn--piccolo" data-a="sch-catalogo">Usa la libreria suoni-gdr del gruppo</button>
     <label class="interruttore"><span>Modalità prova (suoni finti)</span><input type="checkbox" data-a="imp-prova" ${modoProva() ? 'checked' : ''}></label>
     <p class="fioco piccolo" style="margin-top:0">Per provare il pannello Suoni e lo Schermo senza i file: i suoni li genera il browser. Vale per tutto il gruppo.</p>
   </section>
@@ -5461,15 +5581,23 @@ function promptImport(k) {
   const ultime = indice().sessioni.slice(-2);
   const I = indice();
   const master = cfg('master', '');
-  // segnalibri della serata (mai quelli segreti né le pause), e se l'audio è diviso in pezzi solo quelli del pezzo
+  // segnalibri della serata (mai quelli segreti né le pause) e comparsi sullo Schermo; se l'audio è diviso in pezzi solo
+  // quelli del pezzo
   const ser = serata();
   const pezzi = pezziImport();
   const N = pezzi.length;
   const pz = pezzi[clamp(Number(k) || Number(IMPORT.pezzo) || 1, 1, N) - 1];
   const reg = ser ? registrazioneSerata(ser) : null;
-  const seg = !IMPORT.segnalibri ? [] : segnalibriSerata().filter(n => n.tipo !== 'segreto' && !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio)
-    .map(n => Object.assign({}, n, { m: minutoSegnalibro(n, ser, reg) })).filter(n => n.m >= pz.da && n.m < pz.a)
+  const presi = !IMPORT.segnalibri ? [] : segnalibriSerata()
+    .map(n => Object.assign({}, n, { m: minutoSegnalibro(n, ser, reg) })).filter(n => n.m >= pz.da && n.m < pz.a);
+  const seg = presi.filter(segnalibroVero)
     .map(n => `- ${durata(n.m - pz.da)} · ${(TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota).nome}${n.chi ? ' · ' + n.chi : ''}${n.testo ? ': ' + n.testo : ''}`);
+  // chi è comparso sullo Schermo (1.11): il nome scritto giusto e il suo id, nel minuto in cui il tavolo l'ha visto. Di uno
+  // sconosciuto mai rivelato c'è solo l'alias; una voce tornata segreta resta fuori, come dall'elenco qui sopra
+  const comparsi = presi.filter(n => n.tipo === 'scena' && !(n.v && DB.voci[n.v] && DB.voci[n.v].segreto)).map(n => {
+    const v = n.v && DB.voci[n.v] && !DB.voci[n.v].eliminato ? DB.voci[n.v] : null;
+    return `- ${durata(n.m - pz.da)} · ${n.ignoto ? 'figura senza nome, mostrata come «' + n.testo + '»' : v ? v.nome : n.testo}${n.era ? ' (prima mostrato come «' + n.era + '»)' : ''}${v ? ` | id "${v.id}"` : ''}`;
+  });
   // quello che c'è già nella bozza (i pezzi prima): solo se il prompt è di quello che viene subito dopo
   const P = N > 1 && pz.n > 1 && IMPORT.fatti.length === pz.n - 1 ? IMPORT.proposte : null;
   const ultimo = pz.n === N;
@@ -5525,6 +5653,7 @@ function promptImport(k) {
     missioni.length ? missioni.map(m => `- id "${m.id}" | ${m.titolo}${m.committente ? ' | affidata da ' + nomeDi(m.committente) : ''}`).join('\n') : '- nessuna',
     ultime.length ? '\nLE ULTIME SESSIONI, PER CONTESTO:\n' + ultime.map(s => `- Sessione ${s.numero}, "${s.titolo}": ${testoPiatto(s.inBreve || s.riassunto).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n') : '',
     seg.length ? '\nSEGNALIBRI PRESI AL TAVOLO (minuto della registrazione · tipo · chi: nota):\n' + seg.join('\n') : '',
+    comparsi.length ? '\nCHI È COMPARSO SULLO SCHERMO DEL TAVOLO (minuto della registrazione · nome esatto). In quel momento si parla di loro o con loro: usa questi nomi e questi id, ma racconta solo quello che senti:\n' + comparsi.join('\n') : '',
     ...pezzoCoda,
     '',
     fisse ? 'Rispondi con il JSON dello schema.' : 'FORMATO DELLA RISPOSTA (stessi nomi dei campi; gli elenchi possono avere più elementi o essere vuoti):\n' + JSON.stringify(sch, null, 2)
@@ -5789,7 +5918,7 @@ function vistaImporta() {
   if (IMPORT.numero == null) IMPORT.numero = prossimoNumero();
   // la data è quella di inizio serata: si importa spesso il giorno dopo, o dopo mezzanotte
   if (!IMPORT.data) IMPORT.data = ser && ser.data ? ser.data : oggiISO();
-  const nSeg = segnalibriSerata().filter(n => n.tipo !== 'segreto' && !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio).length;
+  const nSeg = segnalibriSerata().filter(segnalibroVero).length, nScena = segnalibriSerata().filter(n => n.tipo === 'scena').length;
   const fisse = istruzioniSalvate() >= VERSIONE_SCHEMA_AI;
   const vecchie = !fisse && istruzioniSalvate() > 0;
   // l'audio a pezzi (1.9): i pezzi con i loro tagli, quanti sono già nella bozza e qual è il prossimo da aggiungere
@@ -5845,7 +5974,7 @@ function vistaImporta() {
       ${ser && !ser.fine ? `<div class="avviso-import"><p>${ico('info')}La serata è ancora aperta: il cronometro conta ancora e i tagli dell'audio cambiano. Concludila prima di preparare i prompt.</p><div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="tac-termina">Concludi la serata</button></div></div>` : ''}
       <div class="riga-campi"><label class="campo"><span>Sessione numero</span><input type="number" data-a="imp-numero" value="${esc(IMPORT.numero)}" min="1" inputmode="numeric"></label>
       <label class="campo"><span>Giocata il</span><input type="date" data-a="imp-data" value="${esc(IMPORT.data)}"></label></div>
-      ${nSeg ? `<label class="interruttore" style="margin-bottom:8px"><span>Includi i ${nSeg} segnalibri della serata</span><input type="checkbox" data-a="imp-seg" ${IMPORT.segnalibri ? 'checked' : ''}></label>` : ''}
+      ${nSeg || nScena ? `<label class="interruttore" style="margin-bottom:8px"><span>Includi ${[nSeg ? (nSeg === 1 ? 'il segnalibro' : `i ${nSeg} segnalibri`) : '', nScena ? (nScena === 1 ? 'chi è comparso in scena' : `i ${nScena} comparsi in scena`) : ''].filter(Boolean).join(' e ')}${nSeg ? ' della serata' : ''}</span><input type="checkbox" data-a="imp-seg" ${IMPORT.segnalibri ? 'checked' : ''}></label>` : ''}
       <div class="riga-campi"><label class="campo"><span>Audio diviso in pezzi</span><select data-a="imp-pezzi"${fatti && N > 1 ? ' disabled' : ''}>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${N === n ? 'selected' : ''}>${n === 1 ? 'No, un file solo' : n + ' pezzi'}</option>`).join('')}</select></label>
       ${N > 1 ? `<label class="campo"><span>Tagli dell'audio</span><input type="text" data-a="imp-tagli" value="${esc(IMPORT.tagli.map(durata).join(', '))}" autocomplete="off"${fatti ? ' disabled' : ''}></label>` : ''}</div>
       ${N > 1 ? `<p class="fioco piccolo" style="margin-top:0">${reg && reg.tratti.length > 1 ? `Proposti dalla serata: alle pause, circa ogni ${TAGLIO_PEZZO} minuti.` : `Circa ogni ${TAGLIO_PEZZO} minuti.`} Se hai tagliato altrove scrivi dove (ore:minuti:secondi, separati da virgole).${fatti ? ' Per cambiarli ricomincia la bozza.' : ''}</p>` : ''}
@@ -6183,14 +6312,17 @@ function applicaImport() {
   const tutti = segnalibriSerata();
   const reg = ser ? registrazioneSerata(ser) : null;
   const cambio = n => !!(TIPI_SEGNALIBRO[n.tipo] || {}).cambio;
-  const segn = IMPORT.segnalibri ? tutti.filter(n => n.tipo !== 'segreto' && !cambio(n)).map(n => ({ t: minutoSegnalibro(n, ser, reg), tipo: n.tipo || 'nota', testo: n.testo || '', chi: n.chi || '' })) : [];
+  const segn = IMPORT.segnalibri ? tutti.filter(n => n.tipo !== 'segreto' && !cambio(n)).map(n => ({ t: minutoSegnalibro(n, ser, reg), tipo: n.tipo || 'nota', testo: n.tipo === 'scena' ? testoComparso(n) : n.testo || '', chi: n.chi || '' })) : [];
   tutti.forEach(n => {
     if (n.tipo === 'segreto') { modifica('config', n.id, { valore: Object.assign({}, DB.config[n.id].valore, { sessione: sid }) }); return; }
     if (!IMPORT.segnalibri && !cambio(n)) return;
     elimina('config', n.id);
     annulla.ripristina.push({ tab: 'config', id: n.id });
   });
-  if (ser) { elimina('config', 'serata'); annulla.ripristina.push({ tab: 'config', id: 'serata' }); }
+  if (ser) {
+    elimina('config', 'serata'); annulla.ripristina.push({ tab: 'config', id: 'serata' });
+    svuotaScena();   // di solito l'ha già fatto "Concludi"
+  }
   salva('sessioni', {
     id: sid, numero: s.numero, titolo: s.titolo, data: s.data, riassunto: s.riassunto,
     inBreve: s.inBreve, sospesi: s.sospesi, giorni: Math.max(0, Math.round(Number(s.giorni) || 0)),
@@ -6634,8 +6766,13 @@ const TIPI_SEGNALIBRO = {
   segreto: { nome: 'Segreto', ico: 'nascosto', master: true },
   // non sono segnalibri da toccare: le scrivono Pausa e Riprendi (1.9) e nell'elenco fanno da separatori
   pausa: { nome: 'Pausa', ico: 'pausa', cambio: true },
-  ripresa: { nome: 'Ripresa', ico: 'riprendi', cambio: true }
+  ripresa: { nome: 'Ripresa', ico: 'riprendi', cambio: true },
+  // i comparsi (1.11): li scrive "In scena" quando qualcuno va sullo Schermo (8-scena.js), con { testo, v?, ignoto?, era? }.
+  // auto: non hanno un tasto e non prendono il posto dei segnalibri nel cruscotto; nel prompt hanno un elenco loro
+  scena: { nome: 'In scena', ico: 'scena', auto: true }
 };
+// un segnalibro preso da qualcuno al tavolo: non una pausa, non un comparso, non una nota segreta del Master
+function segnalibroVero(n) { const t = TIPI_SEGNALIBRO[n.tipo] || {}; return n.tipo !== 'segreto' && !t.cambio && !t.auto; }
 function serata() {
   const s = cfg('serata', null);
   return s && typeof s === 'object' && s.inizio ? s : null;
@@ -6784,7 +6921,8 @@ async function azioneSerata(azione, el) {
       break;
     case 'termina':
       // "Concludi": la registrazione finisce adesso (se era in pausa, l'audio è già finito alla pausa)
-      if (ser && !ser.fine) setCfg('serata', Object.assign({}, ser, { fine: Date.now() }));
+      // e la scena si svuota: lo Schermo torna a mostrare solo la valle (1.11)
+      if (ser && !ser.fine) { setCfg('serata', Object.assign({}, ser, { fine: Date.now() })); svuotaScena(); }
       break;
     case 'prima': {
       // "Il registratore si è fermato (o è partito) prima?": sposto l'ultimo cambio a "min" minuti fa,
@@ -6816,6 +6954,7 @@ async function azioneSerata(azione, el) {
       if (!await chiedi('Chiudere la serata senza importarla?', 'Tolgo il cronometro e tutti i segnalibri, per tutto il tavolo.', 'Chiudi la serata', true)) return;
       segnalibriSerata().forEach(n => elimina('config', n.id));
       if (ser) elimina('config', 'serata');
+      svuotaScena();
       break;
   }
   render();
@@ -8018,8 +8157,223 @@ function rigaImpulso(n) {
   return '';
 }
 
+// AMBIENTE · 1.10.4. Un elemento {s, r, v} indica strato, gruppo o variante,
+// livello relativo. L'ordine serve alla lista, mai a identificare un comando.
+const MIX = { aperto: false, personaggi: false, persona: '', nome: '', pubblica: false };
+const STRATI_MIX = ['ambiente','tempo','notte','tensione'];
+const stessoRumore = (x,y) => x.s === y.s && x.r === y.r;
+function descriviBlocchi(m) {
+  return 'Ambiente ' + (m.ambienteFisso ? 'manuale' : 'automatico') + ' · musica ' + (m.musicaFissa ? 'manuale' : 'automatica');
+}
+function idNelCatalogo(s,n) {
+  const f = trovaFile(s,n)[0];
+  if (!f) return n;
+  const r = n === f.rif || n === f.id ? f.id : f.gruppoId;
+  return r.startsWith('legacy:') ? n : r;
+}
+function rifMotore(s,r) {
+  const e = SUONI.elenco, g = e?.gruppi.get(r);
+  return g && g.strato === s ? g.rif : r;
+}
+function conMix(stato,m) {
+  const { strati, fattori } = stato;
+  if (strati.musica) strati.musica = rifMotore('musica',strati.musica);
+  if (m.mix) {
+    for (const x of m.mix) {
+      const k = strati[x.s] ? x.s + '/' + x.r : x.s;
+      strati[k] = rifMotore(x.s,x.r);
+      fattori[k] = x.v;
+    }
+  }
+  for (const k of Object.keys(strati)) {
+    if (k !== 'musica') fattori[k] = (fattori[k] ?? 1) * (m.intensita ?? 1);
+  }
+  return stato;
+}
+// Identica applicazione per l'ascolto locale e l'anteprima dei tocchi
+// in attesa di risposta. Lo stato ricevuto non viene mai mutato.
+function modificaMix(m,c) {
+  const k = c.campo, v = c.valore;
+  if (k === 'rumore' || k === 'livello') {
+    const mix = (m.mix || []).slice(), i = mix.findIndex(x => stessoRumore(x,v));
+    if (i >= 0) mix.splice(i,1,...(v.v === null ? [] : [v]));
+    else if (k === 'rumore' && v.v !== null && mix.length < 8) mix.push(v);
+    m.mix = mix; delete m.ambiente;
+  } else if (k === 'mix') {
+    m.mix = v; delete m.ambiente;
+    if (c.intensita !== undefined) m.intensita = c.intensita;
+  } else if (['automatico','autoMusica','autoAmbiente'].includes(k)) {
+    if (k !== 'autoMusica') { delete m.mix; delete m.ambiente; delete m.intensita; }
+    if (k !== 'autoAmbiente') { delete m.musica; delete m.senzaMusica; }
+  } else if (['ambiente','musica','intensita','pausa','senzaMusica'].includes(k)) {
+    m[k] = v;
+    if (k === 'musica') m.senzaMusica = false;
+  }
+}
+function inviaMix(campo,valore,extra) {
+  if (remotoAudio()) {
+    if (IMPOST.url && IMPOST.versioneScript < SCRIPT_CONSIGLIATO) { avviso('Aggiorna Code.gs alla versione 5 per il mixer del PC'); return; }
+    comandoAudio(campo,valore,extra);
+  } else {
+    modificaMix(SUONI.locale,{ campo,valore,...extra });
+    accendiSuoni(true);
+  }
+}
+function scegliTema(n) {
+  const m = remotoAudio() ? rigaSuono() : SUONI.locale;
+  const r = idNelCatalogo('musica',n);
+  inviaMix('musica', !m.senzaMusica && m.musica && idNelCatalogo('musica',m.musica) === r ? '' : r);
+}
+function scegliRumore(s,n) {
+  const m = remotoAudio() ? rigaSuono() : SUONI.locale;
+  const x = { s,r:idNelCatalogo(s,n),v:1 };
+  if (m.mix?.some(y => stessoRumore(x,y))) x.v = null;
+  else if (m.mix?.length >= 8) { avviso('Puoi sovrapporre 8 rumori. Togli prima un suono.'); return; }
+  if (m.ambienteFisso && !m.mix && m.ambiente) {
+    const prima = { s:'ambiente', r:idNelCatalogo('ambiente',m.ambiente), v:1 };
+    inviaMix('mix',stessoRumore(x,prima) ? [] : [prima,x]);
+  } else inviaMix('rumore',x);
+}
+function mixAttuale(tv) {
+  const m = tv ? rigaSuono() : SUONI.locale;
+  if (m.mix || !tv) return m.mix || [];
+  const stato = statoSonoro(true);
+  return STRATI_MIX.filter(s => stato.strati[s]).map(s => ({
+    s,r:idNelCatalogo(s,stato.strati[s]),v:stato.fattori[s]
+  }));
+}
+function validoMix(x) {
+  return x && STRATI_MIX.includes(x.s) && typeof x.r === 'string' && /^[a-z0-9_-]{1,90}$/i.test(x.r) &&
+    Number.isFinite(x.v) && x.v >= 0 && x.v <= 1;
+}
+function presetMix() {
+  const tipo = SUONI.elenco?.natura || 'reale';
+  const miei = scelteSuoni().preset || [];
+  const gruppo = elenco('config',x => !x.segreto && x.id.startsWith('mix-') && x.valore?.tipo === tipo)
+    .map(x => ({ ...x.valore,id:x.id,condiviso:true }));
+  return [...miei,...gruppo].filter(p => p && typeof p.nome === 'string' && Array.isArray(p.mix) &&
+    p.mix.length <= 8 && p.mix.every(validoMix) && Number.isFinite(p.intensita) && p.intensita >= 0 && p.intensita <= 1);
+}
+function personeMix() {
+  return elenco('voci',x => !x.segreto && ['pg','png'].includes(x.tipo)).sort((a,b) => a.nome.localeCompare(b.nome,'it'));
+}
+function legamiMix() {
+  if (!personeMix().some(x => x.id === MIX.persona)) return [];
+  return (scelteSuoni().legami || []).filter(x => x.id === MIX.persona && ['musica','colpi'].includes(x.s) && typeof x.r === 'string');
+}
+function suoniPersonaggio() {
+  const persone = personeMix();
+  if (!persone.length) return '<p class="fioco piccolo">Aggiungi un PG o un PNG pubblico nel wiki.</p>';
+  const opzioni = persone.map(x => `<option value="${esc(x.id)}" ${x.id === MIX.persona ? 'selected' : ''}>${x.tipo.toUpperCase()} · ${esc(x.nome)}</option>`).join('');
+  let h = `<label class="campo"><span>Personaggio pubblico</span><select data-a="mix-persona"><option value="">Scegli dal wiki</option>${opzioni}</select></label>`;
+  if (!persone.some(x => x.id === MIX.persona)) return h;
+  const disponibili = [...(SUONI.elenco?.gruppi.values() || [])].filter(g => ['colpi','musica'].includes(g.strato))
+    .sort((a,b) => a.titolo.localeCompare(b.titolo,'it'));
+  h += '<label class="campo"><span>Associa su questo dispositivo</span><select data-a="mix-associa"><option value="">Scegli effetto o tema</option>';
+  for (const s of ['colpi','musica']) {
+    h += `<optgroup label="${NOMI_STRATI[s]}">`;
+    for (const g of disponibili.filter(g => g.strato === s)) {
+      const op = (n,t) => `<option value="${esc(JSON.stringify({s,r:idNelCatalogo(s,n)}))}">${esc(t)}</option>`;
+      h += op(g.rif,g.titolo);
+      if (g.file.length > 1) for (const f of g.file) h += op(f.rif,g.titolo + ' · ' + f.variante);
+    }
+    h += '</optgroup>';
+  }
+  return h + '</select></label>' + legamiMix().map((x,i) => {
+    const ok = trovaFile(x.s,x.r).length;
+    return `<div class="mix-riga"><button class="btn btn--piccolo" data-a="mix-suona" data-i="${i}" ${ok ? '' : 'disabled'}>${ico('riprendi')}${x.s === 'musica' ? 'Tema' : 'Effetto'} · ${ok ? esc(titoloSuono(x.s,x.r)) : 'Non disponibile'}</button>
+      <button class="btn-icona" aria-label="Rimuovi associazione" data-a="mix-slega" data-i="${i}">${ico('chiudi')}</button></div>`;
+  }).join('');
+}
+function pannelloMix(tv) {
+  const m = tv ? rigaSuono() : SUONI.locale, mix = mixAttuale(tv), preset = presetMix();
+  const fisso = !!m.mix, n = mix.length;
+  const cursore = (a,v,dati,titolo) => `<label class="mix-livello"><span>${esc(titolo)}</span><input type="range" min="0" max="100" step="5" data-a="${a}" ${dati} value="${Math.round(v*100)}"><b>${Math.round(v*100)}%</b></label>`;
+  const tema = tv ? statoSonoro().strati.musica : m.musica;
+  const nome = x => {
+    const titolo = titoloSuono(x.s,x.r);
+    return fileSuoni(x.s,x.r).length ? titolo : 'Non disponibile · ' + titolo;
+  };
+  const titolo = tema ? (trovaFile('musica',tema).length ? titoloSuono('musica',tema) : 'Tema non disponibile') : 'Musica spenta';
+  return `<details class="aiuto mix" ${MIX.aperto ? 'open' : ''}><summary data-a="mix-apri">Ambiente e preset <span class="fioco piccolo">· ${n} ${n === 1 ? 'rumore' : 'rumori'}</span></summary>
+    <p class="piccolo">Scegli i rumori in Biblioteca. Tocca di nuovo per toglierli. ${tv && !m.ambienteFisso ? 'Il primo sostituisce l’ambiente automatico.' : ''}</p>
+    ${mix.map(x => `<div class="mix-riga">${fisso ? cursore('mix-livello',x.v,`data-s="${x.s}" data-r="${esc(x.r)}"`,nome(x)) : `<span>${esc(nome(x))}</span>`}
+      ${fisso ? `<button class="btn-icona" aria-label="Togli ${esc(nome(x))}" data-a="mix-togli" data-s="${x.s}" data-r="${esc(x.r)}">${ico('chiudi')}</button>` : ''}</div>`).join('')}
+    ${cursore('mix-intensita',m.intensita ?? 1,'','Intensità ambiente')}
+    ${tv ? `<button class="btn btn--piccolo" data-a="mix-amb">${m.ambienteFisso ? 'Ambiente automatico' : 'Blocca ambiente'}</button>` : ''}
+    <div class="mix-riga"><span>${esc(titolo)}</span>${tv ? `<button class="btn btn--piccolo" data-a="mix-mus">${m.musicaFissa || m.senzaMusica ? 'Musica automatica' : 'Blocca musica'}</button>` : ''}</div>
+    <h3 class="t3">Preset di ambiente</h3>
+    ${preset.map(p => `<div class="mix-riga"><button class="btn btn--piccolo" data-a="mix-usa" data-id="${esc(p.id)}">${ico('riprendi')}${esc(p.nome)}</button>
+      <button class="btn-icona" data-a="mix-elimina" data-id="${esc(p.id)}" aria-label="Elimina preset ${esc(p.nome)}">${ico('chiudi')}</button></div>
+      <p class="fioco piccolo">${p.condiviso ? 'Gruppo' : 'Personale'} · ${esc(p.mix.map(nome).join(' + '))} · ${Math.round(p.intensita*100)}%</p>`).join('')}
+    ${n ? `<label class="campo"><span>Nome del nuovo preset</span><input type="text" data-a="mix-nome" maxlength="48" placeholder="Es. Locanda nella bufera" value="${esc(MIX.nome)}"></label>
+      ${IMPOST.url && SUONI.elenco?.natura === 'reale' ? `<label class="interruttore"><span>Condividi con tutto il gruppo</span><input type="checkbox" data-a="mix-pubblico" ${MIX.pubblica ? 'checked' : ''}></label>` : ''}
+      <button class="btn btn--piccolo btn--primario" data-a="mix-salva">Salva preset</button>` : ''}
+    </details>
+    <details class="aiuto mix" ${MIX.personaggi ? 'open' : ''}><summary data-a="mix-pg">Effetti e temi di PG e PNG</summary>${MIX.personaggi ? suoniPersonaggio() : ''}</details>`;
+}
+async function azioneMix(a,el) {
+  const d = el.dataset, tv = remotoAudio(), m = tv ? rigaSuono() : SUONI.locale;
+  const livello = Number(el.value) / 100;
+  const x = {s:d.s,r:d.r,v:livello};
+  if (a === 'mix-apri') { MIX.aperto = !el.parentElement.open; return; }
+  if (a === 'mix-pg') { MIX.personaggi = !el.parentElement.open; }
+  if (a === 'mix-pubblico') { MIX.pubblica = el.checked; return; }
+  if (a === 'mix-persona') MIX.persona = el.value;
+  if (a === 'mix-associa' && el.value && personeMix().some(p => p.id === MIX.persona)) {
+    const scelta = JSON.parse(el.value);
+    if (!legamiMix().some(y => stessoRumore(y,scelta))) scelteSuoni(c => {
+      c.legami = [...(c.legami || []),{ id:MIX.persona,...scelta }];
+    });
+  }
+  if (a === 'mix-suona' || a === 'mix-slega') {
+    const y = legamiMix()[Number(d.i)];
+    if (!y) return;
+    if (a === 'mix-slega') scelteSuoni(c => { c.legami = c.legami.filter(z => z.id !== y.id || !stessoRumore(y,z)); });
+    else if (trovaFile(y.s,y.r).length) {
+      azioneSchermo(y.s === 'colpi' ? 'sch-colpo' : 'sch-mus',{dataset:{n:y.r}});
+      return;
+    }
+  }
+  if (a === 'mix-amb') {
+    if (m.ambienteFisso) inviaMix('autoAmbiente',true);
+    else inviaMix('mix',mixAttuale(true));
+  }
+  if (a === 'mix-mus') {
+    if (m.musicaFissa || m.senzaMusica) inviaMix('autoMusica',true);
+    else inviaMix('musica',idNelCatalogo('musica',statoSonoro().musica));
+  }
+  if (a === 'mix-togli') inviaMix('rumore',{...x,v:null});
+  if (a === 'mix-livello') inviaMix('livello',x);
+  if (a === 'mix-intensita') inviaMix('intensita',livello);
+  if (a === 'mix-salva') {
+    const nome = MIX.nome.trim(), mix = mixAttuale(tv);
+    if (!nome || !mix.length || !mix.every(validoMix)) { avviso('Controlla il nome e i rumori del preset'); return; }
+    if (!suoniDisponibili()) { avviso('Attendi il catalogo prima di salvare'); return; }
+    const p = {id:nuovoIdConfig('mix-'),nome,mix,intensita:m.intensita ?? 1,tipo:SUONI.elenco.natura};
+    if (document.querySelector('[data-a=mix-pubblico]')?.checked) {
+      setCfg(p.id,p); avviso('Preset di gruppo salvato. Condivisione alla sincronizzazione.');
+    } else scelteSuoni(c => { c.preset = [...(c.preset || []),p]; });
+    MIX.nome = ''; MIX.pubblica = false;
+  }
+  if (a === 'mix-usa' || a === 'mix-elimina') {
+    const p = presetMix().find(y => y.id === d.id);
+    if (!p) return;
+    if (a === 'mix-usa') inviaMix('mix',p.mix,{intensita:p.intensita});
+    else if (await chiedi('Eliminare il preset?',p.nome + (p.condiviso ? ' · per tutto il gruppo' : ' · su questo dispositivo'),'Elimina',true)) {
+      if (p.condiviso) elimina('config',p.id);
+      else scelteSuoni(c => { c.preset = c.preset.filter(y => y.id !== p.id); });
+    }
+  }
+  el.blur(); ridisegnaSuoni();
+}
+function stratiLocali() {
+  const m = SUONI.locale;
+  return conMix({strati:{musica:m.musica},fattori:{}},m).strati;
+}
+
 // =====================================================================
-// AUDIO CONDIVISO (1.10.2) • Code.gs 4
+// AUDIO CONDIVISO (1.10.2) • Code.gs 5
 // I comandi durano al massimo 30 s. Non entrano in OUTBOX né nei backup:
 // dopo un riavvio nessun vecchio tocco deve ripartire su un'altra serata.
 // Il PC batte ogni 5 s con il pull dello Schermo. Sul pannello basta una
@@ -8071,7 +8425,7 @@ function silenzioAudio() {
     try { v.el.muted = true; v.el.pause(); v.el.removeAttribute('src'); v.el.load(); v.src.disconnect(); } catch (e) { /* già staccata */ }
   });
   t.voci.clear();
-  Object.values(s.strati).forEach(st => { st.nome = ''; st.coda = []; });
+  Object.values(s.strati).forEach(st => { st.seguente?.el?.removeAttribute('src'); st.seguente = null; st.nome = ''; st.coda = []; });
   s.lupoAl = 0;
 }
 function fermaRegistratoreAudio() {
@@ -8164,7 +8518,7 @@ function comandoAudio(campo, valore, extra) {
   const t = TAVOLO_AUDIO, a = t.stato;
   if (!IMPOST.url || !IMPOST.chiave) { avviso('Collega il foglio del gruppo per i comandi remoti'); return; }
   if (!a || a.serata !== serataAudio()) {
-    avviso(IMPOST.versioneScript < 4 ? 'Per l’audio condiviso serve Code.gs 4' : 'Sincronizzo la serata. Riprova fra poco.');
+    avviso(IMPOST.versioneScript < 4 ? 'Per l’audio condiviso serve Code.gs 5' : 'Sincronizzo la serata. Riprova fra poco.');
     sincronizza(); return;
   }
   if (campo === 'colpo' && !a.pc) { avviso('Nessun PC selezionato. Apri lo Schermo e accendi i suoni sul PC.'); return; }
@@ -8204,7 +8558,7 @@ async function inviaAudio() {
     // Il canale audio non invia la chiave del Master, neppure dal suo PC.
     const r = await chiamaServer({ azione: 'audio', audio: q, chiaveMaster: '' }, 8500);
     if (generazione !== t.generazione) return;
-    if (!r.audio) throw new Error('Serve Code.gs 4');
+    if (!r.audio) throw new Error('Serve Code.gs 5');
     if (q.libera || q.pronto) t.libera = false;
     t.coda = t.coda.filter(c => !q.comandi.includes(c));
     t.conferme = t.conferme.filter(c => !q.conferme.includes(c));
@@ -8305,7 +8659,8 @@ function aggiornaStatoAudio() {
   if (el) {
     const mio = schermoAperto() && t.pronto ? 'Questo PC · ' + t.dispositivo.slice(-4) + ' · ' : '';
     const msg = !IMPOST.url ? 'Senza foglio del gruppo. Comandi remoti disattivati.'
-      : IMPOST.versioneScript && IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 4.'
+      : IMPOST.versioneScript && IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 5.'
+      : IMPOST.versioneScript < SCRIPT_CONSIGLIATO ? 'Per il mixer sul PC aggiorna Code.gs alla versione 5.'
       : t.errore || (!a ? 'Controllo il collegamento…'
       : !pc ? (a.pc ? 'PC scollegato. I colpi scadono dopo 30 s.' : 'Apri lo Schermo sul PC e accendi i suoni. Non serve una TV.')
       : schermoAperto() && SUONI.acceso && !uscitaPC() ? 'In attesa. Suona ' + pc.nome + ' · ' + pc.id.slice(-4)
@@ -8331,6 +8686,10 @@ function aggiornaStatoAudio() {
 }
 function battitoAudio() {
   const t = TAVOLO_AUDIO;
+  if (pannelloAudio() && !t.catalogo) t.catalogo = setInterval(() => {
+    if (!document.hidden) controllaSuoni();
+  }, 30000);
+  if (!pannelloAudio() && t.catalogo) { clearInterval(t.catalogo); t.catalogo = 0; }
   const attivo = pannelloAudio() && remotoAudio() && !schermoAperto();
   if (attivo && !t.timer) {
     t.timer = setInterval(() => {
@@ -8527,6 +8886,7 @@ function scelteSuoni(cambia) {
   if (!tutto || typeof tutto !== 'object') tutto = { v: 1 };
   const dove = SUONI.elenco && SUONI.elenco.natura === 'sintetico' ? 'sintetico' : 'reale';
   const c = tutto[dove] = Object.assign({ preferiti: [], recenti: [], campagna: '' }, tutto[dove]);
+  ['preset','legami'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
   ['preferiti', 'recenti'].forEach(k => { c[k] = (Array.isArray(c[k]) ? c[k] : []).filter(x => x && typeof x.g === 'string'); });
   if (cambia) {
     cambia(c);
@@ -8586,28 +8946,30 @@ function barraDestinazione() {
 }
 
 // Un suono da toccare. g = gruppo, f = una sua variante (o null per il gruppo intero), come = 'riga' | 'tasto'.
-// attivi = il riferimento che suona su ogni strato. Il PC accetta a mano colpi, ambiente e musica; tempo, notte e
-// tensione li guidano le regole del gioco, quindi verso il PC restano in vista ma non si toccano.
+// Una riga può corrispondere anche a un canale aggiuntivo dello stesso strato.
 function tastoSuono(g, f, come, attivi, tv) {
-  const s = g.strato, n = f ? f.rif : g.rif, adesso = attivi[s];
+  const s = g.strato, n = f ? f.rif : g.rif;
   const azione = { colpi: 'sch-colpo', ambiente: 'sch-amb', musica: 'sch-mus' }[s] || 'sch-strato';
-  const lungo = s !== 'colpi', bloccato = tv && azione === 'sch-strato';
+  const lungo = s !== 'colpi', bloccato = tv && IMPOST.versioneScript < SCRIPT_CONSIGLIATO && lungo;
   const file = f ? [f] : g.file, assente = file.every(x => SUONI.rotti.has(x.file));
-  const on = lungo && !!adesso && !assente && (f ? adesso === n : adesso === n || (trovaFile(s, adesso)[0] || {}).gruppoId === g.id);
+  const on = lungo && !assente && Object.entries(attivi).some(([k,r]) =>
+    (k === s || k.startsWith(s + '/')) && !!r && (f ? r === n || r === f.id : r === n || trovaFile(s,r)[0]?.gruppoId === g.id));
   const tempo = x => x.durata ? durata(Math.max(1, Math.round(x.durata)) * 1000).replace(/^00:0?/, '') : '';
   const sotto = assente ? 'file non disponibile' : come === 'tasto' ? (bloccato ? 'non dal PC' : NOMI_STRATI[s].split(' ')[0])
     : f ? [f.titolo && f.titolo !== g.titolo ? f.titolo : '', tempo(f), f.tags.slice(0, 4).join(', ')].filter(Boolean).join(' · ')
     : [SCHEDE_BIBLIO.ambiente.strati.includes(s) && s !== 'ambiente' ? NOMI_STRATI[s] : '', g.file[0].categoria ? nomeSuono(g.file[0].categoria) : 'Altro',
         g.file[0].famiglia && g.file[0].famiglia !== g.file[0].categoria ? nomeSuono(g.file[0].famiglia) : '', g.file.length === 1 ? tempo(g.file[0]) : ''].filter(Boolean).join(' · ');
+  const salvati = !modoProva() && OFFLINE.file.length ? file.filter(x => OFFLINE.firme.has(firmaAudio(x,SUONI.elencoDa))).length : 0;
+  const copia = salvati ? (salvati === file.length ? ' · Offline' : ' · Offline ' + salvati + '/' + file.length) : '';
   return `<button class="${come === 'tasto' ? 'bib-tasto' : 'bib-suona'}${on ? ' on' : ''}${assente ? ' assente' : ''}" data-a="${azione}" data-s="${s}" data-n="${esc(n)}"${lungo ? ` aria-pressed="${on}"` : ''}${bloccato ? ' disabled' : ''}>
-    <span class="bib-ico">${ico(on ? 'suono' : 'riprendi')}</span><span class="bib-testo"><b>${esc(f ? 'Variante ' + f.variante : g.titolo)}</b><small>${esc(sotto)}</small></span></button>`;
+    <span class="bib-ico">${ico(on ? 'suono' : 'riprendi')}</span><span class="bib-testo"><b>${esc(f ? 'Variante ' + f.variante : g.titolo)}</b><small>${esc(sotto + copia)}</small></span></button>`;
 }
 
 // Tutto quello che sta sotto la casella di ricerca: schede, filtri, risultati. Si ridisegna da solo a ogni lettera
 // (disegnaBiblioteca), senza toccare la casella. I numeri accanto ai filtri contano i suoni (i gruppi), non i file.
 function corpoBiblioteca() {
   const S = SUONI, B = BIBLIO, e = S.elenco, tv = remotoAudio();
-  const mie = scelteSuoni(), attivi = tv ? statoSonoro().strati : S.locale;
+  const mie = scelteSuoni(), attivi = tv ? statoSonoro().strati : stratiLocali();
   const preferiti = new Set(mie.preferiti.map(x => (gruppoScelto(x) || {}).id).filter(Boolean));
   if (!B.scheda) B.scheda = mie.preferiti.length ? 'rapidi' : 'colpi';
   const strati = SCHEDE_BIBLIO[B.scheda].strati;
@@ -8680,7 +9042,6 @@ function corpoBiblioteca() {
       ${tag.length > TAG_IN_VISTA ? `<button class="btn btn--testo btn--piccolo" data-a="bib-tag-tutti">${B.tuttiTag ? 'Meno tag' : 'Altri ' + (tag.length - TAG_IN_VISTA) + ' tag'}</button>` : ''}</div>` : ''}</details>`;
 
   h += `<div class="bib-conto"><span role="status">${totale === 1 ? '1 suono' : totale + ' suoni'} <span class="fioco">${trovati.length === 1 ? '1 file' : trovati.length + ' file'}</span></span>${filtrato ? '<button class="btn btn--testo btn--piccolo" data-a="bib-azzera">Azzera filtri</button>' : ''}</div>`;
-  if (tv && strati.includes('tempo') && trovati.some(f => ['tempo', 'notte', 'tensione'].includes(f.strato))) h += '<p class="fioco piccolo">Sul PC tempo, notte e tensione seguono le regole del gioco. Per ascoltarli passa a «Su questo telefono».</p>';
   if (!trovati.length) {
     const altrove = Object.entries(SCHEDE_BIBLIO).filter(([k, x]) => k !== 'rapidi' && k !== B.scheda && diBase.some(f => x.strati.includes(f.strato)));
     return h + `<p class="vuoto">Nessun suono con questi filtri.${altrove.length ? ' Ce ne sono in ' + altrove.map(([k, x]) => `<button class="btn btn--in-riga" data-a="bib-scheda" data-k="${k}">${x.nome}</button>`).join(', ') + '.' : ''}</p>`;
@@ -8724,7 +9085,7 @@ function disegnaRapido() {
   tasto.classList.toggle('on', B.rapido);
   if (el.hidden !== !B.rapido) el.hidden = !B.rapido;
   if (!B.rapido) { el.innerHTML = el._html = ''; return; }
-  const tv = remotoAudio(), attivi = tv ? statoSonoro().strati : SUONI.locale;
+  const tv = remotoAudio(), attivi = tv ? statoSonoro().strati : stratiLocali();
   const primi = scelteSuoni().preferiti.slice(0, NEL_RAPIDO);
   const ser = serata();
   const html = `<div class="rp-testa"><h2 class="t3">Suoni rapidi</h2><a class="btn btn--testo btn--piccolo" href="#/stasera?sez=suoni">Biblioteca</a>
@@ -8787,6 +9148,8 @@ function azioneBiblioteca(a, el) {
     case 'bib-rapido': B.rapido = !B.rapido; aggiornaSchermo(); return;
   }
   disegnaBiblioteca();
+  const off = document.getElementById('audio-offline');
+  if (off && OFFLINE.aperto && ['bib-pref','bib-togli'].includes(a)) off.innerHTML = pannelloDownload();
 }
 
 // =====================================================================
@@ -9450,6 +9813,541 @@ function salvaConducente(f) {
   render();
 }
 
+// Download espliciti. Le chiavi contengono i metadati per contare i byte
+// senza aprire gli Ogg. Le copie restano separate dalla cache della PWA.
+const OFFLINE = {
+  aperto:false, file:[], firme:new Set(), libero:null, lavoro:false, messaggio:'',
+  base:new URL('./audio-salvato/',location.href).href
+};
+const byteAudio = n => (n/1000000).toLocaleString('it-IT',{maximumFractionDigits:2}) + ' MB';
+const cacheAudio = () => caches.open('taverna-audio-1:' + new URL(OFFLINE.base).pathname);
+function firmaAudio(f,base) {
+  try { return JSON.stringify([new URL(f.file,base).href,f.id,f.durata]); }
+  catch (e) { return ''; }
+}
+async function leggiDownload() {
+  if (!('caches' in window)) return;
+  try {
+    const cache = await cacheAudio(), richieste = await cache.keys();
+    OFFLINE.file = richieste.filter(r => r.url.startsWith(OFFLINE.base)).map(r => {
+      const q = new URL(r.url).searchParams;
+      return {url:r.url, firma:q.get('f'), byte:Number(q.get('b')), nome:q.get('n')};
+    });
+    OFFLINE.firme = new Set(OFFLINE.file.map(x => x.firma));
+    const quota = await navigator.storage?.estimate?.();
+    if (quota?.quota) OFFLINE.libero = Math.max(0,quota.quota - quota.usage);
+  } catch (e) { OFFLINE.messaggio = 'Memoria offline non disponibile su questo browser.'; }
+}
+function urlAudio(f) {
+  const firma = firmaAudio(f,indirizzoSuoni());
+  const copia = navigator.serviceWorker?.controller && OFFLINE.file.find(x => x.firma === firma);
+  return copia ? copia.url : new URL(f.file,indirizzoSuoni()).href;
+}
+function lottoAudio(id) {
+  const brani = new Map();
+  let assenti = 0;
+  const aggiungi = file => {
+    if (!file?.length) assenti++;
+    else file.forEach(f => brani.set(f.id,f));
+  };
+  if (!id) scelteSuoni().preferiti.forEach(x => aggiungi(gruppoScelto(x)?.file));
+  else presetMix().find(p => p.id === id)?.mix.forEach(x => aggiungi(trovaFile(x.s,x.r)));
+  return {file:[...brani.values()],assenti};
+}
+function pannelloDownload() {
+  const o = OFFLINE;
+  const apri = `<details class="aiuto mix" ${o.aperto ? 'open' : ''}><summary data-a="off-apri">Audio offline · ${byteAudio(o.file.reduce((t,x) => t+x.byte,0))}</summary>`;
+  if (!o.aperto) return apri + '</details>';
+  const bottone = (id,nome) => {
+    const {file,assenti} = lottoAudio(id);
+    const nuovi = file.filter(f => !o.file.some(x => x.firma === firmaAudio(f,indirizzoSuoni()))).length;
+    return `<div class="mix-riga"><span>${esc(nome)} · ${file.length - nuovi}/${file.length} file${assenti ? ' · ' + assenti + ' non disponibili' : ''}</span>
+      <button class="btn btn--piccolo" data-a="off-scarica" data-id="${esc(id)}" ${o.lavoro || !nuovi ? 'disabled' : ''}>Scarica${nuovi ? ' ' + nuovi : ''}</button></div>`;
+  };
+  const pronto = navigator.serviceWorker?.controller && SUONI.elenco?.natura === 'reale' && suoniDisponibili();
+  return apri + `<p class="piccolo">Solo su questo dispositivo, incluse le varianti. Per le casse scarica sul PC. Il controllo remoto richiede la rete.</p>
+    <p class="fioco piccolo">${o.file.length} file salvati${o.libero !== null ? ' · spazio stimato disponibile ' + byteAudio(o.libero) : ''}</p>
+    <p id="off-stato" role="status" class="piccolo lanterna">${esc(o.messaggio)}</p>
+    ${pronto ? bottone('','Preferiti') + presetMix().map(p => bottone(p.id,p.nome)).join('') :
+      '<p class="piccolo">Apri la PWA con il catalogo reale su HTTPS e ricarica dopo la prima apertura.</p>'}
+    ${o.file.map(x => `<div class="mix-riga"><span>${esc(x.nome)} · ${byteAudio(x.byte)}</span>
+      <button class="btn btn--piccolo" data-a="off-rimuovi" data-url="${esc(x.url)}" ${o.lavoro ? 'disabled' : ''}>Rimuovi</button></div>`).join('')}
+    ${o.file.length ? `<button class="btn btn--piccolo" data-a="off-svuota" ${o.lavoro ? 'disabled' : ''}>Rimuovi tutti i file</button>` : ''}
+    </details>`;
+}
+async function azioneDownload(a,el) {
+  const o = OFFLINE;
+  if (a === 'off-apri') { o.aperto = !el.parentElement.open; if (o.aperto) { await leggiDownload(); ridisegnaSuoni(); } return; }
+  if (o.lavoro) return;
+  if (a === 'off-svuota' && !await chiedi('Rimuovere tutti gli audio offline?', 'Preferiti e preset resteranno al loro posto.', 'Rimuovi',true)) return;
+  o.lavoro = true; o.messaggio = ''; ridisegnaSuoni();
+  try {
+    const cache = await cacheAudio();
+    await leggiDownload();
+    if (a !== 'off-scarica') {
+      for (const x of o.file) if (a === 'off-svuota' || el.dataset.url === x.url) await cache.delete(x.url);
+      o.messaggio = 'Copie rimosse da questo dispositivo.';
+    } else {
+      const base = indirizzoSuoni(), lotto = lottoAudio(el.dataset.id);
+      const file = lotto.file.filter(f => !o.file.some(x => x.firma === firmaAudio(f,base)));
+      let ok = 0, errori = lotto.assenti;
+      for (const [i,f] of file.entries()) {
+        o.messaggio = 'Scarico ' + (i+1) + ' di ' + file.length + ' · ' + f.file;
+        const stato = document.getElementById('off-stato');
+        if (stato) stato.textContent = o.messaggio;
+        try {
+          const u = new URL(f.file,base);
+          if (!['https:','http:'].includes(u.protocol) || u.username || u.password) throw new Error();
+          const r = await fetch(u,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)});
+          if (r.status !== 200 || Number(r.headers.get('Content-Length')) > 100000000) throw new Error();
+          const b = await r.blob();
+          if (b.size > 100000000 || await b.slice(0,4).text() !== 'OggS') throw new Error();
+          const q = new URLSearchParams({f:firmaAudio(f,base),b:String(b.size),n:f.file});
+          await cache.put(o.base + '?' + q, new Response(b,{headers:{'Content-Type':'audio/ogg','Content-Length':String(b.size)}}));
+          SUONI.rotti.delete(f.file); ok++;
+        } catch (e) {
+          if (e.name === 'QuotaExceededError') { o.messaggio = 'Spazio esaurito. Rimuovi qualche file e riprova.'; break; }
+          errori++;
+        }
+      }
+      if (!o.messaggio.startsWith('Spazio')) o.messaggio = 'Salvati ' + ok + ' file.' + (errori ? ' Non disponibili: ' + errori + '. Riprova con la rete.' : '');
+    }
+  } catch (e) { o.messaggio = 'Memoria offline non disponibile.'; }
+  finally { await leggiDownload(); o.lavoro = false; ridisegnaSuoni(); }
+}
+
+// =====================================================================
+// IN SCENA (1.11): chi parla adesso, sul PC del tavolo
+// ---------------------------------------------------------------------
+// Dal telefono si tocca una voce del wiki e dopo pochi secondi ritratto e nome compaiono sullo Schermo: nella pagina,
+// nella finestra sopra D&D Beyond o a tutto schermo. Tre gesti separati, uno non fa mai il lavoro dell'altro:
+//   MOSTRA       una voce pubblica, per mano di chiunque. Parte solo il suo id: lo Schermo disegna la voce che ha già,
+//                e solo se è pubblica. Mostrare non cambia il wiki.
+//   SCONOSCIUTO  solo il Master. Partono un alias neutro e, se lui la sceglie, un'immagine rifatta qui (immagineScena).
+//                Mai id, nome, alias veri, iniziali o colore del tipo. Chi c'è dietro sta in una riga segreta.
+//   RIVELA       solo il Master, sempre con una conferma. Il nome prende il posto dell'alias; aprire anche la voce nel
+//                wiki è una scelta a parte.
+//
+// I DATI: righe config, come il resto. Code.gs non cambia.
+//   scn-<x>  una figura in scena. Non si modifica mai: si crea e si cancella. Con una riga sola per tutta la scena due
+//            telefoni che toccano insieme si sovrascriverebbero. { da, quando, chi, seg?, tema? } e poi una di queste:
+//              v                        una voce pubblica
+//              alias, img?              uno sconosciuto
+//              nome, tipo, icona, img?  una voce segreta rivelata solo sullo Schermo: né id né ruolo
+//            da = quando è arrivata (decide il posto, e chi esce); quando = l'ultimo gesto (decide tema e suoni bassi)
+//   scs-<x>  segreta, { v }: chi c'è dietro lo sconosciuto scn-<x>. Ai giocatori lo script non la manda
+//   scena    le preferenze del tavolo { pieno, riduci, secondi }
+//   seg-…    i comparsi: segnalibri automatici di tipo "scena" (5-importa.js), con il minuto dell'audio per l'import
+// Una riga tolta perde anche il contenuto: nel foglio non resta l'immagine di una serata passata.
+//
+// I SUONI (scenaSuoni) li fa solo il PC, dentro il motore di 8-schermo.js: un tema una volta sola, se qualcuno lo ha
+// scelto, e gli altri suoni più bassi per un po'. Le associazioni private di questo telefono (8-ambiente.js) sono solo
+// suggerimenti nell'elenco: non partono mai da sole.
+// =====================================================================
+const POSTI_SCENA = 2;   // due figure insieme, per un dialogo: la terza prende il posto della più vecchia
+const TIPI_IN_SCENA = ['png', 'luogo', 'fazione', 'oggetto'];   // i compagni no: PG e battaglie restano su D&D Beyond
+const SCENA_BASE = { pieno: 0, riduci: 60, secondi: 20 };
+const ALIAS_NEUTRI = ['Figura sconosciuta', 'Figura incappucciata', 'Voce nel buio', 'Ombra lontana'];
+// parole dei nomi che non dicono niente ("La strega del lago" → strega, lago)
+const PAROLE_VUOTE = 'del dello della dei degli delle dal dallo dalla dai dalle con per una uno gli the and von van che non nel nello nella sul sullo sulla'.split(' ');
+const SCENA = {
+  q: '',          // cosa c'è scritto nella ricerca
+  foglio: null,   // il foglio aperto: { come: mostra | sconosciuto, v, alias, img: '' | ritratto | file, dati, tema, errore }
+  tema: null,     // il tema che suona su questo PC: { da: l'arrivo della figura, nome per il motore }
+  timer: 0,       // quando rialzare i suoni
+  entrate: new Set()   // gli ingressi già animati: un ridisegno della pagina non li ripete
+};
+
+function prefScena() {
+  const p = cfg('scena', null), o = Object.assign({}, SCENA_BASE, p && typeof p === 'object' ? p : {});
+  return { pieno: !!Number(o.pieno), riduci: clamp(Number(o.riduci) || 0, 0, 100), secondi: clamp(Number(o.secondi) || SCENA_BASE.secondi, 5, 120) };
+}
+
+// Le figure in scena adesso, dalla più vecchia, pronte da disegnare { id, nome, sotto, img, segno, classe, ignota, v, tema… }.
+// È l'unica porta fra i dati e la TV: guarda solo righe e voci pubbliche, mai visibile(), perché il PC può avere la
+// chiave del Master. tutte = anche quelle che non entrano nei due posti (due telefoni nello stesso momento).
+function inScena(tutte) {
+  const pubblico = r => !!r && !r.eliminato && !r.segreto, ora = oraServer(), figure = [];
+  Object.values(DB.config).forEach(r => {
+    if (r.id.indexOf('scn-') !== 0 || !pubblico(r) || !r.valore || typeof r.valore !== 'object') return;
+    const x = r.valore, v = x.v ? DB.voci[x.v] : null;
+    if (!(ora - Number(x.da) < SUONO_SCADE) || (x.v ? !pubblico(v) : !x.nome && !x.alias)) return;
+    const img = /^data:image\/(jpeg|png|webp);base64,/.test(x.img || '') ? x.img : '';
+    const f = { id: r.id, v: x.v || '', da: Number(x.da), quando: Number(x.quando) || Number(x.da), chi: x.chi || '', seg: x.seg || '',
+      tema: x.tema && ['musica', 'colpi'].includes(x.tema.s) && x.tema.r ? x.tema : null, ignota: !x.v && !x.nome };
+    if (f.ignota) Object.assign(f, { nome: x.alias, sotto: '', img, segno: '?', classe: 'ignota' });
+    else {
+      // una voce del wiki, oppure nome e ritratto rivelati senza aprire la voce
+      const w = v || { tipo: x.tipo, nome: x.nome, icona: x.icona, immagine: img };
+      const l = w.luogo ? DB.voci[risolvi(w.luogo, 'luogo')] : null, dove = pubblico(l) && l !== v ? l.nome : '';
+      const ruolo = testoPiatto(w.ruolo) || (w.tipo === 'luogo' ? ICONE_LUOGO[w.icona] || 'Luogo' : '');
+      Object.assign(f, { nome: w.nome, img: w.immagine || '', classe: classeDi(w),
+        // se il ruolo dice già il luogo ("Oste di Bremen") non lo ripeto
+        sotto: [ruolo, dove && !norm(ruolo).includes(norm(dove)) ? dove : ''].filter(Boolean).join(', '),
+        segno: ['luogo', 'oggetto', 'fazione'].includes(w.tipo) ? ico(iconaVoce(w)) : esc(iniziali(w.nome)) });
+    }
+    figure.push(f);
+  });
+  figure.sort((a, b) => a.da - b.da || (a.id < b.id ? -1 : 1));
+  return tutte ? figure : figure.slice(-POSTI_SCENA);
+}
+// Chi c'è davvero dietro uno sconosciuto: lo sa solo chi ha la chiave del Master
+function dietroScena(id) {
+  const r = IMPOST.master ? DB.config['scs-' + String(id).slice(4)] : null;
+  const v = r && !r.eliminato && r.valore ? DB.voci[r.valore.v] : null;
+  return v && !v.eliminato ? v : null;
+}
+// La prima parola del nome vero (o di un suo alias) che si legge in un testo, '' se il testo è neutro. Serve all'alias
+// dello sconosciuto e al suo tema: "tema-strega.ogg" direbbe già tutto. Le parole corte solo intere.
+function tradisce(testo, v) {
+  if (!v) return '';
+  const t = ' ' + norm(testo) + ' ';
+  return norm([v.nome].concat(v.alias || []).join(' ')).split(' ')
+    .find(p => p.length > 2 && !PAROLE_VUOTE.includes(p) && t.includes(p.length > 4 ? p : ' ' + p + ' ')) || '';
+}
+
+// Mette in scena una figura: la sua riga, il comparso con il minuto dell'audio, fuori chi non ci sta più. Parte subito,
+// senza i 2,5 secondi d'attesa degli altri salvataggi: al tavolo contano.
+//   dati      i campi della figura (v, oppure alias e img…, e il tema)
+//   comparso  quello che resta scritto nel segnalibro: solo cose già viste da tutti
+//   prende    la figura di cui prende il posto (rivela); dietro = l'id della voce vera di uno sconosciuto
+function entraInScena(dati, comparso, prende, dietro) {
+  const ora = oraServer(), ser = serata(), chi = chiSono(), id = nuovoIdConfig('scn-'), prima = inScena(true);
+  // l'arrivo viene sempre dopo quelli che ci sono già: due telefoni con l'orologio un po' diverso non scambiano i posti
+  const valore = Object.assign({ da: prende ? prende.da : Math.max(ora, ...prima.map(f => f.da + 1)), quando: ora, chi }, dati);
+  let minuto = '';
+  if (ser && !ser.fine) {
+    minuto = durata(minutoAudio(Date.now(), registrazioneSerata(ser)));
+    // la stessa figura rimessa in scena entro cinque minuti è ancora la stessa comparsa
+    if (!segnalibriSerata().some(n => n.tipo === 'scena' && n.testo === comparso.testo && !n.ignoto === !comparso.ignoto && Date.now() - Number(n.quando) < 300000)) {
+      valore.seg = nuovoIdConfig('seg-');
+      salva('config', { id: valore.seg, valore: Object.assign({ quando: Date.now(), tipo: 'scena', chi }, comparso) });
+    }
+  }
+  const altre = prima.filter(f => !prende || f.id !== prende.id);
+  salva('config', { id, valore });
+  if (dietro) salva('config', { id: 'scs-' + id.slice(4), valore: { v: dietro }, segreto: 1 });
+  if (prende) esceDiScena(prende.id);
+  altre.slice(0, Math.max(0, altre.length - POSTI_SCENA + 1)).forEach(f => esceDiScena(f.id));
+  // se una figura l'ha tolta un giocatore il suo legame segreto è rimasto: lui non lo vede, lo pulisce il Master
+  if (IMPOST.master) Object.values(DB.config).filter(r => r.id.indexOf('scs-') === 0 && !r.eliminato && (DB.config['scn-' + r.id.slice(4)] || { eliminato: 1 }).eliminato).forEach(r => esceDiScena(r.id));
+  clearTimeout(SYNC.timer); sincronizza();
+  avviso(comparso.testo + (!IMPOST.url || navigator.onLine ? ' in scena' : ': arriva sullo Schermo quando torna la rete') + (minuto ? ' · minuto ' + minuto : ''));
+}
+// Toglie una figura: la riga resta come cancellata (così sparisce anche dagli altri) ma senza più niente dentro
+function esceDiScena(id) {
+  ['scn-', 'scs-'].forEach(p => {
+    const r = DB.config[p + id.slice(4)];
+    if (r && !r.eliminato) salva('config', { id: r.id, valore: '', eliminato: 1 });
+  });
+}
+// A fine serata la scena si svuota (dal telefono del Master, legami segreti compresi)
+function svuotaScena() {
+  Object.values(DB.config).filter(r => /^sc[ns]-/.test(r.id) && !r.eliminato).forEach(r => esceDiScena(r.id));
+}
+
+// L'immagine di uno sconosciuto (un file, o il ritratto della voce), sempre ridisegnata qui su un canvas: così non porta
+// con sé il nome del file, la data, il luogo o l'autore scritti nella foto, e non è uguale al ritratto del wiki.
+// Deve stare in una cella del foglio con il resto della riga: se serve abbasso la qualità.
+async function immagineScena(da) {
+  const file = typeof da === 'string' ? await (await fetch(da)).blob() : da;
+  const { canvas } = await ridimensionaImmagine(file, 400, true, .8);
+  let url = '';
+  for (const q of [.8, .7, .6, .5, .4, .3]) { url = canvas.toDataURL('image/jpeg', q); if (url.length <= 40000) return url; }
+  throw new Error('è troppo pesante');
+}
+
+// Scrive la scena in un documento (la pagina o la finestra sopra). Tocca solo le figure cambiate: chi resta non
+// lampeggia, e l'ingresso animato è solo di chi arriva. Con "a tutto schermo" la classe sul body copre il resto (CSS).
+function disegnaScena(doc, id) {
+  const box = doc && doc.getElementById(id);
+  if (!box) return;
+  const figure = inScena(), ora = oraServer();
+  const pezzi = figure.map(f => ({ f, html: `<div class="sc-ritratto${f.img ? '' : ' vuoto'}">${f.img ? `<img src="${esc(f.img)}" alt="">` : `<span>${f.segno}</span>`}</div>
+    <figcaption><strong>${esc(f.nome)}</strong>${f.sotto ? `<span>${esc(f.sotto)}</span>` : ''}</figcaption>
+    <button class="btn-icona btn-icona--mini sc-via" data-a="scn-togli" data-id="${esc(f.id)}" aria-label="Togli ${esc(f.nome)} dalla scena">${ico('chiudi')}</button>` }));
+  [...box.children].forEach(n => { if (!pezzi.some(p => p.f.id === n.dataset.f && p.html === n._html)) n.remove(); });
+  pezzi.forEach((p, i) => {
+    let n = [...box.children].find(x => x.dataset.f === p.f.id);
+    if (!n) {
+      const nuova = ora - p.f.quando < 15000 && !SCENA.entrate.has(id + p.f.id);
+      SCENA.entrate.add(id + p.f.id);
+      n = doc.createElement('figure');
+      n.className = `sc-figura t-${p.f.classe}${nuova ? ' entra' : ''}`;
+      n.dataset.f = p.f.id;
+      n.innerHTML = n._html = p.html;
+      // un ritratto che non si apre (un indirizzo scritto a mano nel foglio) vale come nessun ritratto
+      const img = n.querySelector('img');
+      if (img) img.addEventListener('error', () => { img.parentElement.classList.add('vuoto'); img.parentElement.innerHTML = `<span>${p.f.segno}</span>`; });
+    }
+    if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null);
+  });
+  box.className = 'scena' + (figure.length > 1 ? ' due' : '');
+  box.hidden = !figure.length;
+  doc.body.classList.toggle('scena-piena', !!figure.length && prefScena().pieno);
+}
+
+// La scena dentro i suoni del PC. Chiamata da applicaSuoni (8-schermo.js) prima di toccare gli strati: cambia solo lo
+// stato di questo giro, non le scelte del tavolo, quindi finita la scena tutto torna com'era. Sui telefoni non passa di qui.
+//   IL TEMA       usa il canale della musica (una sola musica alla volta) o quello dei colpi. Una volta: chiave in
+//                 primaVolta, così non riparte se lo Schermo si ricarica; niente dopo 30 secondi, in pausa, o con la musica
+//                 del PC spenta. Finisce con il brano (avviaVoce) o quando la figura esce, e torna la musica di prima.
+//   PIÙ BASSI     gli altri strati scendono per "secondi" dall'ultimo arrivo, e comunque finché suona il tema. I colpi no.
+function scenaSuoni(stato) {
+  const ora = oraServer(), figure = inScena(), p = prefScena(), muta = rigaSuono().senzaMusica;
+  const puo = !!SUONI.ctx && audioPermesso() && suoniDisponibili();
+  clearTimeout(SCENA.timer);
+  if (puo && !stato.pausa) figure.filter(f => f.tema && ora - f.quando < EVENTO_FRESCO && f.quando < ora + 3000).sort((a, b) => a.quando - b.quando).forEach(f => {
+    const s = f.tema.s, nome = s === 'musica' ? rifMotore(s, f.tema.r) : f.tema.r;
+    if (!fileSuoni(s, nome).length || (s === 'musica' && muta) || !primaVolta(f.id)) return;
+    // di un effetto resta scritto "l'ultimo" in Suona adesso: senza il titolo, come per la musica
+    if (s === 'colpi') { if (suonaColpo(nome)) SUONI.ultimoColpo.tema = true; }
+    // se è la musica che sta già suonando non c'è niente da cambiare
+    else SCENA.tema = stato.strati.musica === nome ? null : { da: f.da, nome };
+  });
+  // un file che manca, la figura tolta, l'audio spento: il tema è finito. La figura la riconosco dall'arrivo (da), che
+  // resta lo stesso quando viene rivelata: il nome compare e il suo tema va avanti
+  if (SCENA.tema && (!puo || muta || !figure.some(f => f.da === SCENA.tema.da) || !fileSuoni('musica', SCENA.tema.nome).length)) SCENA.tema = null;
+  stato.tema = !!SCENA.tema;
+  if (SCENA.tema) stato.strati.musica = SCENA.tema.nome;
+  const fino = Math.max(0, ...figure.map(f => f.quando)) + p.secondi * 1000;
+  stato.piuBassi = !!p.riduci && (stato.tema || ora < fino);
+  if (stato.piuBassi) Object.keys(stato.strati).forEach(s => {
+    if (s !== 'musica' || !stato.tema) stato.fattori[s] = (stato.fattori[s] === undefined ? 1 : stato.fattori[s]) * (1 - p.riduci / 100);
+  });
+  if (puo && ora < fino) SCENA.timer = setTimeout(() => { if (audioPermesso()) applicaSuoni(); }, fino - ora + 50);
+}
+
+// I tasti nella pagina di una voce del wiki: mostra e togli per tutti, sconosciuto e rivela per il Master
+function tastiScena(v) {
+  if (!TIPI_IN_SCENA.includes(v.tipo)) return '';
+  const id = esc(v.id), figure = inScena();
+  const qui = v.segreto ? null : figure.find(f => f.v === v.id), coperta = figure.find(f => f.ignota && dietroScena(f.id) === v);
+  if (coperta) return `<div class="azioni azioni--master"><button class="btn btn--primario btn--piccolo" data-a="scn-rivela" data-id="${esc(coperta.id)}">${ico('occhio')}Rivela in scena</button>
+    <button class="btn btn--piccolo" data-a="scn-togli" data-id="${esc(coperta.id)}">${ico('chiudi')}Togli «${esc(coperta.nome)}»</button></div>`;
+  if (v.segreto) return IMPOST.master ? `<div class="azioni azioni--master"><button class="btn btn--piccolo" data-a="scn-ignoto" data-id="${id}">${ico('scena')}In scena come sconosciuto</button></div>` : '';
+  return `<div class="azioni">${qui ? `<button class="btn btn--piccolo attivo" data-a="scn-togli" data-id="${esc(qui.id)}">${ico('chiudi')}Togli dalla scena</button>`
+    : `<button class="btn btn--piccolo" data-a="scn-mostra" data-id="${id}">${ico('scena')}Mostra in scena</button><button class="btn btn--testo btn--piccolo" data-a="scn-scelte" data-id="${id}">${IMPOST.master ? 'Altre scelte' : 'Con un tema'}</button>`}</div>`;
+}
+
+// L'elenco sotto la ricerca: con del testo le voci trovate, senza testo i recenti. Una voce pubblica va in scena con un
+// tocco; una segreta (solo il Master la vede) apre sempre il foglio dello sconosciuto, mai il suo nome in TV.
+function vociScena() {
+  const I = indice(), q = norm(SCENA.q), sulPalco = inScena().map(f => f.v);
+  const ult = v => I.ultimaVolta[v.id] || 0, alfabeto = (a, b) => String(a.nome).localeCompare(String(b.nome), 'it');
+  // senza foglio visibile() mostra anche le segrete: qui servono solo a chi ha la chiave del Master
+  const tutte = elenco('voci', v => TIPI_IN_SCENA.includes(v.tipo) && (!v.segreto || IMPOST.master));
+  let voci;
+  if (q) voci = tutte.filter(v => norm([v.nome, v.ruolo, (v.alias || []).join(' '), v.luogo ? nomeDi(v.luogo) : ''].join(' ')).includes(q))
+    .sort((a, b) => !norm(a.nome).startsWith(q) - !norm(b.nome).startsWith(q) || ult(b) - ult(a) || alfabeto(a, b)).slice(0, 20);
+  else {
+    // chi è comparso stasera, poi chi ha mostrato questo telefono, poi chi avete visto nelle ultime sessioni
+    const ids = segnalibriSerata().filter(n => n.tipo === 'scena' && n.v).map(n => n.v).reverse()
+      .concat(Array.isArray(IMPOST.scena) ? IMPOST.scena : [], tutte.filter(v => ult(v) && v.tipo === 'png').sort((a, b) => ult(b) - ult(a) || alfabeto(a, b)).map(v => v.id));
+    voci = [...new Set(ids)].map(id => DB.voci[id]).filter(v => v && !v.segreto && tutte.includes(v)).slice(0, 8);
+  }
+  if (!voci.length) return `<p class="vuoto">${q ? 'Nessuna voce con questo nome. Le voci nuove si aggiungono dal Wiki.' : 'Cerca un nome: i recenti compaiono qui.'}</p>`;
+  return `${q ? '' : '<p class="fioco piccolo scn-recenti">Recenti</p>'}<ul class="lista">${voci.map(v => {
+    const su = sulPalco.includes(v.id), dove = v.tipo !== 'luogo' && v.luogo ? nomeDi(v.luogo) : '';
+    const sub = [v.ruolo, dove && !norm(v.ruolo).includes(norm(dove)) ? dove : ''].filter(Boolean).join(', ') || (TIPI_VOCE[v.tipo] || TIPI_VOCE.png).nome;
+    return `<li class="scn-voce${v.segreto ? ' scn-segreta' : ''}"><button class="riga riga-btn" data-a="${v.segreto ? 'scn-ignoto' : 'scn-mostra'}" data-id="${esc(v.id)}">${sigillo(v, 'sigillo--piccolo')}
+      <span class="corpo"><span class="tit tronca">${esc(v.nome)}</span><span class="sub tronca">${v.segreto ? ico('nascosto') + 'Segreta, va come sconosciuto' : esc(sub)}</span></span>${su ? '<span class="chip chip--mini">in scena</span>' : ''}</button>
+      ${v.segreto ? '' : `<button class="btn-icona" data-a="scn-scelte" data-id="${esc(v.id)}" aria-label="Scelte per ${esc(v.nome)}">${ico('impostazioni')}</button>`}</li>`;
+  }).join('')}</ul>`;
+}
+
+// Chi c'è adesso, con Rivela e Togli. È a parte dalla scheda perché si aggiorna anche mentre il cursore è nella ricerca
+// (ridisegna in 2-viste.js): gli altri telefoni mettono in scena qualcuno senza aspettare che tu finisca di scrivere.
+function adessoScena() {
+  const figure = inScena();
+  return !figure.length ? '' : `<section class="sezione scn-adesso"><p class="fioco piccolo">Adesso sullo Schermo · ${figure.length} su ${POSTI_SCENA}</p><ul class="lista">${figure.map(f => {
+    const vera = f.ignota ? dietroScena(f.id) : null;
+    const stato = [f.ignota ? 'sconosciuto' : f.sotto, f.chi].filter(Boolean).join(' · ');
+    const attesa = OUTBOX['config|' + f.id] && IMPOST.url ? `<span class="scn-attesa lanterna"> · ${navigator.onLine ? 'sto inviando' : 'aspetto la rete'}</span>` : '';
+    return `<li class="riga"><span class="sigillo sigillo--piccolo t-${f.classe}">${f.img ? `<img src="${esc(f.img)}" alt="">` : f.segno}</span>
+      <div class="corpo"><div class="tit">${esc(f.nome)}</div><div class="sub">${esc(stato)}${attesa}</div>${vera ? `<div class="sub scn-vero">${ico('nascosto')}${esc(vera.nome)}</div>` : ''}</div>
+      ${vera ? `<button class="btn btn--primario btn--piccolo" data-a="scn-rivela" data-id="${esc(f.id)}">Rivela</button>` : ''}
+      <button class="btn-icona" data-a="scn-togli" data-id="${esc(f.id)}" aria-label="Togli ${esc(f.nome)} dalla scena">${ico('chiudi')}</button></li>`;
+  }).join('')}</ul></section>`;
+}
+// La scheda "In scena" di Stasera. Al tavolo si ha fretta: in cima chi c'è adesso e subito la ricerca con i recenti, un
+// tocco e via. Quello che si regola una volta ogni tanto sta chiuso in fondo.
+function sezioneScena() {
+  const p = prefScena(), master = IMPOST.master, ser = serata(), comparsi = segnalibriSerata().filter(n => n.tipo === 'scena'), io = chiSono();
+  // il Master ha qui lo sconosciuto e le voci segrete che ha segnato "previste stasera"
+  const previste = master ? elenco('voci', v => v.segreto && v.previsto && TIPI_IN_SCENA.includes(v.tipo)) : [];
+  let h = `<div id="scn-adesso">${adessoScena()}</div>
+    <section class="sezione scn-chi"><p class="fioco piccolo">Tocca un nome: ritratto e nome compaiono sul PC in pochi secondi.</p>
+    <div class="cerca">${ico('cerca')}<input type="search" data-a="scn-cerca" value="${esc(SCENA.q)}" placeholder="Chi parla? Cerca nel wiki" aria-label="Cerca chi mettere in scena" autocomplete="off" enterkeyhint="search"></div>
+    ${master ? `<div class="chips scn-master"><button class="chip chip--tasto" data-a="scn-ignoto">${ico('nascosto')}Figura sconosciuta</button>${previste.map(v => `<button class="chip chip--tasto" data-a="scn-ignoto" data-id="${esc(v.id)}">${ico('nascosto')}${esc(v.nome)}</button>`).join('')}</div>` : ''}
+    <div id="scn-voci">${vociScena()}</div></section>`;
+  h += `<details class="aiuto scn-pc"><summary>Come appare sul PC</summary>
+    <label class="interruttore"><span>Ritratti a tutto schermo</span><input type="checkbox" data-a="scn-pieno" ${p.pieno ? 'checked' : ''}></label>
+    <p class="piccolo">Quando compare qualcuno ambiente e musica scendono, poi tornano su da soli. Vale per tutto il tavolo.</p>
+    <label class="mix-livello"><span>Suoni più bassi</span><input type="range" min="0" max="100" step="5" data-a="scn-riduci" value="${p.riduci}"><b>${p.riduci}%</b></label>
+    <label class="campo"><span>Per quanto</span><select data-a="scn-secondi">${[...new Set([5, 10, 20, 30, 45, 60, p.secondi])].sort((a, b) => a - b).map(s => `<option value="${s}" ${s === p.secondi ? 'selected' : ''}>${s} secondi</option>`).join('')}</select></label></details>
+    <details class="aiuto"><summary><span>Comparsi stasera <span class="fioco piccolo">${comparsi.length}</span></span></summary>
+    <p class="fioco piccolo">${ser && !ser.fine ? 'Nome e minuto dell\'audio finiscono nel prompt dell\'import: l\'AI scrive giusti i nomi che sente male.' : 'Si segnano da soli a serata aperta, con il minuto dell\'audio.'}</p>
+    ${comparsi.length ? `<ol class="segnalibri scn-comparsi">${comparsi.slice().reverse().map(n => `<li><time>${durata(minutoSegnalibro(n, ser))}</time><span class="seg-testo">${esc(testoComparso(n))} <span class="fioco piccolo">${esc(n.chi || '')}</span></span>
+      ${!n.chi || n.chi === io || master ? `<button class="btn-icona btn-icona--mini" data-a="tac-togli" data-id="${esc(n.id)}" aria-label="Togli il comparso">${ico('chiudi')}</button>` : ''}</li>`).join('')}</ol>` : ''}</details>`;
+  return h;
+}
+// Un comparso a parole, per gli elenchi e per la sessione
+function testoComparso(n) { return (n.testo || '') + (n.ignoto ? ' (sconosciuto)' : n.era ? ` (prima «${n.era}»)` : ''); }
+
+// Il foglio con le scelte, ridisegnato da SCENA.foglio a ogni cambio: il tema per una voce pubblica; alias, immagine e
+// tema per uno sconosciuto, con l'anteprima di quello che vedono tutti.
+function foglioScena() {
+  const F = SCENA.foglio, ignoto = F.come === 'sconosciuto', v = F.v ? DB.voci[F.v] : null, e = SUONI.elenco;
+  // i temi: prima quelli associati alla voce su questo telefono, poi tutti. Per uno sconosciuto mancano quelli che nel
+  // titolo, nel file o nelle parole chiave hanno il nome vero. Verso il foglio parte l'id del catalogo, non il nome
+  let temi = '<option value="">Nessun tema</option>', scelto = false;
+  if (suoniDisponibili()) {
+    const va = g => g && ['musica', 'colpi'].includes(g.strato) && (!ignoto || !g.file.some(f => tradisce([g.id, f.id, f.file, f.nome, f.titolo, f.categoria, f.famiglia, f.tags.join(' ')].join(' '), v)));
+    const opzione = (s, rif) => {
+      const x = JSON.stringify({ s, r: idNelCatalogo(s, rif) }), on = !scelto && x === F.tema;
+      if (on) scelto = true;
+      return `<option value="${esc(x)}" ${on ? 'selected' : ''}>${esc(titoloSuono(s, rif))}</option>`;
+    };
+    const fila = (nome, x) => x.length ? `<optgroup label="${esc(nome)}">${x.join('')}</optgroup>` : '';
+    const gruppi = [...e.gruppi.values()].filter(va).sort((a, b) => a.titolo.localeCompare(b.titolo, 'it'));
+    const miei = v ? (scelteSuoni().legami || []).filter(x => x.id === v.id && va(e.gruppi.get((trovaFile(x.s, x.r)[0] || {}).gruppoId))) : [];
+    temi += fila('Associati su questo telefono', miei.map(x => opzione(x.s, x.r))) +
+      ['musica', 'colpi'].map(s => fila(s === 'musica' ? 'Musica' : 'Effetti', gruppi.filter(g => g.strato === s).map(g => opzione(s, g.rif)))).join('');
+  } else temi = '<option value="">Nessun suono disponibile</option>';
+  const tema = `<label class="campo"><span>Tema</span><select name="tema">${temi}</select><small>Suona una volta sul PC, poi torna la musica di prima. ${ignoto ? 'Il titolo non si legge da nessuna parte.' : ''}</small></label>`;
+  // ridisegnato a ogni scelta, ma senza saltare in cima
+  const foglio = document.querySelector('.foglio'), y = foglioAperto() ? foglio.scrollTop : 0;
+  const testa = t => `<div class="foglio-testa"><h2 class="t2">${esc(t)}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
+  if (!ignoto) {
+    apriFoglio(`${testa(v.nome + ' in scena')}<form data-a="scn-invia">${tema}
+      ${IMPOST.master ? `<button type="button" class="btn btn--testo btn--piccolo" data-a="scn-ignoto" data-id="${esc(v.id)}">${ico('nascosto')}Mostra come sconosciuto</button>` : ''}
+      <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('scena')}Mostra</button></div></form>`);
+    return;
+  }
+  const voci = elenco('voci', x => TIPI_IN_SCENA.includes(x.tipo)).sort((a, b) => (b.previsto || 0) - (a.previsto || 0) || String(a.nome).localeCompare(String(b.nome), 'it'));
+  const opzioni = (nome, x) => x.length ? `<optgroup label="${nome}">${x.map(y => `<option value="${esc(y.id)}" ${y === v ? 'selected' : ''}>${esc(y.nome)}</option>`).join('')}</optgroup>` : '';
+  const pillola = (k, testo) => `<label><input type="radio" name="img" value="${k}" data-a="scn-immagine" ${F.img === k ? 'checked' : ''}><span>${testo}</span></label>`;
+  apriFoglio(`${testa('Figura sconosciuta')}<p class="fioco piccolo">Al tavolo arrivano solo il nome neutro, l'immagine che autorizzi e il tema. Chi è davvero lo vedi solo tu, finché non tocchi Rivela.</p>
+    <form data-a="scn-invia">
+    <label class="campo"><span>Chi è davvero</span><select name="v" data-a="scn-chi"><option value="">Nessuna voce del wiki</option>${opzioni('Segrete', voci.filter(x => x.segreto))}${opzioni('Pubbliche', voci.filter(x => !x.segreto))}</select></label>
+    <label class="campo"><span>Nome che vedono tutti</span><input type="text" name="alias" data-a="scn-scrivi" maxlength="40" value="${esc(F.alias)}" autocomplete="off"></label>
+    <div class="chips scn-alias">${ALIAS_NEUTRI.map(a => `<button type="button" class="chip chip--tasto" data-a="scn-alias">${esc(a)}</button>`).join('')}</div>
+    <div class="campo"><span class="etichetta">Immagine che autorizzi</span><div class="pillole">${pillola('', 'Nessuna')}${v && v.immagine ? pillola('ritratto', 'Il suo ritratto') : ''}${pillola('file', 'Un\'altra')}</div>
+      ${F.img === 'file' ? `<label class="btn btn--piccolo scn-file">${ico('immagine')}${F.dati ? 'Cambia immagine' : 'Scegli l\'immagine'}<input type="file" data-a="scn-file" accept="image/*" hidden></label>` : ''}</div>
+    ${tema}${F.errore ? `<p class="errore">${esc(F.errore)}</p>` : ''}
+    <p class="fioco piccolo">Così la vedono tutti:</p>
+    <div class="scn-anteprima"><span class="sigillo t-ignota">${F.img && F.dati ? `<img src="${esc(F.dati)}" alt="">` : '?'}</span><strong id="scn-nome">${esc(F.alias || ALIAS_NEUTRI[0])}</strong></div>
+    <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit" ${F.img && !F.dati ? 'disabled' : ''}>${ico('scena')}Mostra</button></div></form>`);
+  foglio.scrollTop = y;
+}
+
+// Tutte le azioni scn-*: tocchi, campi e moduli, dalla pagina e dalla finestra sopra
+async function azioneScena(a, el, form) {
+  const id = el && el.dataset.id, figura = inScena(true).find(f => f.id === id);
+  const pref = x => { setCfg('scena', Object.assign({}, SCENA_BASE, cfg('scena', {}), x)); clearTimeout(SYNC.timer); sincronizza(); };
+  // nel foglio aperto: tengo quello che è già scritto, poi lo ridisegno
+  const F = SCENA.foglio;
+  form = form || (el && el.closest ? el.closest('form') : null);
+  if (form && F) ['alias', 'tema', 'v'].forEach(k => { if (form.elements[k]) F[k] = form.elements[k].value; });
+  switch (a) {
+    case 'scn-cerca': { SCENA.q = el.value; const box = document.getElementById('scn-voci'); if (box) box.innerHTML = vociScena(); return; }
+    case 'scn-mostra': case 'scn-scelte': {
+      const v = DB.voci[id];
+      if (!v || v.eliminato || v.segreto) { avviso('Questa voce non è pubblica'); break; }
+      if (a === 'scn-scelte') { SCENA.foglio = { come: 'mostra', v: id, tema: '' }; foglioScena(); return; }
+      if (inScena().some(f => f.v === id)) { avviso(v.nome + ' è già in scena'); break; }
+      entraInScena({ v: id }, { testo: v.nome, v: id });
+      IMPOST.scena = [id].concat((Array.isArray(IMPOST.scena) ? IMPOST.scena : []).filter(x => x !== id)).slice(0, 12); salvaLocale('impost');
+      SCENA.q = '';
+      break;
+    }
+    case 'scn-ignoto':
+      if (!IMPOST.master) return;
+      SCENA.foglio = { come: 'sconosciuto', v: id || '', alias: ALIAS_NEUTRI[0], img: '', dati: '', tema: '', errore: '' };
+      foglioScena();
+      return;
+    case 'scn-scrivi': { const n = document.getElementById('scn-nome'); if (n) n.textContent = F.alias.trim() || ALIAS_NEUTRI[0]; return; }
+    case 'scn-alias': F.alias = el.textContent; F.errore = ''; foglioScena(); return;
+    // cambiata la voce, l'immagine di prima non vale più: va autorizzata di nuovo
+    case 'scn-chi': Object.assign(F, { img: '', dati: '', errore: '' }); foglioScena(); return;
+    case 'scn-immagine': case 'scn-file': {
+      if (a === 'scn-immagine') Object.assign(F, { img: el.value, dati: '', errore: '' });
+      const da = F.img === 'ritratto' ? DB.voci[F.v].immagine : el.files && el.files[0];
+      if (da) {
+        try { F.dati = await immagineScena(da); F.errore = ''; }
+        catch (x) { F.dati = ''; F.errore = 'Non riesco a usare questa immagine: ' + x.message; }
+        if (SCENA.foglio !== F || !foglioAperto()) return;
+      }
+      foglioScena();
+      return;
+    }
+    case 'scn-invia': {
+      if (!F) return;
+      const v = F.v ? DB.voci[F.v] : null, tema = F.tema ? { tema: JSON.parse(F.tema) } : {};
+      if (F.come === 'mostra') {
+        if (!v || v.eliminato || v.segreto) { avviso('Questa voce non è pubblica'); return; }
+        // già in scena: il nuovo gesto (il tema) prende il posto di quello di prima
+        entraInScena(Object.assign({ v: v.id }, tema), { testo: v.nome, v: v.id }, inScena().find(f => f.v === v.id));
+        IMPOST.scena = [v.id].concat((Array.isArray(IMPOST.scena) ? IMPOST.scena : []).filter(x => x !== v.id)).slice(0, 12); salvaLocale('impost');
+      } else {
+        if (!IMPOST.master) return;
+        const alias = F.alias.trim().slice(0, 40) || ALIAS_NEUTRI[0], spia = tradisce(alias, v);
+        if (spia) { F.errore = `«${spia}» fa parte del nome vero: scrivi un nome neutro.`; foglioScena(); return; }
+        entraInScena(Object.assign({ alias }, F.img && F.dati ? { img: F.dati } : {}, tema), { testo: alias, ignoto: 1 }, null, v ? v.id : '');
+      }
+      SCENA.foglio = null; SCENA.q = '';
+      chiudiFoglio();
+      break;
+    }
+    case 'scn-rivela': {
+      const v = figura && dietroScena(id);
+      if (!v) return;
+      // una conferma c'è sempre: un tocco sbagliato qui non si riprende
+      const come = v.segreto
+        ? await scegli(`Rivelare ${v.nome}?`, `Sullo Schermo prende il posto di «${figura.nome}». Con il wiki diventano pubblici anche descrizione, storia e luogo: se lì ci sono segreti, toglili prima.`,
+          [{ k: 'wiki', l: 'Rivela, e apri la voce nel wiki', primario: true }, { k: 'schermo', l: 'Solo nome e ritratto sullo Schermo' }])
+        : await chiedi(`Rivelare ${v.nome}?`, `Sullo Schermo prende il posto di «${figura.nome}». La sua voce nel wiki è già pubblica.`, 'Rivela') && 'wiki';
+      // nel frattempo qualcuno può averla tolta
+      if (!come || !inScena(true).some(f => f.id === id)) return;
+      if (come === 'wiki') {
+        if (v.segreto) { salva('voci', { id: v.id, segreto: 0, previsto: 0 }); MAPPA.sporca = true; }
+        entraInScena({ v: v.id }, { testo: v.nome, era: figura.nome, v: v.id }, figura);
+      } else {
+        // la voce resta segreta: nella riga va una copia di quello che il tasto promette, nome e ritratto. Il ruolo no
+        // ("Spia di…" direbbe troppo), l'id nemmeno. Il tipo serve solo al disegno quando manca il ritratto
+        const dati = { nome: v.nome, tipo: v.tipo, icona: v.icona || '' };
+        if (v.immagine) try { dati.img = await immagineScena(v.immagine); } catch (x) { avviso('Il ritratto non si può usare: va in scena con le iniziali'); }
+        entraInScena(dati, { testo: v.nome, era: figura.nome }, figura);
+      }
+      break;
+    }
+    case 'scn-togli': {
+      if (!figura) return;
+      // via anche le righe rimaste fuori dai due posti: se no al suo posto ricomparirebbe una figura di prima
+      const restano = inScena().filter(f => f.id !== id).map(f => f.id);
+      inScena(true).filter(f => !restano.includes(f.id)).forEach(f => esceDiScena(f.id));
+      // un tocco sbagliato, tolto subito, non resta fra i comparsi
+      if (figura.seg && oraServer() - figura.quando < 15000) elimina('config', figura.seg);
+      clearTimeout(SYNC.timer); sincronizza();
+      break;
+    }
+    case 'scn-pieno': pref({ pieno: prefScena().pieno ? 0 : 1 }); break;
+    case 'scn-riduci': pref({ riduci: clamp(Number(el.value) || 0, 0, 100) }); break;
+    case 'scn-secondi': pref({ secondi: Number(el.value) || SCENA_BASE.secondi }); break;
+    // lo schermo intero del browser: lo concede solo a un tocco fatto su quel PC
+    case 'scn-intero':
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => avviso('Il browser non apre lo schermo intero: prova con F11'));
+      return;
+  }
+  if (el && el.blur) el.blur();
+  const att = document.activeElement;
+  if (att && att.dataset && att.dataset.a === 'scn-cerca') att.blur();
+  ridisegna();
+}
+document.addEventListener('fullscreenchange', () => { if (rotta().vista === 'schermo') render(); });
+
 // =====================================================================
 // 8. LO SCHERMO E I SUONI (1.10)
 // ---------------------------------------------------------------------
@@ -9461,7 +10359,8 @@ function salvaConducente(f) {
 //     Chrome ed Edge da PC). La pagina sotto resta aperta e tiene i comandi;
 //   - il motore dei suoni a sei strati (ambiente, tempo, notte, tensione, colpi, musica) e le regole automatiche
 //     che, dallo stato dell'app, scelgono cosa suona (statoSonoro);
-//   - #/crediti-suoni: titolo, autore, fonte e licenza di ogni file, letti da elenco.json.
+//   - #/crediti-suoni: titolo, autore, fonte e licenza di ogni file, letti da elenco.json;
+//   - dalla 1.11 chi è in scena, sopra lo stato della valle o a tutto schermo (8-scena.js: disegnaScena e scenaSuoni).
 // Solo mentre lo Schermo è aperto (la pagina o la finestra sopra) l'app si sincronizza ogni 5 secondi, con lo
 // stesso "dal" di sempre: lo script salta le tabelle che non sono cambiate. Il resto dell'app resta com'è.
 //
@@ -9536,7 +10435,7 @@ function rigaSuono() {
   if (!a) {
     const o = cfg('suono', {}) || {};
     const viva = o.da && oraServer() - Number(o.da) < SUONO_SCADE;
-    return { blocco: !!viva && !!o.blocco, ambiente: o.ambiente || '', musica: o.musica || '',
+    return { ambienteFisso: !!viva && !!o.blocco, musicaFissa: !!viva && !!o.blocco, intensita: 1, blocco: !!viva && !!o.blocco, ambiente: o.ambiente || '', musica: o.musica || '',
       senzaMusica: !!viva && !!o.senzaMusica, pausa: !!viva && !!o.pausa, volumi: o.volumi || {} };
   }
   const scelte = {}, volumi = Object.assign({}, a.volumi);
@@ -9546,14 +10445,13 @@ function rigaSuono() {
   // Un doppio tocco prima della risposta deve invertire anche una scelta in viaggio.
   if (!schermoAperto()) t.coda.filter(c => c.serata === a.serata && c.quando + COLPO_FRESCO > oraServer()).forEach(c => {
     if (c.campo === 'volume') volumi[c.strato] = c.valore;
-    else if (c.campo === 'automatico') { delete scelte.ambiente; delete scelte.musica; }
-    else if (['ambiente','musica','pausa','senzaMusica'].includes(c.campo)) {
-      scelte[c.campo] = c.valore;
-      if (c.campo === 'musica') scelte.senzaMusica = false;
-    }
+    else modificaMix(scelte,c);
   });
-  return { blocco: 'ambiente' in scelte || 'musica' in scelte, ambiente: scelte.ambiente,
-    musica: scelte.musica, senzaMusica: !!scelte.senzaMusica, pausa: !!scelte.pausa, volumi };
+  const ambienteFisso = 'ambiente' in scelte || 'mix' in scelte;
+  const musicaFissa = 'musica' in scelte;
+  return { blocco: ambienteFisso || musicaFissa, ambienteFisso, musicaFissa, ambiente: scelte.ambiente,
+    mix: scelte.mix, intensita: scelte.intensita ?? 1, musica: scelte.musica,
+    senzaMusica: !!scelte.senzaMusica, pausa: !!scelte.pausa, volumi };
 }
 function suoniDisponibili() { return modoProva() || (!!SUONI.elenco && SUONI.elencoDa === fonteSuoni() && SUONI.elenco.file.length > 0); }
 // Chiamata a ogni disegno: legge l'elenco quando serve e ridisegna solo se è cambiato qualcosa. Se non c'è, è vuoto o
@@ -9564,12 +10462,20 @@ function controllaSuoni() {
   if (S.elenco && S.elencoDa === fonteSuoni() && (modoProva() || Date.now() - S.elencoQuando < ogni)) return;
   const prima = suoniDisponibili(), vecchio = S.elenco, errore = S.errore;   // quello che è appena stato disegnato
   caricaElencoSuoni(true).then(() => {
-    if (suoniDisponibili() === prima && S.errore === errore && (S.elenco === vecchio || !S.elenco.file.length)) return;
+    if (suoniDisponibili() === prima && S.errore === errore && S.elenco === vecchio) return;
     if (paginaSuoni() || rotta().vista === 'schermo') ridisegna(); else aggiornaSchermo();
   });
 }
 // I file di un riferimento su uno strato (nome tecnico, id, gruppoId: vedi trovaFile), tolti quelli che non si aprono
-function fileSuoni(strato, rif) { return trovaFile(strato, rif).filter(f => !SUONI.rotti.has(f.file)); }
+function fileSuoni(strato, rif) {
+  const file = trovaFile(strato, rif).filter(f => !SUONI.rotti.has(f.file));
+  // Una copia parziale può avere solo alcune varianti. Anche i colpi
+  // singoli devono pescare fra quelle disponibili quando manca la rete.
+  if (!navigator.onLine && !modoProva() && navigator.serviceWorker?.controller) {
+    return file.filter(f => OFFLINE.firme.has(firmaAudio(f,SUONI.elencoDa)));
+  }
+  return file;
+}
 
 // Legge elenco.json (una volta per indirizzo). Sempre dal server, senza la copia vecchia del browser: GitHub Pages
 // la tiene 10 minuti, e un file appena aggiunto non comparirebbe. Gli errori non escono: SUONI.errore dice perché
@@ -9580,26 +10486,30 @@ function caricaElencoSuoni(forza) {
   const S = SUONI, base = fonteSuoni();
   if (S.elenco && S.elencoDa === base && !forza) return Promise.resolve(S.elenco);
   // cambiata la fonte (indirizzo o modalità prova): le voci in corso sono dei file di prima, le fermo
-  if (S.ctx && S.elencoDa && S.elencoDa !== base) Object.values(S.strati).forEach(st => { st.voci.slice().forEach(v => fermaVoce(v, 1)); st.nome = ''; st.coda = []; });
+  if (S.ctx && S.elencoDa && S.elencoDa !== base) Object.values(S.strati).forEach(st => { st.seguente?.el?.removeAttribute('src'); st.seguente = null; st.voci.slice().forEach(v => fermaVoce(v, 1)); st.nome = ''; st.coda = []; });
   if (base === 'prova') {
     // l'elenco di prova si costruisce subito (niente attese: il suono deve poter partire dentro il tocco)
     const NOMI = { ambiente: ['citta', 'taverna', 'interno', 'tundra', 'lago', 'grotta', 'viaggio-neve'], tempo: ['vento', 'bufera'], notte: ['aurora'],
       tensione: ['combattimento'], colpi: ['lupi', 'campana', 'corno', 'tuono', 'porta', 'tamburi', 'corvo'],
       musica: ['esplorazione', 'citta', 'taverna', 'mistero', 'tensione', 'combattimento', 'malinconia'] };
     if (S.elencoDa !== base || forza) {
+      S.giroElenco = (S.giroElenco || 0) + 1; S.caricando = null;
       S.elenco = normalizzaElenco({ versione: 1, natura: 'sintetico', file: STRATI.flatMap(strato => NOMI[strato].map(nome => (
         { file: 'prova/' + strato + '/' + nome, strato, nome, durata: strato === 'colpi' ? 1.5 : 8, titolo: '', prova: true }))) });
       S.errore = ''; S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear();
     }
     return Promise.resolve(S.elenco);
   }
-  if (S.caricando) return S.caricando;
+  if (S.caricando && S.fonteAttesa === base) return S.caricando;
+  S.fonteAttesa = base;
+  const giro = S.giroElenco = (S.giroElenco || 0) + 1;
   S.caricando = (async () => {
     const copia = 'suoni:' + base;
+    let errore = '';
     let valido = S.elencoDa === base && S.elenco && S.elenco.file.length ? S.elenco : null;
     const conservato = async () => { try { return await idb('get', copia); } catch (e) { return null; } };
     try {
-      const r = await fetch(base + 'elenco.json', { cache: 'no-cache' });
+      const r = await fetch(base + 'elenco.json', { cache: 'no-cache', signal: AbortSignal.timeout(12000) });
       if (!r.ok) throw new Error(r.status === 404 ? 'elenco.json non c\'è (' + base + 'elenco.json)' : 'il server risponde ' + r.status);
       const testo = await r.text();
       // stesso testo di prima: tengo l'elenco già pronto, così la musica non perde la sua scaletta
@@ -9621,14 +10531,18 @@ function caricaElencoSuoni(forza) {
         valido = nuovo;
         if (nuovo.file.length) idb('put', copia, { testo, alias: nuovo.alias }).catch(() => { /* niente copia, pazienza */ });
       }
-      S.errore = '';
     } catch (e) {
-      S.errore = e instanceof SyntaxError ? 'elenco.json non è un JSON valido' : e instanceof TypeError ? 'non riesco a leggere ' + base + 'elenco.json (indirizzo sbagliato o senza rete)' : e.message;
+      errore = e instanceof SyntaxError ? 'elenco.json non è un JSON valido' : e instanceof TypeError ? 'non riesco a leggere ' + base + 'elenco.json (indirizzo sbagliato o senza rete)' : e.message;
       const prima = valido ? null : await conservato();
       if (prima) try { valido = normalizzaElenco(JSON.parse(prima.testo)); valido.testo = prima.testo; valido.alias = prima.alias || new Map(); } catch (x) { valido = null; }
     } finally {
+      await leggiDownload();
+      if (giro !== S.giroElenco) return S.elenco;
+      S.caricando = null;
+      if (fonteSuoni() !== base) return S.elenco;
+      S.errore = errore;
       S.elenco = valido || normalizzaElenco({ file: [] });
-      S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear(); S.caricando = null;
+      S.elencoDa = base; S.elencoQuando = Date.now(); S.rotti.clear();
       agganciaScelte();
     }
     return S.elenco;
@@ -9709,7 +10623,7 @@ function ambienteDiLuogo(id) {
 //   scelta a mano     (pannello Suoni, "Sul PC / TV") suonano solo l'ambiente e la musica scelti: niente vento,
 //                     aurora né lupi finché non si tocca "Torna automatico". La musica di combattimento porta
 //                     con sé i tamburi della tensione. I colpi e gli eventi suonano lo stesso.
-function statoSonoro() {
+function statoSonoro(senzaIntensita = false) {
   const qui = posizioneGruppo();
   const amb = qui ? ambienteDiLuogo(qui) : { nome: 'tundra', da: null, come: 'base' };
   const aperto = !AL_CHIUSO.includes(amb.nome);
@@ -9727,16 +10641,22 @@ function statoSonoro() {
     : amb.nome === 'taverna' ? 'taverna' : amb.nome === 'citta' || amb.nome === 'interno' ? 'citta' : 'esplorazione';
   let lupi = aperto && notte && !bufera && !lotta;
   const mano = rigaSuono();
-  if (mano.blocco) {
-    // la scelta può essere un nome tecnico o una variante precisa (il suo id): per la regola conta il nome
-    const musica = mano.musica ?? strati.musica;
-    Object.assign(strati, { ambiente: mano.ambiente ?? strati.ambiente, tempo: '', notte: '', tensione: nomeDiRif('musica', musica) === 'combattimento' ? 'combattimento' : '', musica });
-    Object.assign(fattori, { ambiente: strati.tensione ? 0.5 : 1, tempo: 1 });
+  if (senzaIntensita === true) mano.intensita = 1;
+  if (mano.musicaFissa) strati.musica = mano.musica;
+  const temaLotta = nomeDiRif('musica', strati.musica) === 'combattimento';
+  if (mano.ambienteFisso) {
+    Object.assign(strati, { ambiente: mano.ambiente || '', tempo: '', notte: '', tensione: '' });
+    Object.assign(fattori, { ambiente: 1, tempo: 1 });
     lupi = false;
+    // Compatibilità con la vecchia riga config/suono.
+    if (!mano.mix && temaLotta) { strati.tensione = 'combattimento'; fattori.ambiente = 0.5; }
+  } else if (temaLotta && !lotta) {
+    strati.tensione = 'combattimento'; fattori.ambiente *= 0.5; lupi = false;
   }
   const musica = strati.musica;   // quella che suonerebbe: serve al pannello anche con la musica spenta
   if (mano.senzaMusica) strati.musica = '';
-  return { luogo: qui, amb, aperto, bufera, lotta, luce, strati, fattori, lupi, musica, manuale: mano.blocco, pausa: mano.pausa };
+  return conMix({ luogo: qui, amb, aperto, bufera, lotta, luce, strati, fattori, lupi, musica,
+    ambienteFisso: mano.ambienteFisso, musicaFissa: mano.musicaFissa, manuale: mano.blocco, pausa: mano.pausa }, mano);
 }
 
 // ---------------------------------------------------------------------
@@ -9831,7 +10751,7 @@ function spegniSuoni(come) {
 // ripetere subito l'ultimo brano. Gli altri strati: una variante a caso, diversa da quella che sta suonando se ce n'è un'altra.
 function prossimoFile(strato, attuale) {
   const st = SUONI.strati[strato];
-  const tutti = fileSuoni(strato, st.nome);
+  const tutti = fileSuoni(st.tipo || strato, st.nome);
   if (!tutti.length) return null;
   if (strato === 'musica') {
     st.coda = st.coda.filter(f => tutti.includes(f));
@@ -9851,28 +10771,40 @@ function nuovoAudio(f) {
   const el = new Audio();
   el.crossOrigin = 'anonymous';   // GitHub Pages manda l'intestazione CORS: senza, il Web Audio riceverebbe silenzio
   el.preload = 'auto';
-  el.src = f.prova ? suonoDiProva(f) : new URL(f.file, indirizzoSuoni()).href;
+  el.src = f.prova ? suonoDiProva(f) : urlAudio(f);
   return el;
 }
 // Fa partire un file su uno strato, con il volume che sale in "entra" secondi. Gli strati lunghi fanno da sé il
-// giro: poco prima della fine (durata − GIRO, per la musica − DISSOLVENZA) parte il file dopo e i due si incrociano;
+// giro: i rumori si incrociano. La musica aspetta la chiusura del lettore precedente.
 // 20 secondi prima il file dopo comincia a scaricarsi (pronto), così il giro non ha buchi. Il controllo lo fanno
 // gli eventi del lettore (timeupdate, ended) e, se il browser li rallenta, anche il battito dello Schermo.
 // Un file che manca (o rotto) finisce fra i "rotti" e lo strato passa a un'altra variante, se c'è; se no tace.
 function avviaVoce(strato, f, entra, pronto, evento) {
   if (!audioPermesso() || (evento && evento.scade <= oraServer())) return null;
   const S = SUONI, st = S.strati[strato], ctx = S.ctx;
+  if (strato === 'musica' && [...TAVOLO_AUDIO.voci].some(v => v.strato === 'musica')) return null;
   const el = pronto || nuovoAudio(f);
   if (!el) return null;
   let src;
   try { src = ctx.createMediaElementSource(el); } catch (e) { return null; }
   const g = ctx.createGain(), t = ctx.currentTime;
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(1, t + Math.max(0.03, entra));
+  // L'ingresso parte dai dati effettivamente disponibili, anche su rete lenta.
+  el.addEventListener('playing', () => {
+    if (voce.ferma || !audioPermesso()) return;
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(1, ctx.currentTime + Math.max(0.03, Math.min(entra, f.durata ? f.durata / 3 : entra)));
+  }, { once: true });
   src.connect(g); g.connect(st.gain);
   const voce = { el, src, g, f, strato, nome: st.nome, prossima: null, finita: false, ferma: false };
   st.voci.push(voce);
   TAVOLO_AUDIO.voci.add(voce);
+  // il tema di chi è entrato in scena (1.11) è un brano solo. Se la rete non lo porta in tempo ci rinuncio: meglio la
+  // musica di prima che il silenzio
+  if (strato === 'musica' && SCENA.tema && SCENA.tema.nome === st.nome) {
+    voce.tema = true;
+    setTimeout(() => { if (!voce.ferma && !el.currentTime) { SCENA.tema = null; fermaVoce(voce, 0); } }, 12000);
+  }
   // play() può essere rifiutato, o restare in attesa del file. Solo playing
   // con contesto attivo conferma l'avvio. Un caricamento lento viene annullato.
   if (evento) {
@@ -9897,12 +10829,18 @@ function avviaVoce(strato, f, entra, pronto, evento) {
   }
   const errore = () => {
     if (voce.ferma) return;
+    if (el.src.startsWith(OFFLINE.base) && navigator.onLine && audioPermesso()) {
+      OFFLINE.firme.delete(firmaAudio(f,indirizzoSuoni()));
+      OFFLINE.file = OFFLINE.file.filter(x => x.url !== el.src);
+      el.src = new URL(f.file,indirizzoSuoni()).href;
+      el.play().catch(errore); return;
+    }
     if (voce.esito) voce.esito('errore');
     S.rotti.add(f.file);
     // chi ascolta da questo dispositivo deve sapere perché non sente niente (lo Schermo lo scrive in "Suona adesso")
-    if (S.modo === 'locale') { if (strato === 'colpi' || !fileSuoni(strato, voce.nome).length) avviso('File non disponibile: ' + (f.titolo || nomeSuono(f.nome))); setTimeout(ridisegnaSuoni, 0); }
+    if (S.modo === 'locale') { if (strato === 'colpi' || !fileSuoni(st.tipo || strato, voce.nome).length) avviso('File non disponibile: ' + (f.titolo || nomeSuono(f.nome))); setTimeout(ridisegnaSuoni, 0); }
     fermaVoce(voce, 0);
-    if (strato !== 'colpi' && st.nome === voce.nome && !st.voci.length) { const altro = prossimoFile(strato, null); if (altro) avviaVoce(strato, altro, 1.5); }
+    if (strato !== 'colpi' && strato !== 'musica' && st.nome === voce.nome && !st.voci.length) { const altro = prossimoFile(strato, null); if (altro) avviaVoce(strato, altro, 1.5); }
     if (rotta().vista === 'schermo') aggiornaSchermo();
   };
   if (strato === 'colpi') el.addEventListener('ended', () => fermaVoce(voce, 0));
@@ -9920,10 +10858,22 @@ function avviaVoce(strato, f, entra, pronto, evento) {
       }
       const d = Number(f.durata) || (isFinite(el.duration) && el.duration > 0 ? el.duration : 0);
       const x = d ? Math.min(incrocio, d / 3) : 0.05;   // un file cortissimo: l'incrocio non se lo mangia tutto
-      if (d && !voce.prossima && el.currentTime >= d - x - 20) { const nf = prossimoFile(strato, f); if (nf) voce.prossima = { f: nf, el: nuovoAudio(nf) }; }
+      if (d && !voce.prossima && !voce.tema && el.currentTime >= d - x - 20) { const nf = prossimoFile(strato, f); if (nf) voce.prossima = { f: nf, el: nuovoAudio(nf) }; }
       if ((d && el.currentTime >= d - x) || el.ended) {
         voce.finita = true;
         const p = voce.prossima; voce.prossima = null;
+        if (voce.tema) {
+          // suonato una volta: chiuso il lettore, applicaSuoni rimette la musica che toccava (fermaVoce)
+          if (SCENA.tema && SCENA.tema.nome === voce.nome) SCENA.tema = null;
+          fermaVoce(voce, el.ended ? 0 : Math.min(x, Math.max(0, d - el.currentTime)));
+          return;
+        }
+        if (strato === 'musica') {
+          // Il prelievo anticipato non dà il via al brano successivo.
+          st.seguente = p || { f: prossimoFile(strato, f) };
+          fermaVoce(voce, el.ended ? 0 : Math.min(x, Math.max(0, d - el.currentTime)));
+          return;
+        }
         fermaVoce(voce, x);
         const nf = p && !S.rotti.has(p.f.file) ? p.f : prossimoFile(strato, f);
         if (nf) avviaVoce(strato, nf, x, p && p.f === nf ? p.el : null);
@@ -9955,12 +10905,22 @@ function fermaVoce(voce, sfuma) {
   st.voci = st.voci.filter(v => v !== voce);
   voce.ferma = true;
   try {
+    const livello = voce.g.gain.value;
     voce.g.gain.cancelScheduledValues(t);
-    voce.g.gain.setValueAtTime(voce.g.gain.value, t);
+    voce.g.gain.setValueAtTime(livello, t);
     voce.g.gain.linearRampToValueAtTime(0, t + s);
   } catch (e) { /* già staccata */ }
   if (voce.prossima) { voce.prossima.el.removeAttribute('src'); voce.prossima = null; }
-  setTimeout(() => { TAVOLO_AUDIO.voci.delete(voce); try { voce.el.pause(); voce.el.removeAttribute('src'); voce.el.load(); voce.src.disconnect(); voce.g.disconnect(); } catch (e) { /* niente */ } }, (s + 0.25) * 1000);
+  setTimeout(() => {
+    const ancora = TAVOLO_AUDIO.voci.delete(voce);
+    try { voce.el.pause(); voce.el.removeAttribute('src'); voce.el.load(); voce.src.disconnect(); voce.g.disconnect(); } catch (e) { /* già chiusa */ }
+    // Solo dopo pause() il prossimo play è ammesso. Rileggo la scelta più
+    // recente, anche se sono arrivati più comandi durante la dissolvenza.
+    if (ancora && voce.strato === 'musica' && audioPermesso()) applicaSuoni();
+    if (st.tipo && !st.nome && !st.voci.length && S.strati[voce.strato] === st) {
+      st.gain.disconnect(); delete S.strati[voce.strato];
+    }
+  }, (s + 0.03) * 1000);
 }
 // Un colpo singolo (lupi, campana, corno…): una variante a caso, una volta; con l'id di una variante, proprio quella.
 // false se il file non c'è o l'audio è spento
@@ -9973,6 +10933,22 @@ function suonaColpo(nome, evento) {
   if (!evento) S.ultimoColpo = { nome, quando: Date.now() };
   return true;
 }
+// Vera solo la prima volta per ogni chiave: un evento rivelato e il tema di chi entra in scena si sentono una volta, anche
+// se nel frattempo lo Schermo si ricarica. Le chiavi si dimenticano poco dopo: chi la chiama guarda già se la cosa è fresca
+function primaVolta(k) {
+  const S = SUONI, ora = Date.now();
+  if (S.eventi.has(k)) return false;
+  S.eventi.add(k);
+  setTimeout(() => S.eventi.delete(k), EVENTO_FRESCO + 4000);
+  try {
+    const chiave = 'taverna.eventiAudio';
+    const visti = JSON.parse(localStorage.getItem(chiave) || '[]').filter(x => x.fino > ora);
+    if (visti.some(x => x.k === k)) return false;
+    visti.push({ k, fino: ora + EVENTO_FRESCO + 4000 });
+    localStorage.setItem(chiave, JSON.stringify(visti.slice(-80)));
+  } catch (e) { /* vale la copia in memoria */ }
+  return true;
+}
 // Porta i suoni allo stato di adesso: è la funzione che chiama tutto il resto (a ogni disegno e ogni 5 secondi).
 // Uno strato che cambia nome sfuma in 4 secondi mentre entra il nuovo; uno strato senza file resta muto.
 // Poi i volumi (scelti × regole), i lupi, i colpi del pannello e quelli degli eventi rivelati. In modo "locale"
@@ -9980,22 +10956,56 @@ function suonaColpo(nome, evento) {
 function applicaSuoni() {
   const S = SUONI, locale = S.modo === 'locale';
   const lotta = nomeDiRif('musica', S.locale.musica) === 'combattimento';
-  const stato = locale ? { strati: Object.assign({ tempo: '', notte: '' }, S.locale, { tensione: S.locale.tensione || (lotta ? 'combattimento' : '') }), fattori: { ambiente: lotta ? 0.5 : 1 } }
+  const stato = locale ? conMix({ strati: { ambiente: '', tempo: '', notte: '', musica: S.locale.musica,
+    tensione: lotta && !S.locale.mix ? 'combattimento' : '' }, fattori: { ambiente: lotta && !S.locale.mix ? 0.5 : 1 } }, S.locale)
     : statoSonoro();
-  if (!locale) S.ultimoStato = stato;
+  if (!locale) { scenaSuoni(stato); S.ultimoStato = stato; }   // chi è appena entrato in scena: tema e suoni più bassi (1.11)
   if (!S.ctx || !audioPermesso()) return stato;
   if (!S.elenco || S.elencoDa !== fonteSuoni()) { caricaElencoSuoni().then(() => { if (S.acceso && !S.inPausa) aggiornaSchermo(); }); if (!S.elenco || S.elencoDa !== fonteSuoni()) return stato; }
-  STRATI.filter(s => s !== 'colpi').forEach(s => {
-    const st = S.strati[s], nome = stato.strati[s] || '';
-    if (st.nome !== nome || (nome && !st.voci.length && st.concluso !== nome)) {
-      const cambia = st.nome !== nome;
-      if (cambia) st.concluso = '';   // il file senza ripetizione che era finito (vedi avviaVoce)
-      st.voci.slice().forEach(v => fermaVoce(v, DISSOLVENZA));
+  // Il primo rumore usa il canale abituale. Per gli altri dello stesso tipo
+  // creo guadagni separati solo quando servono.
+  const richiesti = { ...stato.strati }, livelli = { ...stato.fattori };
+  // Se si toglie il primo di due rumori dello stesso strato, conserva
+  // il lettore del secondo senza ripartire dall'inizio.
+  for (const tipo of STRATI_MIX) {
+    const primo = S.strati[tipo], nome = richiesti[tipo];
+    if (!nome || primo.nome === nome) continue;
+    const k = Object.keys(S.strati).find(k => S.strati[k].tipo === tipo && S.strati[k].nome === nome && !richiesti[k]);
+    if (k) {
+      richiesti[k] = nome; livelli[k] = livelli[tipo];
+      richiesti[tipo] = '';
+    }
+  }
+  Object.keys(richiesti).forEach(s => {
+    if (S.strati[s]) return;
+    const gain = S.ctx.createGain(); gain.connect(S.generale);
+    S.strati[s] = { tipo: s.split('/')[0], gain, nome: '', voci: [], coda: [], obiettivo: -1 };
+  });
+  Object.keys(S.strati).filter(s => s !== 'colpi').forEach(s => {
+    const st = S.strati[s], nome = richiesti[s] || '', tipo = st.tipo || s;
+    const cambia = st.nome !== nome;
+    const valido = f => f && fileSuoni(tipo,nome).some(x => x.id === f.id && x.file === f.file);
+    if (cambia || st.voci.some(v => !valido(v.f))) {
+      st.concluso = ''; st.coda = [];
+      // il tema di chi entra in scena non aspetta quattro secondi, e quando finisce lascia il posto altrettanto in fretta
+      st.voci.slice().forEach(v => fermaVoce(v, s === 'musica' && (stato.tema || v.tema) ? 1.2 : DISSOLVENZA));
       st.nome = nome;
-      if (cambia) st.coda = [];
-      const f = nome ? prossimoFile(s, null) : null;
-      if (f) avviaVoce(s, f, cambia ? DISSOLVENZA : 1.5);
-    } else st.voci.forEach(v => v.controlla && v.controlla());
+    }
+    if (st.seguente && (cambia || !valido(st.seguente.f))) {
+      st.seguente.el?.removeAttribute('src'); st.seguente = null;
+    }
+    if (nome && !st.voci.length && st.concluso !== nome) {
+      if (s === 'musica' && [...TAVOLO_AUDIO.voci].some(v => v.strato === 'musica')) return;
+      const p = st.seguente; st.seguente = null;
+      const f = p ? p.f : prossimoFile(s, null);
+      if (f) avviaVoce(s, f, s === 'musica' && stato.tema ? 0.6 : cambia || s === 'musica' ? DISSOLVENZA : 1.5, p?.el);
+    } else st.voci.forEach(v => {
+      if (v.prossima && !valido(v.prossima.f)) { v.prossima.el?.removeAttribute('src'); v.prossima = null; }
+      if (v.controlla) v.controlla();
+    });
+    if (st.tipo && !nome && ![...TAVOLO_AUDIO.voci].some(v => v.strato === s)) {
+      st.gain.disconnect(); delete S.strati[s];
+    }
   });
   // i volumi: li tocco solo quando cambiano, con una curva morbida (le regole in 1,5 secondi circa)
   const v = volumiSuoni(locale), t = S.ctx.currentTime;
@@ -10005,8 +11015,8 @@ function applicaSuoni() {
     S.generale.gain.cancelScheduledValues(t); S.generale.gain.setValueAtTime(S.generale.gain.value, t);
     S.generale.gain.setTargetAtTime(generale, t, 0.1); S.obGenerale = generale;
   }
-  STRATI.forEach(s => {
-    const obiettivo = clamp(v[s] * (stato.fattori[s] === undefined ? 1 : stato.fattori[s]), 0, 1);
+  Object.keys(S.strati).forEach(s => {
+    const obiettivo = clamp(v[S.strati[s].tipo || s] * (livelli[s] === undefined ? 1 : livelli[s]), 0, 1);
     if (S.strati[s].obiettivo !== obiettivo) { S.strati[s].gain.gain.setTargetAtTime(obiettivo, t, S.strati[s].obiettivo < 0 ? 0.01 : 0.5); S.strati[s].obiettivo = obiettivo; }
   });
   if (locale) return stato;
@@ -10019,18 +11029,7 @@ function applicaSuoni() {
   // un evento rivelato (o, se era già pubblico, segnato avvenuto): un colpo, una volta sola e solo se è fresco.
   // ultimo.il è l'ora vera del tocco del Master. In città la campana, fuori il corno.
   eventiProgrammati().filter(e => !e.segreto && e.ultimo && e.ultimo.esito === 'avvenuto' && Number(e.ultimo.il)).forEach(e => {
-    const k = e.id + '|' + e.ultimo.il;
-    if (S.eventi.has(k) || ora - Number(e.ultimo.il) >= EVENTO_FRESCO || Number(e.ultimo.il) > ora + 3000) return;
-    S.eventi.add(k);
-    setTimeout(() => S.eventi.delete(k), EVENTO_FRESCO + 4000);
-    // Anche gli eventi automatici resistono a un ricaricamento dello Schermo.
-    try {
-      const chiave = 'taverna.eventiAudio';
-      const visti = JSON.parse(localStorage.getItem(chiave) || '[]').filter(x => x.fino > ora);
-      if (visti.some(x => x.k === k)) return;
-      visti.push({ k, fino: ora + EVENTO_FRESCO + 4000 });
-      localStorage.setItem(chiave, JSON.stringify(visti.slice(-80)));
-    } catch (e) { /* deduplica in memoria */ }
+    if (ora - Number(e.ultimo.il) >= EVENTO_FRESCO || Number(e.ultimo.il) > ora + 3000 || !primaVolta(e.id + '|' + e.ultimo.il)) return;
     if (!stato.pausa) suonaColpo(['citta', 'taverna', 'interno'].includes(stato.amb.nome) ? 'campana' : 'corno');
   });
   return stato;
@@ -10094,27 +11093,31 @@ function pannelloSuona(stato) {
   const S = SUONI;
   const vLuogo = stato.amb.da && DB.voci[stato.amb.da];
   const daLuogo = vLuogo && !vLuogo.segreto && !vLuogo.eliminato ? vLuogo.nome : 'il luogo del gruppo';
-  const origine = stato.manuale ? 'scelto a mano' : stato.amb.come === 'campo' ? 'campo Ambiente di ' + daLuogo : stato.amb.come === 'simbolo' ? 'simbolo di ' + daLuogo + ' sulla mappa' : 'nessun luogo dice altro: la valle';
+  const origine = stato.ambienteFisso ? 'scelto a mano' : stato.amb.come === 'campo' ? 'campo Ambiente di ' + daLuogo : stato.amb.come === 'simbolo' ? 'simbolo di ' + daLuogo + ' sulla mappa' : 'nessun luogo dice altro: la valle';
   const audio = registratoreProtetto() ? 'bloccati' : !S.acceso ? 'spenti' : S.inPausa ? 'in pausa' : !uscitaPC() ? 'in attesa del PC' : 'accesi';
   const conElenco = !!S.elenco && S.elencoDa === fonteSuoni();
-  const riga = s => {
-    const nome = s === 'colpi' ? '' : stato.strati[s];
+  const riga = canale => {
+    const s = canale.split('/')[0];
+    const nome = s === 'colpi' ? '' : stato.strati[canale];
     if (s === 'colpi') {
       const c = S.ultimoColpo;
-      return `<li><b>${NOMI_STRATI[s]}</b> ${stato.lupi ? 'lupi lontani' + (S.lupoAl ? ' fra ' + Math.max(1, Math.round((S.lupoAl - Date.now()) / 60000)) + ' min' : '') : 'nessuno in programma'}${c ? ` <span class="fioco">· l'ultimo: ${esc(titoloSuono('colpi', c.nome))} alle ${esc(dataOra(c.quando))}</span>` : ''}</li>`;
+      return `<li><b>${NOMI_STRATI[s]}</b> ${stato.lupi ? 'lupi lontani' + (S.lupoAl ? ' fra ' + Math.max(1, Math.round((S.lupoAl - Date.now()) / 60000)) + ' min' : '') : 'nessuno in programma'}${c ? ` <span class="fioco">· l'ultimo: ${c.tema ? 'il tema di chi è in scena' : esc(titoloSuono('colpi', c.nome))} alle ${esc(dataOra(c.quando))}</span>` : ''}</li>`;
     }
     if (!nome) return `<li><b>${NOMI_STRATI[s]}</b> <span class="fioco">niente</span></li>`;
+    // niente titolo né file: di uno sconosciuto direbbero chi è
+    if (s === 'musica' && stato.tema) return `<li><b>${NOMI_STRATI[s]}</b> il tema di chi è in scena <span class="fioco">(una volta, poi torna quella di prima)</span></li>`;
     const bello = nomeSuono(nomeDiRif(s, nome)), atteso = (trovaFile(s, nome)[0] || { file: s + '/' + nome + '-1.ogg' }).file;
     const ci = conElenco ? fileSuoni(s, nome).length : -1;
-    const suona = (S.strati[s] && S.strati[s].voci || []).slice(-1)[0];
+    const suona = (S.strati[canale] && S.strati[canale].voci || []).slice(-1)[0];
     return `<li><b>${NOMI_STRATI[s]}</b> ${esc(bello)}${s === 'ambiente' ? ` <span class="fioco">(${esc(origine)})</span>` : ''}
       ${ci === 0 ? ` <span class="lanterna">manca ${esc(atteso)}</span>` : suona && suona.f.titolo ? ` <span class="fioco">· ${esc(suona.f.titolo)}</span>` : ''}</li>`;
   };
   return `<h2 class="t3">Suona adesso <span class="fioco piccolo">suoni ${audio}</span></h2>
     ${stato.pausa ? '<p class="avviso-carico piccolo">In pausa dal pannello Suoni. <button class="btn btn--piccolo btn--in-riga" data-a="sch-pausa">Riprendi</button></p>' : ''}
-    ${stato.manuale ? '<p class="avviso-carico piccolo">Scelta a mano dal pannello Suoni: le regole aspettano. <button class="btn btn--piccolo btn--in-riga" data-a="sch-auto">Torna automatico</button></p>' : ''}
+    ${stato.manuale ? '<p class="avviso-carico piccolo">' + descriviBlocchi(stato) + ' <button class="btn btn--piccolo btn--in-riga" data-a="sch-auto">Torna automatico</button></p>' : ''}
     ${modoProva() ? '<p class="lanterna piccolo">Modalità prova: suoni finti, generati dal browser.</p>' : ''}
-    <ul class="sc-suona-lista">${STRATI.map(riga).join('')}</ul>
+    ${stato.piuBassi && uscitaPC() ? '<p class="fioco piccolo">Più bassi per un po\': qualcuno è entrato in scena.</p>' : ''}
+    <ul class="sc-suona-lista">${STRATI.flatMap(s => [s, ...Object.keys(stato.strati).filter(k => k.startsWith(s + '/'))]).map(riga).join('')}</ul>
     <p class="fioco piccolo">${conElenco ? (S.errore ? `<span class="lanterna">${esc(S.errore)}</span>${S.elenco.file.length ? ' Uso l\'ultimo elenco valido. ' : ''}` : `${S.elenco.file.length} file nell'elenco${S.elenco.generato ? ', generato il ' + esc(S.elenco.generato) : ''}`) : 'L\'elenco dei suoni si legge quando li accendi'}
       · <span class="tronca-url">${esc(fonteSuoni())}</span> <button class="btn btn--testo btn--piccolo btn--in-riga" data-a="sch-rileggi">Rileggi l'elenco</button></p>`;
 }
@@ -10129,11 +11132,13 @@ function vistaSchermo() {
   const affianca = `<p>Con la mappa di D&amp;D Beyond in un'altra finestra: su questa <b>Win+←</b>, su quella di D&amp;D Beyond <b>Win+→</b>, poi trascinate il bordo in mezzo per stringere lo Schermo. Su Windows 11 c'è anche <b>Win+Z</b>: scegliete la disposizione con una colonna stretta e mettete qui lo Schermo.</p>
     <p>La pagina si legge sia stretta sia a tutto schermo: i caratteri crescono con la finestra.</p>`;
   return `<div class="schermo-pagina">
-    <div class="sc-comandi">${tastoFinestra}${tastoSuoni}<a class="btn btn--testo btn--piccolo" href="#/crediti-suoni">Crediti dei suoni</a><a class="btn btn--testo btn--piccolo" href="#/home">${ico('indietro')}Esci</a></div>
+    <div class="sc-comandi">${tastoFinestra}${tastoSuoni}${document.fullscreenEnabled ? `<button class="btn btn--testo btn--piccolo" data-a="scn-intero">${ico('schermo')}${document.fullscreenElement ? 'Esci dallo schermo intero' : 'Schermo intero'}</button>` : ''}<a class="btn btn--testo btn--piccolo" href="#/crediti-suoni">Crediti dei suoni</a><a class="btn btn--testo btn--piccolo" href="#/home">${ico('indietro')}Esci</a></div>
     <div id="audio-stato" role="status" class="piccolo"></div>
     ${S.attesa ? '<p class="avviso-carico piccolo">Il browser accende i suoni solo dopo un tocco: toccate un punto qualunque della pagina.</p>' : ''}
     ${SCHERMO.pip ? '<p class="fioco piccolo sc-nota">Lo Schermo è anche nella finestra sopra. Questa pagina tiene i comandi: lasciatela aperta, anche dietro D&amp;D Beyond.</p>' : ''}
     ${pipOk ? '' : `<div class="avviso-carico sc-affianca"><strong>Questo browser non ha la finestra sopra</strong> (serve Chrome o Edge da PC). Affiancate le finestre:${affianca}</div>`}
+    <div class="scena" id="schermo-scena" hidden></div>
+    <button class="btn-icona sc-riduci" data-a="scn-pieno" aria-label="Torna a vedere anche la valle" title="Torna a vedere anche la valle">${ico('finestra')}</button>
     <div class="schermo" id="schermo-stato"></div>
     <section class="sc-suona" id="schermo-suona"></section>
     <details class="aiuto sc-volumi"${SCHERMO.volumi ? ' open' : ''}><summary data-a="sch-volumi">Volumi</summary>
@@ -10145,8 +11150,8 @@ function vistaSchermo() {
 }
 
 // La finestrella sempre in primo piano. Copio lo <style> dell'app e i caratteri; dentro va solo lo stato (lo scrive
-// aggiornaSchermo), più un tasto piccolo per i suoni. I tocchi nella finestrella non arrivano al gestore della pagina:
-// le do il suo, per le sole azioni sch-*. Quando si chiude torna tutto nella pagina.
+// aggiornaSchermo) e chi è in scena, più un tasto piccolo per i suoni. I tocchi nella finestrella non arrivano al gestore
+// della pagina: le do il suo, per le sole azioni sch-* e scn-*. Quando si chiude torna tutto nella pagina.
 async function apriFinestraSopra() {
   if (!('documentPictureInPicture' in window)) { avviso('Questo browser non ha la finestra sopra: affiancate le finestre'); return; }
   if (SCHERMO.pip) { try { SCHERMO.pip.focus(); } catch (e) { /* niente */ } return; }
@@ -10157,8 +11162,12 @@ async function apriFinestraSopra() {
   w.document.title = cfg('campagna', 'Taverna') + ' · Schermo';
   w.document.documentElement.lang = 'it';
   w.document.body.className = 'finestra-sopra';
-  w.document.body.innerHTML = '<div class="schermo" id="schermo-pip"></div><div class="sc-pip-piede" id="schermo-pip-piede"></div>';
-  w.document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && el.dataset.a.indexOf('sch-') === 0) azioneSchermo(el.dataset.a, el); });
+  w.document.body.innerHTML = '<div class="scena" id="schermo-pip-scena" hidden></div><div class="schermo" id="schermo-pip"></div><div class="sc-pip-piede" id="schermo-pip-piede"></div>';
+  w.document.addEventListener('click', e => {
+    const el = e.target.closest('[data-a]');
+    if (el && el.dataset.a.indexOf('sch-') === 0) azioneSchermo(el.dataset.a, el);
+    else if (el && el.dataset.a.indexOf('scn-') === 0) azioneScena(el.dataset.a, el);
+  });
   w.addEventListener('pagehide', () => { if (SCHERMO.pip === w) { SCHERMO.pip = null; render(); } });
   SCHERMO.pip = w;
   render();
@@ -10192,7 +11201,7 @@ function aggiornaSchermo() {
   if (!SCHERMO.timer) {
     SCHERMO.timerWin = w;
     // il battito: le novità dal foglio (lo stesso "dal" di sempre) e poi lo Schermo (i minuti in acqua, i suoni)
-    SCHERMO.timer = w.setInterval(() => { if (!SYNC.inCorso) sincronizza(); aggiornaSchermo(); }, SCHERMO_OGNI);
+    SCHERMO.timer = w.setInterval(() => { if (!SYNC.inCorso) sincronizza(); controllaSuoni(); aggiornaSchermo(); }, SCHERMO_OGNI);
   }
   if (SUONI.acceso && !registratoreProtetto()) {
     SUONI.inPausa = false;
@@ -10201,13 +11210,16 @@ function aggiornaSchermo() {
   const stato = applicaSuoni();
   const metti = (doc, id, html) => { const el = doc && doc.getElementById(id); if (el && el._html !== html) { el.innerHTML = html; el._html = html; } };
   const contenuto = contenutoSchermo();
+  disegnaScena(document, 'schermo-scena');
   metti(document, 'schermo-stato', contenuto);
   metti(document, 'schermo-suona', pannelloSuona(stato));
   if (SCHERMO.pip) {
+    disegnaScena(SCHERMO.pip.document, 'schermo-pip-scena');
     metti(SCHERMO.pip.document, 'schermo-pip', contenuto);
     const S = SUONI, acceso = S.acceso && !S.attesa;
     metti(SCHERMO.pip.document, 'schermo-pip-piede', registratoreProtetto() ? 'Registratore protetto' : `<button class="btn-icona btn-icona--mini" data-a="${acceso ? 'sch-spegni' : 'sch-accendi'}" aria-label="${acceso ? 'Spegni i suoni' : 'Accendi i suoni'}">${ico(acceso ? 'suono' : 'muto')}</button>
-      <span class="fioco">${acceso ? esc([nomeDiRif('ambiente', stato.strati.ambiente), stato.strati.tempo, stato.strati.musica ? 'musica ' + nomeDiRif('musica', stato.strati.musica) : ''].filter(Boolean).join(' · ').replace(/citta/g, 'città').replace('-', ' ')) : S.attesa ? 'toccate qui per i suoni' : 'suoni spenti'}</span>`);
+      <span class="fioco">${acceso ? esc([nomeDiRif('ambiente', stato.strati.ambiente), stato.strati.tempo, stato.tema ? 'tema' : stato.strati.musica ? 'musica ' + nomeDiRif('musica', stato.strati.musica) : ''].filter(Boolean).join(' · ').replace(/citta/g, 'città').replace('-', ' ')) : S.attesa ? 'toccate qui per i suoni' : 'suoni spenti'}</span>
+      ${inScena().length ? `<button class="btn-icona btn-icona--mini sc-pip-pieno" data-a="scn-pieno" aria-label="${prefScena().pieno ? 'Mostra anche la valle' : 'Solo chi è in scena'}" title="${prefScena().pieno ? 'Mostra anche la valle' : 'Solo chi è in scena'}">${ico(prefScena().pieno ? 'finestra' : 'scena')}</button>` : ''}`);
   }
 }
 
@@ -10261,9 +11273,11 @@ function sezioneSuoni() {
   const ser = serata();
   if (!tv && ser && !ser.fine && !registrazioneSerata(ser).inPausa) h += '<p class="avviso-carico piccolo">La serata sta registrando. Se registri qui, attiva la protezione prima di ascoltare.</p>';
   if (modoProva()) h += '<p class="avviso-carico piccolo">Modalità prova · suoni generati dal browser.</p>';
-  if (tv) h += `<p class="bib-regole piccolo ${mano.blocco || mano.pausa ? 'lanterna' : 'fioco'}"><span>${mano.pausa ? 'In pausa. Il PC tace.' : mano.blocco ? 'A mano: le regole aspettano.' : 'Automatico: segue il gioco. Toccando un ambiente o una musica passi a mano.'}</span>
+  if (tv) h += `<p class="bib-regole piccolo ${mano.blocco || mano.pausa ? 'lanterna' : 'fioco'}"><span>${mano.pausa ? 'In pausa. Il PC tace.' : mano.blocco ? descriviBlocchi(mano) : 'Automatico · segue il gioco'}</span>
     ${mano.blocco ? '<button class="btn btn--primario btn--piccolo" data-a="sch-auto">Torna automatico</button>' : ''}</p>`;
 
+  if (pronto || mano.blocco) h += pannelloMix(tv);
+  h += '<div id="audio-offline">' + pannelloDownload() + '</div>';
   if (S.errore) h += `<p class="avviso-carico piccolo">${pronto ? 'Elenco dei suoni non aggiornato' : 'Non trovo i suoni'}: ${esc(S.errore)}.${pronto ? ' Uso l\'ultimo elenco valido.' : ''}</p>`;
   if (pronto) h += `<section class="sezione bib"><h2>Biblioteca${S.elenco.natura === 'sintetico' && !modoProva() ? ' <span class="conta">elenco di collaudo</span>' : ''}</h2>
     <div class="cerca">${ico('cerca')}<input type="search" data-a="bib-cerca" value="${esc(BIBLIO.q)}" placeholder="Cerca per titolo o parola chiave" aria-label="Cerca un suono" autocomplete="off" enterkeyhint="search"></div>
@@ -10305,6 +11319,14 @@ function azioneSchermo(a, el) {
     });
   };
   switch (a) {
+    case 'sch-catalogo': {
+      const campo = document.querySelector('[data-a=imp-suoni]');
+      if (campo) {
+        campo.value = 'https://allelazza.github.io/suoni-gdr/';
+        campo.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      break;
+    }
     case 'sch-registratore': proteggiRegistratore(); break;
     case 'sch-dove': IMPOST.suoniDove = n; salvaLocale('impost'); ridisegnaSuoni(); break;
     case 'sch-colpo':
@@ -10318,21 +11340,12 @@ function azioneSchermo(a, el) {
         if (nuovo) ridisegnaSuoni();   // compare "Ferma tutto"
       }
       break;
-    // sch-strato: tempo, notte e tensione, solo su questo telefono (al PC il protocollo manda colpi, ambiente e musica)
+    // I quattro strati ambientali possono avere più rumori ciascuno.
     case 'sch-amb': case 'sch-mus': case 'sch-strato': {
       const k = a === 'sch-amb' ? 'ambiente' : a === 'sch-mus' ? 'musica' : el.dataset.s;
-      if (tv && a === 'sch-strato') break;
       tocca(k);
-      if (tv) {
-        // passando a mano tengo quello che suona adesso sull'altra riga; ritoccare la scelta la spegne
-        const mano = rigaSuono(), stato = statoSonoro();
-        const scelta = mano.blocco && mano[k] === n && !(k === 'musica' && mano.senzaMusica) ? '' : n;
-        comandoAudio(k, scelta, { base: k === 'ambiente' ? stato.musica : stato.strati.ambiente });
-      } else {
-        S.locale[k] = S.locale[k] === n ? '' : n;
-        accendiSuoni(true);
-        if (S.locale[k] && !fileSuoni(k, n).length) avviso('File non disponibile: ' + titoloSuono(k, n));
-      }
+      if (k === 'musica') scegliTema(n);
+      else scegliRumore(k,n);
       ridisegnaSuoni();
       break;
     }
@@ -10373,6 +11386,7 @@ function azioneSchermo(a, el) {
 //   dicerie   le voci di taverna sentite in gioco (anche in Storia, #/dicerie)
 //   regia     solo con la chiave del Master (1.8): orologi, eventi programmati, tabelle casuali, dicerie
 //             preparate, voci segrete; gli avvisi del Master (eventi scaduti, orologi pieni) anche in La valle
+//   scena     chi parla adesso: ritratto e nome sul PC, lo sconosciuto del Master, i comparsi (1.11, 8-scena.js)
 //   turni     iniziativa e condizioni: le gestisce il Master, i giocatori vedono turno e condizioni.
 //             Restano, ma in fondo e in tono minore: il gruppo combatte su D&D Beyond (1.8)
 //
@@ -10401,6 +11415,7 @@ const SEZIONI_TAVOLO = {
   date: { nome: 'Date', ico: 'orologio' },
   dicerie: { nome: 'Dicerie', ico: 'diceria' },
   regia: { nome: 'Regia', ico: 'regia', master: true },
+  scena: { nome: 'In scena', ico: 'scena' },
   suoni: { nome: 'Suoni', ico: 'suono' },
   turni: { nome: 'Turni', ico: 'arma', minore: true }
 };
@@ -10568,6 +11583,7 @@ function vistaTavolo(sez) {
     case 'date': h += sezioneDate(); break;
     case 'dicerie': h += sezioneDicerie(); break;
     case 'regia': h += sezioneRegia(); break;
+    case 'scena': h += sezioneScena(); break;   // chi parla adesso, sul PC (1.11, 8-scena.js)
     case 'suoni': h += sezioneSuoni(); break;
   }
   return h;
@@ -11496,7 +12512,7 @@ function sezioneRegia() {
     <button class="chip chip--tasto${v.previsto ? ' on' : ''}" data-a="previsto" data-id="${esc(v.id)}" aria-pressed="${v.previsto ? 'true' : 'false'}">${v.previsto ? ico('check') : ''}Stasera</button>
     <button class="btn btn--testo btn--piccolo" data-a="rivela" data-id="${esc(v.id)}">Rivela</button></li>`;
   h += `<section class="sezione"><h2>${ico('nascosto')}Voci segrete <span class="conta">${segrete.length}</span></h2>` + (segrete.length
-    ? `<p class="fioco piccolo" style="margin-top:0">"Stasera" mette il nome nel prompt dell'import, solo come aiuto a scriverlo giusto; "Rivela" la fa vedere a tutti.</p>
+    ? `<p class="fioco piccolo" style="margin-top:0">"Stasera" mette il nome nel prompt dell'import, solo come aiuto a scriverlo giusto; "Rivela" la fa vedere a tutti. Per mostrarne una al tavolo senza dire chi è: <a href="#/stasera?sez=scena">In scena</a>, Figura sconosciuta.</p>
       ${previste.length ? '<ul class="lista segrete">' + previste.map(riga).join('') + '</ul>' : ''}
       ${altre.length ? `<details class="altre-segrete"${previste.length ? '' : ' open'}><summary>${previste.length ? 'Le altre' : 'Tutte'} (${altre.length})</summary><ul class="lista segrete">${altre.map(riga).join('')}</ul></details>` : ''}`
     : '<p class="vuoto">Nessuna voce segreta. Una voce del wiki diventa segreta con "Visibile solo al Master" nel modulo.</p>') +
@@ -12642,7 +13658,11 @@ document.addEventListener('click', async e => {
   // gli strumenti della vista Al tavolo hanno il loro gestore (8-tavolo.js)
   if (a.indexOf('tav-') === 0) { await azioneTavolo(a, el, null); return; }
   // lo Schermo e i suoni (1.10, 8-schermo.js). Sincrono: "Accendi i suoni" deve far partire l'audio dentro il tocco
+  if (a.startsWith('off-')) { azioneDownload(a,el); return; }
+  if (a.startsWith('mix-')) { azioneMix(a, el); return; }
   if (a.indexOf('sch-') === 0) { azioneSchermo(a, el); return; }
+  // chi è in scena sullo Schermo (1.11, 8-scena.js)
+  if (a.indexOf('scn-') === 0) { azioneScena(a, el, null); return; }
   // la biblioteca dei suoni, i preferiti e il pannello rapido (1.10.3, 8-biblioteca.js)
   if (a.indexOf('bib-') === 0) { azioneBiblioteca(a, el); return; }
   switch (a) {
@@ -13098,6 +14118,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   if (f.classList.contains('editor')) { salvaEditor(f); return; }
   if ((f.dataset.a || '').indexOf('tav-') === 0) { azioneTavolo(f.dataset.a, f, f); return; }
+  if ((f.dataset.a || '').indexOf('scn-') === 0) { azioneScena(f.dataset.a, f, f); return; }
   switch (f.dataset.a) {
     case 'tac-segna': {
       azioneSerata('segna', null).then(() => setTimeout(() => { const i = document.querySelector('.taccuino input'); if (i) i.focus(); }, 30));
@@ -13168,6 +14189,8 @@ document.addEventListener('submit', e => {
 document.addEventListener('change', async e => {
   const el = e.target;
   if ((el.dataset.a || '').indexOf('tav-') === 0) { azioneTavolo(el.dataset.a, el, el.form); return; }
+  // i campi di In scena; la ricerca e l'alias lavorano già mentre si scrive (input), qui non c'è altro da fare
+  if ((el.dataset.a || '').indexOf('scn-') === 0) { if (!['scn-cerca', 'scn-scrivi'].includes(el.dataset.a)) azioneScena(el.dataset.a, el, el.form); return; }
   switch (el.dataset.a) {
     case 'ed-tipo': editorCambiaTipo(el.form, el.value); break;
     case 'ed-sintonia': sintoniaEditor(el.form, el.name); break;
@@ -13223,11 +14246,13 @@ document.addEventListener('change', async e => {
       const u = el.value.trim();
       if (u && !/^https?:\/\//i.test(u)) { avviso("L'indirizzo dei suoni deve cominciare con https://"); break; }
       setCfg('suoni-indirizzo', u);
-      SUONI.elenco = null;
+      SUONI.elenco = null; controllaSuoni();
       avviso(u ? 'Indirizzo dei suoni salvato' : 'Suoni dalla cartella accanto all\'app');
       break;
     }
     case 'imp-prova': setCfg('suoni-prova', el.checked ? 1 : 0); el.blur(); render(); break;
+    case 'mix-persona': case 'mix-associa': case 'mix-pubblico': case 'mix-livello': case 'mix-intensita':
+      azioneMix(el.dataset.a,el); break;
     case 'sch-pc': case 'sch-aiutante': comandoAudio(el.dataset.a.slice(4), el.value); el.blur(); break;
     case 'sch-musica': azioneSchermo('sch-musica', el); break;
     case 'bib-campagna': azioneBiblioteca('bib-campagna', el); break;
@@ -13324,7 +14349,19 @@ document.addEventListener('input', e => {
   switch (el.dataset.a) {
     case 'slitta-calcola': aggiornaContoSlitta(); break;
     case 'sch-volume': azioneSchermo('sch-volume', el); break;
+    case 'mix-nome': MIX.nome = el.value; break;
+    case 'mix-intensita': case 'mix-livello':
+      el.nextElementSibling.textContent = el.value + '%';
+      if (!remotoAudio()) {
+        const d = el.dataset, v = Number(el.value)/100;
+        if (d.a === 'mix-intensita') SUONI.locale.intensita = v;
+        else modificaMix(SUONI.locale,{campo:'livello',valore:{s:d.s,r:d.r,v}});
+        if (SUONI.modo === 'locale') applicaSuoni();
+      }
+      break;
     case 'bib-cerca': azioneBiblioteca('bib-cerca', el); break;
+    case 'scn-cerca': case 'scn-scrivi': azioneScena(el.dataset.a, el, el.form); break;
+    case 'scn-riduci': el.nextElementSibling.textContent = el.value + '%'; break;
     // la tabella della Regia mentre il Master la scrive: quante righe e cosa non torna (8-tavolo.js)
     case 'reg-anteprima': { const f = el.form, box = document.getElementById('anteprima-tabella'); if (f && box) box.innerHTML = anteprimaTabella(f.querySelector('[name="dado"]').value, f.querySelector('[name="testo"]').value); break; }
     case 'ed-catalogo': compilaDaCatalogo(el); break;
@@ -13451,11 +14488,12 @@ function avvia() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) salvaLocaleSubito(); else sincronizza(); mappaNeve(); });
   window.addEventListener('pagehide', () => salvaLocaleSubito());
   window.addEventListener('online', () => {
+    SUONI.elencoQuando = 0; controllaSuoni();
     sincronizza();
     if (TAVOLO_AUDIO.coda.length || TAVOLO_AUDIO.conferme.length) inviaAudio();
   });
   window.addEventListener('offline', () => { SYNC.stato = 'offline'; aggiornaStatoSync(); });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker funziona lo stesso, solo non offline */ });
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker funziona lo stesso, solo non offline */ });
 }
 avvia();
 
