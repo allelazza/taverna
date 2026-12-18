@@ -335,6 +335,8 @@ a.riga:hover { background: rgba(236, 230, 214, .025); }
 .citazione { margin: 0 0 18px; padding: 0 0 0 20px; border-left: 2px solid var(--c-oggetto); }
 .citazione p { margin: 0; font: italic 400 21px/1.4 var(--f-titolo); color: var(--avorio); }
 .citazione footer { margin-top: 6px; color: var(--brina); font-size: 14.5px; }
+.citazione { overflow-wrap: anywhere; }
+.citazione time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .storia { list-style: none; margin: 0; padding: 0; }
 .storia li { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(236,230,214,.06); line-height: 1.45; }
 .storia li a.n { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--brina-2); display: grid; place-items: center; font: 400 16px/1 var(--f-titolo); color: var(--avorio-2); text-decoration: none; }
@@ -406,6 +408,12 @@ a.riga:hover { background: rgba(236, 230, 214, .025); }
 .righe-rev > li.fuori .corpo { opacity: .5; }
 .righe-rev textarea.breve { margin: 0; padding-left: 34px; }
 .righe-rev .n-rev { position: absolute; left: 10px; top: 10px; }
+.frasi-rev { gap: 16px; }
+.frasi-rev textarea.breve { padding-left: 38px; }
+.firma-rev { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 10px; margin-top: 4px; }
+.firma-rev label { color: var(--brina); font-size: 14px; min-width: 0; }
+.firma-rev input[type="text"] { padding: 6px 8px; margin-top: 2px; min-width: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+@media (max-width: 350px) { .firma-rev { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .n-rev { display: inline-block; min-width: 18px; margin-right: 6px; font: 700 13px var(--f-testo); color: var(--lanterna-2); font-variant-numeric: tabular-nums; }
 .luogo-rev { display: block; margin-top: 2px; }
 details.correzioni { margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--ardesia); border: 1px solid rgba(232,163,61,.3); }
@@ -1540,6 +1548,66 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 .scn-comparsi time { color: var(--brina); font-variant-numeric: tabular-nums; }
 .scn-comparsi .seg-testo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
+/* ---------- Arrivi e promemoria (1.11.1) ----------
+   Il cartoncino sul telefono: in alto, come una notifica, perché in basso ci sono l'avviso breve e la scheda della mappa.
+   La luce della lanterna è quella del gruppo: dice dove siete voi. */
+#arrivi { position: fixed; z-index: 45; top: calc(var(--top-h) + var(--safe-t) + 8px); left: calc(var(--rail) + 10px); right: 10px; display: grid; gap: 8px; max-width: 460px; margin: 0 auto; pointer-events: none; }
+#arrivi:empty, body.in-schermo #arrivi { display: none; }
+.arr-carta { display: flex; align-items: flex-start; pointer-events: auto; border-radius: 16px; border: 1px solid rgba(232, 163, 61, .5); background: linear-gradient(var(--lanterna-ombra), var(--lanterna-ombra)), var(--ardesia); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: arr-entra .35s cubic-bezier(.2, .7, .3, 1); }
+@keyframes arr-entra { from { opacity: 0; transform: translateY(-12px); } }
+.arr-apri { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px 0 13px 16px; border: 0; background: none; color: var(--avorio); font: inherit; text-align: left; cursor: pointer; }
+.arr-apri strong { font: 400 23px/1.12 var(--f-titolo); overflow-wrap: anywhere; }
+.arr-sopra { margin: 0; color: var(--lanterna-2); font-size: 14px; }
+.arr-primo { display: flex; gap: 7px; margin-top: 4px; line-height: 1.3; }
+.arr-primo > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.arr-primo .i { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--lanterna); }
+.arr-primo.nota-master .i { color: #A98BFF; }
+.arr-sotto { margin-top: 2px; color: var(--avorio-2); font-size: 14.5px; line-height: 1.3; }
+.foglio-testa .arr-sopra + h2 { margin: 0; }
+.arr-visita { margin: -6px 0 0; line-height: 1.4; }
+.arr-prm > li { display: grid; gap: 6px; padding: 11px 0; border-bottom: 1px solid rgba(236, 230, 214, .08); }
+.arr-prm p { margin: 0; overflow-wrap: anywhere; }
+.arr-prm .segreto p .i { width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; color: #A98BFF; }
+.arr-prm .segreto p.fioco { color: #C9B8FF; }
+.arr-prm .btn .i { color: inherit; margin-right: 0; }
+.arr-prm .fatto .corpo { opacity: .55; text-decoration: line-through; }
+.arr-tasti { display: flex; flex-wrap: wrap; gap: 6px; }
+.arr-righe > li { display: flex; gap: 10px; padding: 8px 0; line-height: 1.35; }
+.arr-righe .i { flex: none; width: 20px; height: 20px; color: var(--brina); }
+.arr-png { display: flex; flex-wrap: wrap; gap: 14px 10px; }
+.arr-png button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 82px; padding: 0; border: 0; background: none; color: var(--avorio); font: inherit; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
+.arr-png button > span:last-child .i { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: #A98BFF; }
+.arr-rev .righe-rev p { margin: 0; }
+.arr-rev .righe-rev > li > input { margin-top: 2px; }
+.arr-rev select { margin-top: 6px; }
+.cr-qui { width: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; text-align: left; cursor: pointer; min-width: 0; }
+.cr-qui .tronca { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cr-qui .i { color: var(--lanterna); }
+/* il cartello sulla TV: copre tutto per pochi secondi. Il nome è la sola cosa che deve leggersi da lontano */
+.arrivo-tv { position: fixed; inset: 0; z-index: 65; display: grid; background: radial-gradient(circle at 50% 34%, #33322e, var(--notte) 62%); }
+.arrivo-tv[hidden] { display: none; }
+.arrivo-tv.entra { animation: atv-luce 1s ease-out; }
+.arrivo-tv.entra strong { animation: atv-nome 1.2s cubic-bezier(.2, .7, .3, 1); }
+@keyframes atv-luce { from { opacity: 0; } }
+@keyframes atv-nome { from { opacity: 0; transform: translateY(.18em); } }
+.atv-dentro { display: grid; justify-items: center; align-content: center; gap: .5em; min-width: 0; min-height: 0; overflow: hidden; padding: 3vh 5vw; border: 0; background: none; color: var(--avorio); font: inherit; font-size: clamp(13px, 2.5vmin, 30px); line-height: 1.3; text-align: center; cursor: pointer; }
+.atv-sopra { color: var(--lanterna-2); font-size: 1.15em; }
+.atv-dentro > strong { max-width: 100%; font: 400 clamp(30px, 11vmin, 132px)/1 var(--f-titolo); overflow-wrap: anywhere; text-wrap: balance; }
+.atv-dentro > strong.lungo { font-size: clamp(20px, 8.6vmin, 104px); }
+.atv-sotto { color: var(--avorio-2); font-size: 1.15em; }
+.atv-cose { list-style: none; display: grid; gap: .45em; max-width: min(100%, 44em); margin: 1.1em 0 0; padding: 1.1em 0 0; border-top: 1px solid rgba(232, 163, 61, .35); text-align: left; }
+.atv-cose li { display: flex; gap: .6em; min-width: 0; }
+.atv-cose li > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.atv-cose em { color: var(--avorio-2); font-style: normal; }
+.atv-cose .i { flex: none; width: 1.3em; height: 1.3em; color: var(--lanterna); }
+.atv-png { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em 1.4em; margin-top: .8em; }
+.atv-png > span { display: grid; justify-items: center; gap: .25em; width: 6.2em; }
+.atv-png .sigillo { --d: 3.1em; }
+.atv-png b { font-weight: 400; font-size: .92em; line-height: 1.15; overflow-wrap: anywhere; }
+/* nella finestrella resta l'essenziale: prima spariscono i ritratti, poi l'elenco */
+@media (max-height: 520px) { .atv-png { display: none; } .atv-cose { margin-top: .5em; padding-top: .7em; } }
+@media (max-height: 340px) { .atv-cose { display: none; } }
+
 </style>
 </head>
 <body>
@@ -1553,6 +1621,7 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 </header>
 <main id="vista"></main>
 <section id="vista-mappa" aria-label="Mappa"></section>
+<div id="arrivi" role="status" aria-live="polite"></div>
 <aside id="rapido" aria-label="Suoni rapidi" hidden></aside>
 <nav class="nav" aria-label="Sezioni"></nav>
 <div class="velo" data-a="chiudi"></div>
@@ -1583,6 +1652,7 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
      8-offline.js     download espliciti e spazio sul dispositivo (1.10.4)
      8-biblioteca.js  l'indice dei suoni (v1 e v2), la biblioteca, i preferiti e il pannello rapido (1.10.3)
      8-scena.js    chi è in scena sullo Schermo: mostra, sconosciuto, rivela, temi e suoni bassi (1.11)
+     8-arrivi.js   il cartello d'arrivo sullo Schermo, "Cosa c'è qui" e i promemoria legati a luoghi e voci (1.11.1)
      8-schermo.js  la pagina Schermo per la TV, la finestra sopra e il motore dei suoni (1.10)
      8-tavolo.js   Stasera: orologio e luce, freddo, viaggio, bottino, date, dicerie, turni
      9-avvio.js    gestione dei clic e avvio dell'app
@@ -1591,7 +1661,7 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.11';
+const VERSIONE = '1.11.2';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
 const SCRIPT_CONSIGLIATO = 5; // mixer remoto, colpi compatibili dalla versione 4
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
@@ -2843,7 +2913,7 @@ function render() {
   document.title = cfg('campagna', 'Taverna');
   clearInterval(TIMER_VISTA);
   // anche sulla mappa lo Schermo nella finestra sopra resta aggiornato (e i suoni vanno avanti)
-  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); controllaSuoni(); aggiornaSchermo(); return; }
+  if (inMappa) { mappaApri(r.a || null, r.q.get('luogo')); controllaSuoni(); aggiornaSchermo(); controllaArrivi(); return; }
   if (MAPPA.montata) mappaNeve();   // fuori dalla mappa la neve si ferma
 
   let html;
@@ -2882,6 +2952,7 @@ function render() {
 
 // Chiamata quando arrivano dati nuovi dal foglio: non interrompo chi sta scrivendo
 function ridisegna() {
+  controllaArrivi();   // l'avviso d'arrivo sta fuori dalla vista: compare anche mentre si scrive (1.11.1, 8-arrivi.js)
   if (MAPPA.montata) MAPPA.sporca = true;
   const att = document.activeElement;
   const staScrivendo = att && att.closest && att.closest('#vista') && /INPUT|TEXTAREA|SELECT/.test(att.tagName);
@@ -2933,6 +3004,7 @@ function dopoRender(r) {
   // lo Schermo (1.10): scrive lo stato nella pagina e nella finestra sopra, porta i suoni allo stato di adesso e
   // tiene il suo battito dei 5 secondi; fuori dallo Schermo (senza finestra sopra) ferma battito e suoni
   aggiornaSchermo();
+  controllaArrivi();
 }
 // I minuti in acqua gelida scritti nella pagina (data-acqua = quando è entrato, data-regge = i minuti che regge,
 // cioè il punteggio di Costituzione). Li usano la Valle e il cruscotto della serata.
@@ -3003,7 +3075,7 @@ function vistaHome() {
     h += `<a class="dove" href="#/mappa?luogo=${encodeURIComponent(pos)}">
       <div class="dove-mappa"><div class="dove-img" id="miniMappa" data-luogo="${esc(pos)}"></div><span class="dove-segno"></span></div>
       <div class="dove-testo"><span class="fioco">Il gruppo è a</span><strong class="t2">${esc(DB.voci[pos].nome)}</strong><span class="fioco piccolo">Apri la mappa</span></div>
-    </a>`;
+    </a>${visibile(DB.voci[pos]) && cosaQui(pos).quanti ? `<button class="btn btn--testo btn--piccolo" data-a="arr-qui" data-id="${esc(pos)}">${ico('segnaposto')}Cosa c'è da fare qui</button>` : ''}`;
   }
   h += bloccoTaccuino() + bloccoAlTavolo();
 
@@ -3129,7 +3201,7 @@ function bloccoTaccuino() {
     const t = TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota;
     const mio = !n.chi || n.chi === io || IMPOST.master;
     return `<li class="seg-${esc(n.tipo || 'nota')}${t.cambio ? ' seg-cambio' : ''}"><time>${durata(minutoSegnalibro(n, ser, reg))}</time>
-      <span class="seg-tipo">${ico(t.ico)}${esc(t.nome)}</span><span class="seg-testo">${esc(t.auto ? testoComparso(n) : n.testo || '')}${n.chi ? ` <span class="fioco piccolo">${esc(n.chi)}</span>` : ''}</span>
+      <span class="seg-tipo">${ico(t.ico)}${esc(t.nome)}</span><span class="seg-testo">${esc(n.tipo === 'scena' ? testoComparso(n) : n.testo || '')}${n.chi ? ` <span class="fioco piccolo">${esc(n.chi)}</span>` : ''}</span>
       ${mio ? `<button class="btn-icona btn-icona--mini" data-a="tac-togli" data-id="${esc(n.id)}" aria-label="Togli ${t.cambio ? 'la ' + esc(t.nome.toLowerCase()) : 'il segnalibro'}">${ico('chiudi')}</button>` : ''}</li>`;
   };
   // dal più recente: durante la serata contano gli ultimi
@@ -3140,7 +3212,7 @@ function bloccoTaccuino() {
     const soloVeri = recenti.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio && !(TIPI_SEGNALIBRO[n.tipo] || {}).auto);
     const veri = SEGNALIBRI_TUTTI ? recenti : soloVeri;
     const quanti = SEGNALIBRI_TUTTI ? veri.length : SEGNALIBRI_IN_VISTA;
-    const altri = soloVeri.length - Math.min(SEGNALIBRI_IN_VISTA, soloVeri.length);
+    const altri = soloVeri.length - Math.min(SEGNALIBRI_IN_VISTA, soloVeri.length) + recenti.filter(momentoPubblico).length;
     // il cruscotto deve stare in un solo schermo: la barra della serata (cronometro, Pausa, Concludi) e sotto il resto
     return `<section class="taccuino">${barraSerata('home')}
       <form data-a="tac-segna"><input type="text" name="testo" placeholder="Cosa è successo?" autocomplete="off" aria-label="Segnalibro"><button class="btn btn--primario" type="submit">${ico('segna')}Segna</button></form>
@@ -3149,7 +3221,7 @@ function bloccoTaccuino() {
       ${SEGNALIBRI_TUTTI || altri > 0 ? `<button class="btn btn--testo btn--piccolo tac-tutti" data-a="tac-tutti">${SEGNALIBRI_TUTTI ? 'Solo gli ultimi ' + SEGNALIBRI_IN_VISTA : (altri === 1 ? 'Un altro segnalibro' : 'Altri ' + altri + ' segnalibri')}</button>` : ''}</section>`;
   }
   // serata conclusa (o segnalibri rimasti senza serata): la barra con Importa e Riprendi, e l'elenco intero
-  const veri = note.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio && !(TIPI_SEGNALIBRO[n.tipo] || {}).auto).length;
+  const veri = note.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio).length;
   const lista = recenti.length ? `<ol class="segnalibri">${recenti.map(riga).join('')}</ol>` : '';
   return `<section class="taccuino">${ser ? barraSerata('home') : ''}
     <div class="testa"><h2 class="t3">Segnalibri pronti per l'import</h2><span class="fioco piccolo">${veri}</span></div>
@@ -3195,6 +3267,9 @@ function cruscottoSerata() {
   // chi è sullo Schermo adesso (1.11): solo quando c'è qualcuno, perché il cruscotto sta in uno schermo
   const sulPalco = inScena();
   if (sulPalco.length) righe.push(`<a class="cr-riga" href="#/stasera?sez=scena">${ico('scena')}In scena: ${esc(sulPalco.map(f => f.nome).join(' e '))}</a>`);
+  // cosa c'è da fare dove siete (1.11.1): solo se c'è qualcosa, e apre lo stesso foglio dell'avviso d'arrivo
+  const qui = posizioneGruppo(), cose = qui && visibile(DB.voci[qui]) ? cosaQui(qui) : null;
+  if (cose && cose.quanti) righe.push(`<button class="cr-riga cr-qui" data-a="arr-qui" data-id="${esc(qui)}">${ico('segnaposto')}<span class="tronca">${esc(cose.v.nome)}: ${esc(inBreveQui(cose))}</span></button>`);
   const indeboliti = pgs.filter(p => Number(p.indebolimento) > 0);
   if (indeboliti.length) righe.push(`<a class="cr-riga cera" href="#/stasera?sez=valle">${ico('teschio')}Indebolimento: ${esc(indeboliti.map(p => p.nome + ' ' + clamp(Number(p.indebolimento), 1, 6)).join(', '))}</a>`);
   // gli orologi narrativi (1.8): ai giocatori i pubblici, al Master tutti; chip piccoli, perché il cruscotto sta in uno schermo
@@ -3332,7 +3407,7 @@ function vistaSessione(id) {
   }
   if ((s.citazioni || []).length) {
     h += `<section class="sezione"><h2>Frasi memorabili</h2>` + s.citazioni.map(c =>
-      `<blockquote class="citazione"><p>${testoRicco(c.testo, 'riga')}</p>${c.chi ? `<footer>${esc(c.chi)}</footer>` : ''}</blockquote>`).join('') + '</section>';
+      `<blockquote class="citazione"><p>${testoRicco(c.testo, 'riga')}</p><footer>${esc(c.chi || 'Sconosciuto')}${minutoCitazione(c.minuto) ? ` · <time>${minutoCitazione(c.minuto)}</time>` : ''}</footer></blockquote>`).join('') + '</section>';
   }
   if (s.bottino) h += `<section class="sezione"><h2>Bottino</h2><div class="lettura">${testoRicco(s.bottino)}</div></section>`;
   if ((s.segnalibri || []).length) {
@@ -3388,10 +3463,15 @@ function vistaMissioni(quali) {
   const lista = quali === 'concluse' ? concluse : attive;
   let h = testaSezione('storia', 'missioni', `<button class="btn btn--primario btn--piccolo" data-a="nuovo" data-tab="missioni">${ico('piu')}Nuova missione</button>`) + `
     <nav class="segmenti"><a href="#/missioni" class="${quali === 'attive' ? 'attivo' : ''}">In corso ${attive.length}</a><a href="#/missioni?stato=concluse" class="${quali === 'concluse' ? 'attivo' : ''}">Concluse ${concluse.length}</a></nav>`;
+  // i promemoria aperti del gruppo e i miei, tutti insieme (1.11.1); quelli segreti del Master stanno in Regia
+  const prm = quali === 'concluse' ? [] : promemoria().filter(p => !p.fatto && !p.segreto);
+  const ricorda = quali === 'concluse' ? '' : `<section class="sezione"><h2>Promemoria <span class="conta">${prm.length}</span></h2>
+    <p class="fioco piccolo" style="margin-top:0">Tornano in vista da soli quando arrivate lì, o quando quella persona va in scena.</p>${prm.length ? righePromemoria(prm, '', true) : ''}
+    <div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="arr-nuovo">${ico('piu')}Nuovo promemoria</button></div></section>`;
   if (!lista.length) {
-    return h + `<p class="vuoto">${quali === 'concluse' ? 'Nessuna missione conclusa.' : 'Nessuna missione in corso. Le missioni arrivano dall\'import delle sessioni, oppure aggiungile a mano.'}</p>`;
+    return h + `<p class="vuoto">${quali === 'concluse' ? 'Nessuna missione conclusa.' : 'Nessuna missione in corso. Le missioni arrivano dall\'import delle sessioni, oppure aggiungile a mano.'}</p>` + ricorda;
   }
-  return h + lista.map(rigaMissione).join('');
+  return h + lista.map(rigaMissione).join('') + ricorda;
 }
 
 function vistaMissione(id) {
@@ -3571,6 +3651,8 @@ function vistaVoce(id) {
     h += rap.length ? '<ul class="lista">' + rap.map(rigaRapporto).join('') + '</ul>' : '<p class="vuoto">Nessun rapporto registrato. Si aggiornano dalla scheda dei PNG o dall\'import.</p>';
     h += '</section>';
   }
+
+  h += bloccoPromemoria(v);   // 1.11.1, 8-arrivi.js
 
   // Missioni collegate (come committente o come luogo)
   const missioni = (I.missioniDi[id] || []).map(x => DB.missioni[x]).filter(m => visibile(m));
@@ -3806,7 +3888,7 @@ const SCHEMI = {
     { k: 'luogo', t: 'rif', l: 'Dove si trova il gruppo alla fine' },
     { k: 'presenti', t: 'presenti', l: 'Chi c\'era' },
     { k: 'bottino', t: 'testo', l: 'Bottino' },
-    { k: 'citazioni', t: 'citazioni', l: 'Frasi memorabili', ph: 'Una per riga, così:  Sven: Una slitta senza cani è solo legna' },
+    { k: 'citazioni', t: 'citazioni', l: 'Frasi memorabili', ph: 'Una per riga. [00:12:34] Sven: Una slitta senza cani è solo legna' },
     { k: 'trascrizione', t: 'testo', l: 'Link alla trascrizione o al notebook' }
   ]
 };
@@ -3957,7 +4039,7 @@ function apriEditor(tab, id, preset) {
         break;
       }
       case 'citazioni':
-        campo = `<textarea name="citazioni"${ph}>${esc((v || []).map(c => (c.chi ? c.chi + ': ' : '') + c.testo).join('\n'))}</textarea>`;
+        campo = `<textarea name="citazioni"${ph}>${esc((v || []).map(rigaCitazione).join('\n'))}</textarea><small>Una per riga. Il tempo è facoltativo, per esempio [00:12:34] Sven: Ci penso io.</small>`;
         break;
       case 'immagine':
         gruppo = true;
@@ -4055,6 +4137,11 @@ function editorCambiaTipo(form, tipo) {
   if (ant) ant.className = 'sigillo sigillo--grande t-' + (TIPI_VOCE[tipo] || TIPI_VOCE.png).classe;
 }
 
+function rigaCitazione(c) {
+  const minuto = minutoCitazione(c.minuto);
+  return (minuto ? '[' + minuto + '] ' : '') + (c.chi ? c.chi + ': ' : '') + c.testo;
+}
+
 async function salvaEditor(form) {
   const tab = form.dataset.tab;
   const id = form.dataset.id || null;
@@ -4125,12 +4212,24 @@ async function salvaEditor(form) {
           return { t, l: l || (vecchio ? vecchio.l : '') };
         });
         break;
-      case 'citazioni':
-        rec[c.k] = el.value.split('\n').map(s => s.trim()).filter(Boolean).map(r => {
-          const m = r.match(/^([^:]{1,40}):\s*(.+)$/);
-          return m ? { chi: m[1].trim(), testo: m[2].trim() } : { chi: '', testo: r };
-        });
+      case 'citazioni': {
+        // Se si è corretto solo il titolo, mantengo anche le vecchie righe con a capo o due punti.
+        const base = (EDITOR_BASE?.rec?.citazioni || []);
+        if (el.value === base.map(rigaCitazione).join('\n')) { rec[c.k] = base; break; }
+        rec[c.k] = [];
+        for (const r of el.value.split('\n').map(s => s.trim()).filter(Boolean)) {
+          const ora = r.match(/^\[([\d:]+)\]\s*/);
+          const minuto = ora ? minutoCitazione(ora[1]) : '';
+          if (ora && !minuto) { avviso('Controlla il minuto della frase. Usa [00:12:34].'); el.focus(); return; }
+          const resto = ora ? r.slice(ora[0].length) : r;
+          if (!resto) continue;
+          const m = resto.match(/^([^:]+):\s*(.+)$/);
+          const frase = m ? { chi: m[1].trim(), testo: m[2].trim() } : { chi: '', testo: resto };
+          if (minuto) frase.minuto = minuto;
+          rec[c.k].push(frase);
+        }
         break;
+      }
       case 'immagine':
         rec[c.k] = el.value;
         break;
@@ -5412,7 +5511,7 @@ const SCHELETRO = {
     luogo_finale: 'id o nome del luogo dove si trova il gruppo alla fine della sessione',
     giorni_passati: 'numero di giorni passati nel gioco durante la serata (0 se è la stessa giornata)',
     bottino: 'oggetti e monete ottenuti, in breve (vuoto se niente)',
-    citazioni: [{ chi: 'nome di chi parla', testo: 'la frase', minuto: 'minuto della registrazione, se lo sai' }]
+    citazioni: [{ chi: 'chi parla o Sconosciuto', testo: 'parole udite, senza riscriverle', minuto: 'HH:MM:SS dall’inizio del file allegato, vuoto se ignoto' }]
   },
   eventi: [{ testo: 'un fatto chiave della serata, con @[menzioni]', luogo: 'id o nome del luogo dove accade', minuto: 'minuto della registrazione' }],
   voci: [{
@@ -5437,7 +5536,7 @@ const SCHELETRO = {
 
 // Versione di schema e istruzioni: sale quando cambiano (2 = la 1.6 con le gesta). Chi le aveva già
 // salvate in AI Studio con una versione vecchia deve ricopiarle: l'app lo dice e intanto manda il prompt intero.
-const VERSIONE_SCHEMA_AI = 2;
+const VERSIONE_SCHEMA_AI = 3;   // 1.11.2, frasi memorabili
 function istruzioniSalvate() { return Number(IMPOST.aiIstruzioni === true ? 1 : IMPOST.aiIstruzioni) || 0; }
 
 // Schema per l'output strutturato di AI Studio (si incolla una volta sola, vedi la guida).
@@ -5460,8 +5559,8 @@ function schemaAI() {
       luogo_finale: T('id o nome del luogo dove il gruppo finisce la serata'),
       giorni_passati: N('giorni passati nel gioco durante la serata'),
       bottino: T('oggetti e monete ottenuti, in breve'),
-      citazioni: L(O({ chi: T('chi parla'), testo: T('la frase'), minuto: T('minuto della registrazione') }, ['chi', 'testo']), 'al massimo 5')
-    }, ['numero', 'data', 'titolo', 'riassunto', 'in_breve', 'presenti']),
+      citazioni: L(O({ chi: T('chi parla, Sconosciuto se incerto'), testo: T('parole udite alla lettera'), minuto: T('HH:MM:SS nel file allegato, vuoto se ignoto') }, ['chi', 'testo', 'minuto']), 'battute, equivoci, tormentoni e frasi drammatiche anche fuori trama. Lista vuota se assenti')
+    }, ['numero', 'data', 'titolo', 'riassunto', 'in_breve', 'presenti', 'citazioni']),
     eventi: L(O({ testo: T('fatto chiave con @[menzioni]'), luogo: T('id o nome del luogo'), minuto: T('minuto della registrazione') }, ['testo'])),
     voci: L(O({
       id: T('id già noto, vuoto se nuova'), tipo: E(['png', 'luogo', 'fazione', 'oggetto']), nome: T('nome'),
@@ -5492,7 +5591,7 @@ function istruzioniAI() {
     `Sei il cronista della campagna di D&D "${cfg('campagna', 'la nostra campagna')}", giocata in italiano. Ricevi la registrazione audio (o la trascrizione) di una sessione e un elenco di persone, luoghi e missioni già noti, con i loro id. Rispondi SOLO con un oggetto JSON valido, senza testo prima o dopo e senza blocchi di codice.`,
     '',
     'REGOLE',
-    '- Racconta solo quello che succede NEL GIOCO: ignora le chiacchiere fuori dal gioco, le pause e le discussioni sulle regole. I tiri di dado contano solo se cambiano la storia.',
+    '- Per la cronaca e tutti i campi tranne "citazioni" racconta solo quello che succede NEL GIOCO. Ignora le chiacchiere fuori dal gioco, le pause e le discussioni sulle regole. I tiri di dado contano solo se cambiano la storia.',
     `- Il Master${master ? ' (' + master + ')' : ''} narra e dà voce a tutti i PNG: quello che dice in personaggio è del PNG, non suo.`,
     '- Non inventare: se un nome o un fatto non è chiaro, lascialo fuori o scrivi solo la parte certa, con "fiducia": "bassa".',
     '- Se nella registrazione compare un\'entità già nota, anche con il nome storpiato o abbreviato, usa il suo id. L\'id resta vuoto solo per le entità davvero nuove. Le voci "dalla guida, non ancora incontrato" esistono già: usa il loro id.',
@@ -5500,12 +5599,17 @@ function istruzioniAI() {
     '- "missioni": solo incarichi che il gruppo ha ACCETTATO in questa sessione, oppure missioni già note che cambiano stato o fanno progressi.',
     '- "voci": PNG, luoghi, fazioni e oggetti importanti. Per quelli già noti scrivi solo ciò che cambia e una frase di "storia" su cosa hanno fatto stasera.',
     '- "rapporti": solo interazioni importanti tra un personaggio giocante e un PNG (aiuto, offesa, favore, accordo). "delta" va da -2 a +2.',
-    '- "citazioni": al massimo 5 frasi memorabili dette in personaggio, il più possibile parola per parola.',
     '- "in_breve": 3-5 frasi per ricordare la serata a voce alta prima della prossima sessione. "in_sospeso": debiti, promesse, appuntamenti e missioni lasciate a metà.',
     '- "oggetti" e "monete": solo quello che il gruppo ottiene davvero. "dicerie": voci e pettegolezzi sentiti in gioco, così come vengono raccontati.',
     '- "gesta": le azioni importanti del gruppo, quelle di cui si parlerà nella valle: uccidere un personaggio famoso, svaligiare la casa di un capovillaggio, un gesto molto generoso verso un villaggio, un patto che cambia le cose. Una frase al passato ciascuna, con @[menzioni]. I segnalibri di tipo Gesta sono sempre gesta.',
     '- "giorni_passati": quanti giorni passano nel gioco durante la serata (0 se è la stessa giornata).',
     '- I segnalibri presi al tavolo hanno il minuto della registrazione: in quei punti c\'è qualcosa da non perdere, e il tipo dice cosa (gesta, PNG, luogo, missione, bottino, citazione, dubbio).',
+    '',
+    'FRASI MEMORABILI — ricerca a parte nello stesso JSON',
+    '- Ripercorri tutto il file per "sessione.citazioni". Cerca battute, equivoci, tormentoni e frasi drammatiche, anche fuori dalla trama e fuori personaggio. Includi tutte quelle memorabili, anche senza segnalibro.',
+    '- In "testo" trascrivi solo le parole udite, alla lettera, senza menzioni, parafrasi o completamenti. Se le parole non sono chiare lascia fuori la frase. Non inventare frasi per riempire. Se non ne trovi, restituisci [].',
+    '- In "chi" indica chi parla (personaggio o persona al tavolo). Se è incerto scrivi "Sconosciuto". In "minuto" indica l’inizio della frase in HH:MM:SS dal principio del file allegato. Se il tempo non è ricavabile lascialo vuoto.',
+    '- A ogni segnalibro Citazione riascolta anche poco prima e poco dopo. La nota è un indizio, chi l’ha segnata non è necessariamente chi parla. Se hai solo la trascrizione, rileggi il passaggio e usa le parole e i tempi presenti nel testo.',
     '- Lascia "numero" e "data" della sessione come sono nel prompt. Chiudi sempre con "fine": true.'
   ].join('\n');
 }
@@ -5591,7 +5695,8 @@ function promptImport(k) {
   const presi = !IMPORT.segnalibri ? [] : segnalibriSerata()
     .map(n => Object.assign({}, n, { m: minutoSegnalibro(n, ser, reg) })).filter(n => n.m >= pz.da && n.m < pz.a);
   const seg = presi.filter(segnalibroVero)
-    .map(n => `- ${durata(n.m - pz.da)} · ${(TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota).nome}${n.chi ? ' · ' + n.chi : ''}${n.testo ? ': ' + n.testo : ''}`);
+    .map(n => `- ${durata(n.m - pz.da)} · ${(TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota).nome}${n.chi ? ' · ' + n.chi : ''}${n.testo ? ': ' + n.testo : ''}${n.tipo === 'citazione' ? ' — riascolta prima e dopo, verifica parole e parlante' : ''}`);
+  const momenti = presi.filter(momentoPubblico).map(n => `- ${durata(n.m - pz.da)} · ${TIPI_SEGNALIBRO[n.tipo].nome} · ${n.testo}`);
   // chi è comparso sullo Schermo (1.11): il nome scritto giusto e il suo id, nel minuto in cui il tavolo l'ha visto. Di uno
   // sconosciuto mai rivelato c'è solo l'alias; una voce tornata segreta resta fuori, come dall'elenco qui sopra
   const comparsi = presi.filter(n => n.tipo === 'scena' && !(n.v && DB.voci[n.v] && DB.voci[n.v].segreto)).map(n => {
@@ -5623,7 +5728,8 @@ function promptImport(k) {
       `- "in_sospeso": l'elenco COMPLETO alla fine di questo pezzo${pz.n > 1 ? ': tieni le cose in sospeso qui sopra ancora aperte, togli quelle risolte, aggiungi le nuove' : ''}.`,
       ultimo ? `- "in_breve": 3-5 frasi su TUTTA la serata, pezzi prima compresi. "titolo": il titolo di tutta la serata.` : `- "in_breve": 1-2 frasi su questo pezzo. "titolo": un titolo per questo pezzo.`,
       `- "bottino": solo quello che il gruppo ottiene in questo pezzo; stringa vuota se niente (non scrivere "nessun bottino").`,
-      `- "citazioni": al massimo 2. "giorni_passati": solo i giorni passati in questo pezzo. "luogo_finale": dove si trova il gruppo alla fine di questo pezzo.`);
+      '- Per "citazioni" fai la ricerca a parte anche fuori dalla trama in tutto questo pezzo. Riporta le parole udite e chi parla (Sconosciuto se incerto). Conta da 00:00:00 di QUESTO pezzo, senza sommare i tagli. Non inventare nulla.',
+      `- "giorni_passati": solo i giorni passati in questo pezzo. "luogo_finale": dove si trova il gruppo alla fine di questo pezzo.`);
   }
   const sch = JSON.parse(JSON.stringify(SCHELETRO));
   sch.sessione.numero = IMPORT.numero;
@@ -5652,7 +5758,8 @@ function promptImport(k) {
     'MISSIONI IN CORSO:',
     missioni.length ? missioni.map(m => `- id "${m.id}" | ${m.titolo}${m.committente ? ' | affidata da ' + nomeDi(m.committente) : ''}`).join('\n') : '- nessuna',
     ultime.length ? '\nLE ULTIME SESSIONI, PER CONTESTO:\n' + ultime.map(s => `- Sessione ${s.numero}, "${s.titolo}": ${testoPiatto(s.inBreve || s.riassunto).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n') : '',
-    seg.length ? '\nSEGNALIBRI PRESI AL TAVOLO (minuto della registrazione · tipo · chi: nota):\n' + seg.join('\n') : '',
+    seg.length ? '\nSEGNALIBRI PRESI AL TAVOLO (minuto della registrazione · tipo · chi ha segnato: nota). Per Citazione verifica l’audio, anche se la nota è vuota. La firma non identifica il parlante:\n' + seg.join('\n') : '',
+    momenti.length ? '\nARRIVI ED EVENTI RIVELATI (minuto dell’audio). Usa questi riferimenti per orientarti, senza dedurre dialoghi o fatti che non senti:\n' + momenti.join('\n') : '',
     comparsi.length ? '\nCHI È COMPARSO SULLO SCHERMO DEL TAVOLO (minuto della registrazione · nome esatto). In quel momento si parla di loro o con loro: usa questi nomi e questi id, ma racconta solo quello che senti:\n' + comparsi.join('\n') : '',
     ...pezzoCoda,
     '',
@@ -5702,7 +5809,7 @@ function aggiungiPezzo(j, continua) {
   const k = IMPORT.fatti.length + 1;
   const N = Math.max(Number(IMPORT.pezzi) || 1, k);
   if (continua === undefined) continua = k > 1 && IMPORT.copiati[k] === k - 1;
-  const Q = preparaRevisione(j);
+  const Q = preparaRevisione(j, k);
   IMPORT.fatti.push({ j, continua: !!continua });
   if (!IMPORT.proposte) { IMPORT.proposte = Q; return; }
   const P = IMPORT.proposte;
@@ -5729,7 +5836,7 @@ function aggiungiPezzo(j, continua) {
   ps.giorni = (Number(ps.giorni) || 0) + (Number(qs.giorni) || 0);
   if (qs.luogo) ps.luogo = qs.luogo;
   qs.presenti.forEach(x => { if (!ps.presenti.includes(x)) ps.presenti.push(x); });
-  ps.citazioni = ps.citazioni.concat(qs.citazioni);
+  unisciCitazioni(ps.citazioni, qs.citazioni);
   P.daControllare = P.daControllare.concat(Q.daControllare);
   // fatti, oggetti e monete si sommano; gesta e dicerie senza le frasi già scritte
   P.eventi = P.eventi.concat(Q.eventi);
@@ -5773,6 +5880,54 @@ function stessaFrase(a, b) {
   return Math.min(x.length, y.length) >= 3 ? comuni / Math.min(x.length, y.length) >= .75 : comuni === Math.max(x.length, y.length);
 }
 
+// 1.11.2. L'AI conta dall'inizio del file allegato. In revisione e nel diario si legge sempre il tempo
+// dell'audio intero. I minuti senza secondi e MM:SS vanno bene anche per chi corregge a mano. Zero è valido.
+function minutoCitazione(valore, da = 0) {
+  const t = String(valore ?? '').trim();
+  if (!/^\d{1,5}(?::[0-5]\d){0,2}$/.test(t)) return '';
+  const p = t.split(':').map(Number);
+  const secondi = p.length === 1 ? p[0] * 60 : p.reduce((n, x) => n * 60 + x);
+  return durata(da + secondi * 1000);
+}
+// Niente stessaFrase: basta un "non" per rovesciare una battuta. Al taglio vince la prima riga,
+// anche se nel frattempo qualcuno l'ha corretta o ha tolto la spunta.
+function unisciCitazioni(righe, altre) {
+  const viste = new Set(righe.flatMap(c => [c.originale, c.testo.trim()]));
+  altre.forEach(c => {
+    if (!c.testo || viste.has(c.testo)) return;
+    viste.add(c.testo);
+    righe.push(c);
+  });
+  return righe;
+}
+function proposteCitazioni(lista, pezzo) {
+  const da = pezzo === 1 ? 0 : (IMPORT.tagli || [])[pezzo - 2];
+  return unisciCitazioni([], (Array.isArray(lista) ? lista : []).filter(c => c && typeof c.testo === 'string').map(c => {
+    const testo = c.testo.trim(), chi = String(c.chi || '').trim() || 'Sconosciuto';
+    // Più risposte incollate come file unico: dal secondo pezzo manca il taglio. Mostro il tempo
+    // locale come indizio, senza spacciarlo per un minuto dell'audio completo.
+    const minuto = minutoCitazione(c.minuto, da);
+    return { testo, originale: testo, chi, minuto: da == null ? '' : minuto, locale: da == null ? minuto : '', pezzo, ok: true };
+  }));
+}
+function citazioniDiario(righe) {
+  const citazioni = [];
+  for (const [i, c] of righe.entries()) {
+    const testo = c.testo.trim();
+    if (c.ok === false || !testo) continue;
+    const minuto = minutoCitazione(c.minuto);
+    if (String(c.minuto ?? '').trim() && !minuto) {
+      avviso(`Frase ${i + 1} · Scrivi il minuto come 01:12:30 oppure lascialo vuoto`);
+      document.querySelector(`[data-a="rev-citazione"][data-k="minuto"][data-i="${i}"]`)?.focus();
+      return null;
+    }
+    const frase = { chi: c.chi.trim() || 'Sconosciuto', testo };
+    if (minuto) frase.minuto = minuto;
+    citazioni.push(frase);
+  }
+  return unisciCitazioni([], citazioni);
+}
+
 function numeroAtteggiamento(x) {
   if (x === undefined || x === null || x === '') return null;
   const n = Number(x);
@@ -5811,7 +5966,7 @@ function somiglianza(a, b) {
 // Dalla risposta dell'AI all'elenco di proposte da controllare.
 // Ogni proposta ha "dubbio": il motivo per cui va guardata (vuoto = sicura). In revisione le sicure
 // restano chiuse e già accettate, così si leggono solo le 5-10 righe che contano.
-function preparaRevisione(j) {
+function preparaRevisione(j, pezzo = 1) {
   const s = j.sessione || {};
   const testo = x => String(x === undefined || x === null ? '' : x).trim();
   const P = {
@@ -5826,7 +5981,7 @@ function preparaRevisione(j) {
       luogo: s.luogo_finale || s.luogo || '',
       giorni: Math.max(0, Math.round(Number(s.giorni_passati) || 0)),
       bottino: testo(s.bottino),
-      citazioni: (Array.isArray(s.citazioni) ? s.citazioni : []).filter(c => c && c.testo).map(c => ({ chi: testo(c.chi), testo: testo(c.testo) }))
+      citazioni: proposteCitazioni(s.citazioni, pezzo)
     },
     // "da_controllare" e "motivo" non li chiede all'AI nessuno: servono ai file preparati a mano (per esempio le
     // sessioni giocate prima dell'app), per dire in revisione cosa guardare e perché
@@ -5918,7 +6073,9 @@ function vistaImporta() {
   if (IMPORT.numero == null) IMPORT.numero = prossimoNumero();
   // la data è quella di inizio serata: si importa spesso il giorno dopo, o dopo mezzanotte
   if (!IMPORT.data) IMPORT.data = ser && ser.data ? ser.data : oggiISO();
-  const nSeg = segnalibriSerata().filter(segnalibroVero).length, nScena = segnalibriSerata().filter(n => n.tipo === 'scena').length;
+  const note = segnalibriSerata(), nSeg = note.filter(segnalibroVero).length, nScena = note.filter(n => n.tipo === 'scena').length;
+  const momenti = note.some(momentoPubblico);
+  const includi = [nSeg ? (nSeg === 1 ? 'il segnalibro' : `i ${nSeg} segnalibri`) : '', nScena ? (nScena === 1 ? 'chi è comparso in scena' : `i ${nScena} comparsi in scena`) : '', momenti ? 'arrivi ed eventi rivelati' : ''].filter(Boolean);
   const fisse = istruzioniSalvate() >= VERSIONE_SCHEMA_AI;
   const vecchie = !fisse && istruzioniSalvate() > 0;
   // l'audio a pezzi (1.9): i pezzi con i loro tagli, quanti sono già nella bozza e qual è il prossimo da aggiungere
@@ -5958,7 +6115,7 @@ function vistaImporta() {
   }
   return `<h1 class="t1">Importa una sessione</h1>
   <div class="lettura fioco" style="margin-top:10px"><p>Dalla registrazione al diario in tre passaggi. Il lavoro pesante lo fa Google AI Studio: tu controlli e salvi.</p></div>
-  ${vecchie ? `<div class="avviso-import"><strong>Schema e istruzioni sono cambiati</strong> (con la 1.6 ci sono le gesta del gruppo). Ricopiali in AI Studio dal riquadro qui sotto, poi riaccendi "già in AI Studio". Fino ad allora il prompt contiene di nuovo tutte le regole.</div>` : ''}
+  ${vecchie ? `<div class="avviso-import"><strong>Schema e istruzioni sono cambiati</strong> per le frasi memorabili (versione 3). Ricopia entrambi in AI Studio dal riquadro qui sotto, poi riaccendi "già in AI Studio". Fino ad allora il prompt contiene di nuovo tutte le regole.</div>` : ''}
   <details class="prima-volta"${fisse ? '' : ' open'}><summary>${ico('info')}Prima volta in AI Studio? Preparalo una volta sola</summary>
     <ol class="passi-legenda">
       <li><strong>Schema:</strong> nel pannello a destra attiva <em>Structured output</em>, tocca <em>Edit</em> e incolla lo schema. Da lì l'AI risponde sempre con un JSON valido.</li>
@@ -5974,7 +6131,7 @@ function vistaImporta() {
       ${ser && !ser.fine ? `<div class="avviso-import"><p>${ico('info')}La serata è ancora aperta: il cronometro conta ancora e i tagli dell'audio cambiano. Concludila prima di preparare i prompt.</p><div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="tac-termina">Concludi la serata</button></div></div>` : ''}
       <div class="riga-campi"><label class="campo"><span>Sessione numero</span><input type="number" data-a="imp-numero" value="${esc(IMPORT.numero)}" min="1" inputmode="numeric"></label>
       <label class="campo"><span>Giocata il</span><input type="date" data-a="imp-data" value="${esc(IMPORT.data)}"></label></div>
-      ${nSeg || nScena ? `<label class="interruttore" style="margin-bottom:8px"><span>Includi ${[nSeg ? (nSeg === 1 ? 'il segnalibro' : `i ${nSeg} segnalibri`) : '', nScena ? (nScena === 1 ? 'chi è comparso in scena' : `i ${nScena} comparsi in scena`) : ''].filter(Boolean).join(' e ')}${nSeg ? ' della serata' : ''}</span><input type="checkbox" data-a="imp-seg" ${IMPORT.segnalibri ? 'checked' : ''}></label>` : ''}
+      ${includi.length ? `<label class="interruttore" style="margin-bottom:8px"><span>Includi ${includi.length > 2 ? includi.join(', ') : includi.join(' e ')}${nSeg ? ' della serata' : ''}</span><input type="checkbox" data-a="imp-seg" ${IMPORT.segnalibri ? 'checked' : ''}></label>` : ''}
       <div class="riga-campi"><label class="campo"><span>Audio diviso in pezzi</span><select data-a="imp-pezzi"${fatti && N > 1 ? ' disabled' : ''}>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${N === n ? 'selected' : ''}>${n === 1 ? 'No, un file solo' : n + ' pezzi'}</option>`).join('')}</select></label>
       ${N > 1 ? `<label class="campo"><span>Tagli dell'audio</span><input type="text" data-a="imp-tagli" value="${esc(IMPORT.tagli.map(durata).join(', '))}" autocomplete="off"${fatti ? ' disabled' : ''}></label>` : ''}</div>
       ${N > 1 ? `<p class="fioco piccolo" style="margin-top:0">${reg && reg.tratti.length > 1 ? `Proposti dalla serata: alle pause, circa ogni ${TAGLIO_PEZZO} minuti.` : `Circa ogni ${TAGLIO_PEZZO} minuti.`} Se hai tagliato altrove scrivi dove (ore:minuti:secondi, separati da virgole).${fatti ? ' Per cambiarli ricomincia la bozza.' : ''}</p>` : ''}
@@ -6022,11 +6179,11 @@ function revisioneHTML() {
     <label class="campo"><span>Riassunto</span><textarea data-a="rev-sessione" data-k="riassunto" data-menzioni class="alto">${esc(s.riassunto)}</textarea></label>
     <label class="campo"><span>In breve, da leggere prima della prossima sessione</span><textarea data-a="rev-sessione" data-k="inBreve" data-menzioni>${esc(s.inBreve)}</textarea></label>
     <label class="campo"><span>Cose in sospeso (una per riga)</span><textarea data-a="rev-sospesi" data-menzioni>${esc(s.sospesi.join('\n'))}</textarea></label>
+    <div id="rev-prm">${revisionePromemoria(P)}</div>
     <label class="campo"><span>Giorni passati nel gioco</span><input type="number" data-a="rev-sessione" data-k="giorni" value="${esc(s.giorni)}" min="0" inputmode="numeric">${s.notaGiorni ? `<small>${esc(s.notaGiorni)}</small>` : ''}</label>`;
   h += `<div class="campo"><span class="etichetta">Fatti principali</span>${righeRev('eventi', 'il fatto')}
     <button class="btn btn--testo btn--piccolo" data-a="rev-aggiungi" data-gruppo="eventi">${ico('piu')}Aggiungi un fatto</button></div>`;
   const extra = [];
-  if (s.citazioni.length) extra.push(s.citazioni.length + (s.citazioni.length === 1 ? ' frase memorabile' : ' frasi memorabili'));
   if (s.presenti.length) extra.push('presenti: ' + s.presenti.map(p => esc(nomeDi(p))).join(', '));
   if (s.bottino) extra.push('bottino: ' + esc(s.bottino));
   if (extra.length) h += `<p class="nota" style="margin:0">${extra.join('; ')}</p>`;
@@ -6119,6 +6276,19 @@ function revisioneHTML() {
   }
   h += `<h3 class="t3" style="margin:24px 0 10px">${ico('gesta', 'i-gesta')} Gesta del gruppo <span class="fioco piccolo">${P.gesta.length}</span></h3>${righeRev('gesta', 'la gesta')}
     <button class="btn btn--testo btn--piccolo" data-a="rev-aggiungi" data-gruppo="gesta">${ico('piu')}Aggiungi una gesta</button>`;
+  const punti = segnalibriSerata().filter(n => n.tipo === 'citazione');
+  const ser = serata(), reg = punti.length ? registrazioneSerata(ser) : null;
+  h += `<h3 class="t3" style="margin:24px 0 10px">${ico('diario')} Frasi memorabili <span class="fioco piccolo">${s.citazioni.length}</span></h3>
+    <p class="fioco piccolo">Tieni solo le parole che hai sentito. Il minuto è quello dell’audio intero, senza pause. Se manca, lascialo vuoto.</p>
+    ${punti.length ? `<details class="aiuto punti-citazione" ${IMPORT.segnalibri ? '' : 'hidden'}><summary>Citazione · Punti da riascoltare (${punti.length})</summary>
+      <ul>${punti.map(n => `<li><time>${durata(minutoSegnalibro(n, ser, reg))}</time>${n.testo ? ' · ' + esc(n.testo) : ''}</li>`).join('')}</ul></details>` : ''}
+    <ol class="righe-rev frasi-rev">${s.citazioni.map((c, i) => `<li class="${c.ok ? '' : 'fuori'}">
+      <input type="checkbox" data-a="rev-ok" data-gruppo="citazioni" data-i="${i}" ${c.ok ? 'checked' : ''} aria-label="Tieni la frase ${i + 1}">
+      <div class="corpo"><span class="n-rev">${i + 1}</span><textarea class="breve" rows="2" data-a="rev-citazione" data-k="testo" data-i="${i}" aria-label="Testo della frase ${i + 1}">${esc(c.testo)}</textarea>
+        <div class="firma-rev"><label>Chi parla<input type="text" data-a="rev-citazione" data-k="chi" data-i="${i}" value="${esc(c.chi)}" placeholder="Sconosciuto" aria-label="Chi parla nella frase ${i + 1}"></label>
+        <label>Minuto<input type="text" data-a="rev-citazione" data-k="minuto" data-i="${i}" value="${esc(c.minuto)}" placeholder="hh:mm:ss" aria-label="Minuto della frase ${i + 1}"></label></div>
+        ${c.locale ? `<small class="fioco">Nel pezzo ${esc(c.pezzo)} a ${esc(c.locale)}. Manca il taglio, completa il minuto a mano.</small>` : ''}</div></li>`).join('')}</ol>
+    <button class="btn btn--testo btn--piccolo" data-a="rev-aggiungi" data-gruppo="citazioni">${ico('piu')}Aggiungi una frase</button>`;
   h += `<div class="piede-fisso"><button class="btn" data-a="imp-annulla">Ricomincia</button>${giaQui ? `<a class="btn btn--primario" href="#/sessione/${encodeURIComponent(s.esistente)}">${ico('diario')}Apri la sessione ${esc(s.numero)}</a>` : `<button class="btn btn--primario" data-a="imp-salva">${ico('check')}${(Number(IMPORT.pezzi) || 1) > 1 ? "Concludi l'import" : 'Salva nel diario'}</button>`}</div>`;
   return h;
 }
@@ -6153,12 +6323,13 @@ function leggiRisposta() {
   const dest = document.getElementById(IMPORT.errore ? 'errore-import' : 'passo-revisione');
   if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Togli l'ultimo pezzo aggiunto (una risposta sbagliata): rifaccio la bozza dagli altri pezzi. Le correzioni
-// fatte a mano nella revisione si perdono (lo chiede prima azioneImport)
+// Rifaccio la bozza dagli altri pezzi. Dalla 1.11.2 conservo le loro citazioni già riviste.
 function togliUltimoPezzo() {
   const fatti = IMPORT.fatti.slice(0, -1);
+  const frasi = IMPORT.proposte.sessione.citazioni.filter(c => c.pezzo <= fatti.length);
   IMPORT.proposte = null; IMPORT.fatti = []; IMPORT.avvisi = []; IMPORT.correzioni = ''; IMPORT.esitoCorrezioni = [];
   fatti.forEach(f => aggiungiPezzo(f.j, f.continua));
+  if (IMPORT.proposte) IMPORT.proposte.sessione.citazioni = frasi;
   salvaBozzaRevisione();
 }
 
@@ -6166,6 +6337,9 @@ function applicaImport() {
   const P = IMPORT.proposte;
   if (!P) return;
   if (sessioneConNumero(P.sessione.numero)) { avviso('La sessione ' + P.sessione.numero + " è già nel diario: annulla il suo import prima di rifarla"); render(); return; }
+  const citazioni = citazioniDiario(P.sessione.citazioni);
+  if (!citazioni) return;
+  if (lunghezzaCella(citazioni) > LIMITE_CAMPO) { avviso('Le frasi superano lo spazio della cella del foglio. Togli qualche spunta e riprova.'); return; }
   const sid = nuovoId('sessioni');
   // v: 2 = formato a differenze (vedi annullaImport)
   const annulla = { v: 2, creati: [], valori: [], righe: [], alias: [], rapporti: [], ripristina: [] };
@@ -6302,8 +6476,16 @@ function applicaImport() {
   const lf = rif(s.luogo, 'luogo');
   if (lf && DB.voci[lf]) {
     annulla.valori.push({ tab: 'config', id: 'posizione', prima: { valore: cfg('posizione', '') }, dopo: { valore: lf } });
-    setCfg('posizione', lf);
+    // la posizione la sposta spostaGruppo (8-arrivi.js): se il posto cambia davvero nasce anche l'arrivo, e Annulla lo riporta indietro
+    const primaArrivo = cfg('arrivo', '');
+    if (spostaGruppo(lf, { importazione: true })) annulla.valori.push({ tab: 'config', id: 'arrivo', prima: { valore: primaArrivo }, dopo: { valore: cfg('arrivo', '') } });
   }
+  // i sospesi che qualcuno ha spuntato in revisione diventano promemoria di tutti (1.11.1): luogo o persona possono
+  // essere nati con questo stesso import, per questo li risolvo adesso
+  sospesiCollegati(P).filter(r => r.ok).forEach(r => {
+    const su = DB.voci[r.su] ? r.su : rif(r.su);
+    if (DB.voci[su] && !DB.voci[su].segreto) crea('config', { id: nuovoIdConfig('prm-'), valore: { testo: r.t, su, chi: chiSono(), sessione: sid } });
+  });
   // 7. i segnalibri della serata finiscono nella sessione; quelli segreti del Master restano a parte,
   //    legati alla sessione, e li vede solo lui. La serata si chiude per tutti.
   const ser = serata();
@@ -6312,9 +6494,14 @@ function applicaImport() {
   const tutti = segnalibriSerata();
   const reg = ser ? registrazioneSerata(ser) : null;
   const cambio = n => !!(TIPI_SEGNALIBRO[n.tipo] || {}).cambio;
-  const segn = IMPORT.segnalibri ? tutti.filter(n => n.tipo !== 'segreto' && !cambio(n)).map(n => ({ t: minutoSegnalibro(n, ser, reg), tipo: n.tipo || 'nota', testo: n.tipo === 'scena' ? testoComparso(n) : n.testo || '', chi: n.chi || '' })) : [];
+  const segn = IMPORT.segnalibri ? tutti.filter(n => segnalibroVero(n) || n.tipo === 'scena' || momentoPubblico(n)).map(n => ({ t: minutoSegnalibro(n, ser, reg), tipo: n.tipo || 'nota', testo: n.tipo === 'scena' ? testoComparso(n) : n.testo || '', chi: n.chi || '' })) : [];
   tutti.forEach(n => {
-    if (n.tipo === 'segreto') { modifica('config', n.id, { valore: Object.assign({}, DB.config[n.id].valore, { sessione: sid }) }); return; }
+    if (n.tipo === 'segreto') {
+      // Solo sulla riga privata. "modifica" copierebbe prima e dopo (nota compresa) in _annulla,
+      // che fa parte della sessione pubblica. Il legame si può sciogliere dal solo sid.
+      salva('config', { id: n.id, valore: { ...DB.config[n.id].valore, sessione: sid } });
+      return;
+    }
     if (!IMPORT.segnalibri && !cambio(n)) return;
     elimina('config', n.id);
     annulla.ripristina.push({ tab: 'config', id: n.id });
@@ -6328,7 +6515,7 @@ function applicaImport() {
     inBreve: s.inBreve, sospesi: s.sospesi, giorni: Math.max(0, Math.round(Number(s.giorni) || 0)),
     serata: ser ? { inizio: Number(ser.inizio) || 0, fine: Number(ser.fine) || Date.now() } : '',
     eventi: P.eventi.filter(e => e.ok && String(e.t || '').trim()).map(e => ({ t: e.t.trim(), l: rif(e.l, 'luogo') })),
-    citazioni: s.citazioni, bottino: s.bottino,
+    citazioni, bottino: s.bottino,
     gesta: P.gesta.filter(g => g.ok && String(g.t || '').trim()).map(g => {
       // il luogo dentro la frase come menzione, se l'AI non l'ha già citato
       const l = rif(g.l, 'luogo');
@@ -6339,6 +6526,7 @@ function applicaImport() {
   });
   IMPORT = nuovoImport();
   clearTimeout(TIMER_BOZZA);
+  TIMER_BOZZA = 0;
   try { localStorage.removeItem('taverna.bozzaImport'); localStorage.removeItem('taverna.bozzaRevisione'); } catch (e) { /* niente */ }
   MAPPA.sporca = true;
   location.hash = '#/sessione/' + encodeURIComponent(sid);
@@ -6358,6 +6546,11 @@ async function annullaImport(sid) {
   if (nuovo) {
     // i segnalibri e la serata tornano come prima dell'import, così si può rifare
     (a.ripristina || []).forEach(r => { if (DB[r.tab][r.id]) salva(r.tab, { id: r.id, eliminato: 0 }); });
+    elenco('config', r => r.id.startsWith('seg-') && r.segreto && r.valore?.sessione === sid).forEach(r => {
+      const valore = { ...r.valore };
+      delete valore.sessione;
+      salva('config', { id: r.id, valore });
+    });
     // righe di cronologia e favori: tolgo solo quelle di questa sessione (le sessioni dopo restano)
     (a.righe || []).forEach(r => {
       const rec = DB[r.tab][r.id];
@@ -6407,16 +6600,18 @@ function firmaTesto(s) {
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return s.length + ':' + (h >>> 0).toString(36);
 }
-function salvaBozzaRevisione() {
+function salvaBozzaRevisione(subito = false) {
   clearTimeout(TIMER_BOZZA);
-  TIMER_BOZZA = setTimeout(() => {
+  const scrivi = () => {
+    TIMER_BOZZA = 0;
     try {
       // dalla 1.9 anche i pezzi: quanti, dove è tagliato l'audio, le risposte già aggiunte e i prompt copiati
       if (IMPORT.proposte) localStorage.setItem('taverna.bozzaRevisione', JSON.stringify({ firma: firmaTesto(IMPORT.risposta), numero: IMPORT.numero, data: IMPORT.data, proposte: IMPORT.proposte, correzioni: IMPORT.correzioni || '', esito: IMPORT.esitoCorrezioni || [],
-        pezzi: IMPORT.pezzi, tagli: IMPORT.tagli, fatti: IMPORT.fatti, copiati: IMPORT.copiati, avvisi: IMPORT.avvisi }));
+        pezzi: IMPORT.pezzi, tagli: IMPORT.tagli, fatti: IMPORT.fatti, copiati: IMPORT.copiati, avvisi: IMPORT.avvisi, segnalibri: IMPORT.segnalibri }));
       else localStorage.removeItem('taverna.bozzaRevisione');
-    } catch (e) { /* memoria piena: la revisione resta solo aperta */ }
-  }, 300);
+    } catch (e) { avviso('Spazio insufficiente. La revisione resta aperta solo in questa scheda.'); }
+  };
+  if (subito) scrivi(); else TIMER_BOZZA = setTimeout(scrivi, 300);
 }
 // all'avvio: la revisione salvata torna solo se la risposta nel riquadro è ancora la stessa. Una bozza a pezzi
 // (1.9) torna sempre: il riquadro lì serve al pezzo dopo, e i pezzi già aggiunti sono nella bozza
@@ -6427,6 +6622,23 @@ function riprendiBozzaRevisione() {
     if (!r || !r.proposte || (!aPezzi && r.firma !== firmaTesto(IMPORT.risposta))) return;
     Object.assign(IMPORT, { proposte: r.proposte, numero: r.numero, data: r.data, correzioni: r.correzioni || '', esitoCorrezioni: r.esito || [] });
     if (aPezzi) Object.assign(IMPORT, { pezzi: Number(r.pezzi), tagli: r.tagli, fatti: r.fatti, copiati: r.copiati || {}, avvisi: r.avvisi || [] });
+    IMPORT.segnalibri = r.segnalibri !== false;
+    // Fino alla 1.11.1 la bozza aveva chi e testo, senza spunta né tempo. L'ordine era quello
+    // delle risposte concatenate. Recupero pezzo e minuto dal JSON originale, se ancora disponibile.
+    const s = IMPORT.proposte.sessione;
+    if (!Array.isArray(s.citazioni)) s.citazioni = [];
+    if (s.citazioni.some(c => c.ok === undefined)) {
+      let i = 0;
+      const frasi = [];
+      (r.fatti || []).forEach((f, k) => {
+        const lista = f.j?.sessione?.citazioni;
+        if (!Array.isArray(lista)) return;
+        const vecchie = lista.filter(c => c && c.testo).map(c => ({ ...c, ...s.citazioni[i++] }));
+        unisciCitazioni(frasi, proposteCitazioni(vecchie, k + 1));
+      });
+      unisciCitazioni(frasi, proposteCitazioni(s.citazioni.slice(i), 1));
+      s.citazioni = frasi;
+    }
   } catch (e) { /* bozza rovinata: si rilegge la risposta */ }
 }
 
@@ -6440,6 +6652,7 @@ function cambiaRevisione(fTesto, fRif) {
   const s = P.sessione;
   ['titolo', 'riassunto', 'inBreve', 'bottino'].forEach(k => t(s, k));
   s.sospesi = s.sospesi.map(x => { if (!fTesto || typeof x !== 'string') return x; const y = fTesto(x); if (y !== x) n++; return y; });
+  if (P.promemoria) P.promemoria = Object.fromEntries(Object.entries(P.promemoria).map(([x, y]) => [fTesto ? fTesto(x) : x, Object.assign({}, y, { su: fRif ? fRif(y.su) : y.su })]));   // le scelte seguono il testo
   s.citazioni.forEach(c => t(c, 'testo'));
   r(s, 'luogo');
   P.eventi.forEach(e => { t(e, 't'); r(e, 'l'); });
@@ -6769,8 +6982,18 @@ const TIPI_SEGNALIBRO = {
   ripresa: { nome: 'Ripresa', ico: 'riprendi', cambio: true },
   // i comparsi (1.11): li scrive "In scena" quando qualcuno va sullo Schermo (8-scena.js), con { testo, v?, ignoto?, era? }.
   // auto: non hanno un tasto e non prendono il posto dei segnalibri nel cruscotto; nel prompt hanno un elenco loro
-  scena: { nome: 'In scena', ico: 'scena', auto: true }
+  scena: { nome: 'In scena', ico: 'scena', auto: true },
+  arrivo: { nome: 'Arrivo', ico: 'segnaposto', auto: true },
+  evento: { nome: 'Evento', ico: 'evento', auto: true }
 };
+// Solo il telefono che compie il gesto scrive. Il tempo resta correggibile come per i comparsi.
+// In particolare, niente segnalibri da un aggiornamento dello Schermo o da un comando audio.
+function segnaMomento(tipo, testo, id) {
+  const ser = serata();
+  if (!ser || ser.fine || !testo || !['arrivo', 'evento'].includes(tipo)) return;
+  salva('config', { id: id || nuovoIdConfig('seg-'), valore: { quando: Date.now(), tipo, testo, chi: chiSono() } });
+}
+function momentoPubblico(n) { return n.tipo === 'arrivo' || n.tipo === 'evento'; }
 // un segnalibro preso da qualcuno al tavolo: non una pausa, non un comparso, non una nota segreta del Master
 function segnalibroVero(n) { const t = TIPI_SEGNALIBRO[n.tipo] || {}; return n.tipo !== 'segreto' && !t.cambio && !t.auto; }
 function serata() {
@@ -6784,7 +7007,14 @@ function segnalibriSerata() {
   const ser = serata();
   if (!ser) return [];
   const da = (Number(ser.inizio) || 0) - 6 * 3600000;
-  return elenco('config', r => r.id.indexOf('seg-') === 0 && r.valore && typeof r.valore === 'object' && !r.valore.sessione && (Number(r.valore.quando) || 0) >= da)
+  // Se annulla un giocatore non ha la nota privata da scollegare. Il Master la ritrova quando
+  // torna proprio la serata da cui era nata la sessione annullata.
+  const libera = r => {
+    if (!r.valore.sessione) return true;
+    const s = DB.sessioni[r.valore.sessione];
+    return r.segreto && s?.eliminato && s.serata?.inizio === ser.inizio;
+  };
+  return elenco('config', r => r.id.indexOf('seg-') === 0 && r.valore && typeof r.valore === 'object' && libera(r) && (Number(r.valore.quando) || 0) >= da)
     .map(r => Object.assign({ id: r.id }, r.valore)).sort((a, b) => (Number(a.quando) || 0) - (Number(b.quando) || 0));
 }
 // LA REGISTRAZIONE DELLA SERATA (1.9): dai cambi (pausa e ripresa) ricavo i tratti registrati, in ore vere.
@@ -7473,6 +7703,9 @@ function caricaDemo() {
   salva('rapporti', d({ id: 'demo-alle__demo-orsk', pg: 'demo-alle', png: 'demo-orsk', valore: 2, favori: [{ tipo: 'nota', t: 'Ci ha affidato la muta: rispetta chi mantiene la parola', s: 'demo-s2', ok: 0 }] }), L);
   salva('rapporti', d({ id: 'demo-brunna__demo-orsk', pg: 'demo-brunna', png: 'demo-orsk', valore: 1, favori: [] }), L);
   setCfg('posizione', 'demo-goodmead', true);
+  // due promemoria (1.11.1): spostando il gruppo a Targos si vede l'avviso d'arrivo
+  salva('config', d({ id: 'prm-demo1', valore: { testo: 'Chiedere quanto costa un posto al molo', su: 'demo-targos', chi: 'Alle' } }), L);
+  salva('config', d({ id: 'prm-demo2', valore: { testo: 'Portare a @[Ilsa Pinnagrigia] le reti promesse', su: 'demo-ilsa', chi: 'Brunna' } }), L);
   if (!IMPOST.pg) { IMPOST.pg = 'demo-alle'; salvaLocale('impost'); }
   IDX = null;
   MAPPA.sporca = true; MAPPA.caricata = false; MAPPA.primaVolta = true;
@@ -8371,6 +8604,385 @@ function stratiLocali() {
   const m = SUONI.locale;
   return conMix({strati:{musica:m.musica},fattori:{}},m).strati;
 }
+
+// =====================================================================
+// ARRIVI E PROMEMORIA (1.11.1): cosa c'è da fare qui
+// ---------------------------------------------------------------------
+// Quando il gruppo cambia posto davvero ("Il gruppo è qui", un viaggio, l'import) succedono due cose:
+//   IL CARTELLO  sullo Schermo, per pochi secondi: il nome del luogo e le cose pubbliche che ci sono (disegnaArrivo);
+//   L'AVVISO     su ogni telefono, una volta: un cartoncino in alto che si apre in "Cosa c'è qui" (controllaArrivi,
+//                foglioArrivi). Non copre quello che si sta scrivendo e non si ripete ricaricando la pagina.
+// I PROMEMORIA sono frasi legate a un luogo o a una voce ("Chiedere del figlio" su Cora). Tornano in vista all'arrivo, o
+// quando quella voce va in scena sul PC (8-scena.js). "Fatto" li chiude, "Non ora" li rimanda alla volta dopo.
+//
+// I DATI: righe config, come il resto. Code.gs non cambia.
+//   arrivo   { luogo, da, prima, quando, chi }: l'ultimo cambio di posto. La scrive solo spostaGruppo. prima = quando
+//            dell'arrivo precedente: due telefoni che toccano insieme partono dallo stesso, e così si riconoscono
+//            (stessoArrivo). L'unione campo per campo di 1-core.js non chiede niente a nessuno
+//   prm-<x>  { testo, su, chi, fatto?, sessione? }: su = l'id del luogo o della voce. Pubblica = di tutto il gruppo;
+//            segreta = solo il Master, e ai giocatori lo script non la manda
+// Solo su questo telefono (IMPOST, mai nel foglio né nel backup):
+//   promemoria  quelli "solo miei", stessa forma        arrivo, scenaVista  cosa ho già avvisato
+//   nonOra      i rimandati: 'id del promemoria|occasione'
+//
+// CHI VEDE COSA. cosaQui() con soloPubblico è l'unica porta verso la TV: non usa visibile(), perché il PC può avere la
+// chiave del Master. I promemoria sulla TV non ci vanno mai, nemmeno quelli di gruppo.
+// =====================================================================
+const ARRIVO_TV = 15000;        // ms: quanto resta il cartello sullo Schermo
+const ARRIVO_STESSO = 300000;   // ms: lo stesso spostamento segnato da due telefoni è un arrivo solo
+const ARRIVI = {
+  carte: [],      // i cartoncini aperti su questo telefono: { tipo: 'arrivo', luogo } o { tipo: 'scena', id della figura }
+  tv: null,       // il cartello sullo Schermo: { luogo, fino, entrato: i riquadri già animati }
+  ultimo: null,   // l'ultimo arrivo passato dallo Schermo, per riconoscere lo stesso toccato da due telefoni
+  timer: 0,
+  foglio: null    // "Cosa c'è qui" aperto: { luogo } o { voce, figura }, più fatti = quelli chiusi adesso (si riaprono)
+};
+
+// Sposta il gruppo: è l'unico posto che scrive la posizione. Un arrivo nasce solo se il posto cambia davvero; toccare
+// "Il gruppo è qui" dove siete già non avvisa nessuno. quando cresce sempre, anche se un telefono ha l'orologio indietro.
+function spostaGruppo(id, opzioni = {}) {
+  const da = posizioneGruppo() || '', demo = DB.voci[id] && DB.voci[id].demo, prima = Number((cfg('arrivo', null) || {}).quando) || 0;
+  setCfg('posizione', id, demo);
+  if (da === id) return false;
+  setCfg('arrivo', { luogo: id, da, prima, quando: Math.max(oraServer(), prima + 1), chi: chiSono() }, demo);
+  // Lo stesso arrivo da due telefoni parte dallo stesso "prima". Un solo segnalibro anche in viaggio.
+  // La posizione finale dell'import è una ricostruzione e non ha un istante nell'audio.
+  const ser = serata(), v = DB.voci[id];
+  if (!opzioni.importazione && ser && !ser.fine && v && !v.segreto && !v.eliminato && !demo) {
+    segnaMomento('arrivo', opzioni.viaggio || v.nome, 'seg-arr-' + ser.inizio + '-' + prima + '-' + id);
+  }
+  return true;
+}
+// L'arrivo nel posto dove il gruppo è adesso, null se non c'è o se quel posto non si può nominare. Se dopo l'arrivo
+// qualcuno ha spostato il gruppo con una versione vecchia dell'app, la riga parla di un altro posto e non vale.
+function arrivoAdesso(soloPubblico) {
+  const a = cfg('arrivo', null), qui = posizioneGruppo(), v = qui ? DB.voci[qui] : null;
+  if (!a || typeof a !== 'object' || a.luogo !== qui || !Number(a.quando) || !visibile(v) || (soloPubblico && v.segreto)) return null;
+  return { luogo: qui, da: a.da || '', prima: Number(a.prima) || 0, quando: Number(a.quando), chi: a.chi || '', v };
+}
+
+// L'arrivo a è quello già visto? Anche uno più vecchio sì (l'import annullato riporta la riga di prima), e anche lo stesso
+// spostamento segnato da due telefoni a poca distanza. Andata e ritorno no, anche se questo telefono era chiuso quando siete
+// andati via: il ritorno viene dopo un altro arrivo, e prima è diverso.
+function stessoArrivo(a, visto) {
+  if (!visto) return false;
+  const dopo = a.quando - (Number(visto.quando) || 0);
+  return dopo <= 0 || (visto.luogo === a.luogo && visto.prima === a.prima && dopo < ARRIVO_STESSO);
+}
+
+// Tutti i promemoria che questo telefono può vedere, dal più vecchio: del gruppo, segreti (Master) e solo miei
+function promemoria() {
+  return righeConfig('prm-').filter(r => r.valore.testo).map(r => Object.assign({}, r.valore, { id: r.id, segreto: !!r.segreto }))
+    .concat((Array.isArray(IMPOST.promemoria) ? IMPOST.promemoria : []).map(p => Object.assign({}, p, { mio: true })))
+    .sort((a, b) => a.id < b.id ? -1 : 1);
+}
+// L'occasione per cui vale "Non ora": questo arrivo, o questa volta in scena. Alla prossima il promemoria ritorna
+function occasione(luogo, figura) {
+  const a = cfg('arrivo', null) || {};
+  return figura || (a.luogo === luogo ? 'arrivo-' + a.quando : 'qui-' + luogo);
+}
+
+// Cosa c'è in un luogo: { v, luoghi, missioni, eventi, dicerie, png, visita, promemoria, quanti }.
+// Una città comprende i luoghi che contiene; un luogo interno solo sé stesso. soloPubblico = per la TV.
+function cosaQui(id, soloPubblico) {
+  const ok = r => !!r && !r.eliminato && (soloPubblico ? !r.segreto : visibile(r));
+  const I = indice(), ora = momentoCampagna(), luoghi = [id];
+  // scendo solo attraverso luoghi che si possono nominare: un posto dentro un covo segreto direbbe dov'è il covo
+  for (const x of luoghi) (I.figli[x] || []).forEach(f => { if (ok(DB.voci[f]) && !luoghi.includes(f)) luoghi.push(f); });
+  const dentro = rif => !!rif && luoghi.includes(risolvi(rif, 'luogo'));
+  const abita = rif => { const v = DB.voci[risolvi(rif)]; return ok(v) && (luoghi.includes(v.id) || dentro(v.luogo)); };
+  const sessioni = Object.values(DB.sessioni).filter(ok).sort((a, b) => (Number(b.numero) || 0) - (Number(a.numero) || 0));
+  const missioni = Object.values(DB.missioni).filter(m => ok(m) && (m.stato || 'attiva') === 'attiva' && (dentro(m.luogo) || (!!m.committente && abita(m.committente))));
+  const eventi = eventiProgrammati().filter(e => !e.segreto && e.stato === 'attivo' && Math.abs(e.quando - ora) <= 24 && dentro(e.luogo));
+  const dicerie = righeConfig('dic-').filter(r => !r.segreto && r.valore.testo && !r.valore.vera && (dentro(r.valore.dove) || menzioniIn(r.valore.testo).some(x => luoghi.includes(x)))).map(r => r.valore);
+  // i PNG già incontrati, dal più recente: chi è solo nella guida non si annuncia
+  const visto = v => Math.max(0, ...(I.sessioniDi[v.id] || []).map(s => ok(DB.sessioni[s]) ? Number(DB.sessioni[s].numero) || 0 : 0));
+  const png = Object.values(DB.voci).filter(v => ok(v) && v.tipo === 'png' && v.stato !== 'morto' && dentro(v.luogo) && (!v.guida || visto(v)))
+    .sort((a, b) => visto(b) - visto(a) || String(a.nome).localeCompare(String(b.nome), 'it'));
+  // l'ultima visita: stasera, se il percorso ci è già passato; se no l'ultima sessione con un fatto qui, o finita qui
+  const p = rigaPercorso(), ser = serata();
+  const stasera = !!ser && !ser.fine && !!p && p.tappe.slice(0, -1).some(x => luoghi.includes(x));
+  const s = sessioni.find(x => dentro(x.luogo) || (x.eventi || []).some(e => dentro(e.l)));
+  const fatto = s ? (s.eventi || []).filter(e => dentro(e.l)).pop() : null;
+  const visita = stasera ? { stasera } : s ? { id: s.id, n: s.numero, data: s.data, t: fatto ? fatto.t : '' } : null;
+  const occ = occasione(id), rimandati = IMPOST.nonOra || [];
+  const prm = soloPubblico ? [] : promemoria().filter(x => !x.fatto && abita(x.su) && !rimandati.includes(x.id + '|' + occ));
+  return { v: DB.voci[id], luoghi, missioni, eventi, dicerie, png, visita, prima: !visita && sessioni.length > 0, promemoria: prm,
+    quanti: prm.length + missioni.length + eventi.length + dicerie.length + png.length };
+}
+// Lo stesso, in una riga corta: "2 promemoria · 1 missione · 3 PNG · ultima visita: sessione 3". Ogni pezzo non si spezza a metà
+function inBreveQui(c, visita) {
+  const n = (x, uno, tanti) => x.length ? x.length + ' ' + (x.length === 1 ? uno : tanti) : '';
+  return [n(c.promemoria, 'promemoria', 'promemoria'), n(c.missioni, 'missione', 'missioni'), n(c.eventi, 'evento', 'eventi'),
+    n(c.dicerie, 'diceria', 'dicerie'), n(c.png, 'PNG', 'PNG'),
+    !visita ? '' : c.visita ? (c.visita.stasera ? 'già passati stasera' : 'ultima visita: sessione ' + c.visita.n) : c.prima ? 'prima visita' : ''].filter(Boolean).map(x => x.replace(/ /g, '\u00a0')).join(' · ');
+}
+
+// Guarda se c'è un arrivo, o qualcuno in scena con un promemoria, che questo telefono non ha ancora mostrato, e ridisegna
+// i cartoncini. La chiama ogni disegno e ogni arrivo di dati. "Già visto" si scrive quando compare, non quando si chiude:
+// così ricaricare non lo ripete (resta a un tocco dal cruscotto e dalla pagina del luogo). Ad app nascosta, o sulla
+// pagina Schermo, aspetto: si vedrà alla prima occasione, purché il gruppo sia ancora lì.
+function controllaArrivi() {
+  const box = document.getElementById('arrivi');
+  if (!box) return;
+  let nuovo = false;
+  if (!document.hidden && rotta().vista !== 'schermo') {
+    const a = arrivoAdesso(), visto = IMPOST.arrivo;
+    if (a && !stessoArrivo(a, visto)) {
+      IMPOST.arrivo = { luogo: a.luogo, prima: a.prima, quando: a.quando };
+      ARRIVI.carte = ARRIVI.carte.filter(c => c.tipo !== 'arrivo');
+      const c = cosaQui(a.luogo);
+      // un posto di cui non si sa ancora niente: basta una riga che se ne va da sola
+      if (c.quanti || c.visita) ARRIVI.carte.push({ tipo: 'arrivo', luogo: a.luogo });
+      else if (a.chi !== chiSono()) avviso('Siete arrivati a ' + a.v.nome);
+      nuovo = true;
+    }
+    // chi è in scena. Di uno sconosciuto sa chi c'è dietro solo il Master (dietroScena): agli altri il promemoria compare
+    // quando viene rivelato, se no direbbe il nome
+    const viste = Array.isArray(IMPOST.scenaVista) ? IMPOST.scenaVista : [];
+    inScena().forEach(f => {
+      if (viste.some(x => x.id === f.id)) return;
+      const v = f.v || (dietroScena(f.id) || {}).id || '', ancora = v && viste.some(x => x.v === v && f.quando - x.quando < ARRIVO_STESSO);
+      viste.push({ id: f.id, v, quando: f.quando });
+      nuovo = true;
+      if (v && !ancora && promemoria().some(x => !x.fatto && x.su === v)) ARRIVI.carte = ARRIVI.carte.filter(c => c.tipo !== 'scena').concat([{ tipo: 'scena', id: f.id, v }]);
+    });
+    if (nuovo) {
+      IMPOST.scenaVista = viste.slice(-20);
+      salvaLocale('impost');
+      // un colpetto, ma non sul telefono che registra: sul tavolo si sentirebbe nell'audio
+      if (ARRIVI.carte.length && !registratoreProtetto() && navigator.vibrate) try { navigator.vibrate(60); } catch (e) { /* senza un tocco prima il browser non vuole */ }
+    }
+  }
+  // via i cartoncini superati: il gruppo se n'è andato, la figura è uscita
+  const a = arrivoAdesso(), palco = inScena();
+  ARRIVI.carte = ARRIVI.carte.filter(c => c.tipo === 'arrivo' ? a && a.luogo === c.luogo : palco.some(f => f.id === c.id));
+  const carta = (i, sopra, nome, prm, sotto) => {
+    // in vista il testo del primo che non è segreto: il telefono del Master sta sul tavolo
+    const primo = prm.find(x => !x.segreto), segreti = prm.filter(x => x.segreto).length;
+    return `<article class="arr-carta"><button class="arr-apri" data-a="arr-apri" data-i="${i}"><span class="arr-sopra">${esc(sopra)}</span><strong>${esc(nome)}</strong>
+      ${primo ? `<span class="arr-primo">${ico('segna')}<span>${esc(testoPiatto(primo.testo))}</span></span>` : ''}
+      ${segreti && !primo ? `<span class="arr-primo nota-master">${ico('nascosto')}<span>${segreti === 1 ? 'Un tuo promemoria segreto' : segreti + ' tuoi promemoria segreti'}</span></span>` : ''}
+      ${sotto ? `<span class="arr-sotto">${esc(sotto)}</span>` : ''}</button>
+      <button class="btn-icona" data-a="arr-chiudi" data-i="${i}" aria-label="Chiudi l'avviso">${ico('chiudi')}</button></article>`;
+  };
+  const html = ARRIVI.carte.map((c, i) => {
+    if (c.tipo === 'arrivo') { const q = cosaQui(c.luogo); return carta(i, titoloArrivo(a, q), a.v.nome, q.promemoria, inBreveQui(q, true)); }
+    const f = palco.find(x => x.id === c.id), prm = promemoria().filter(x => !x.fatto && x.su === c.v);
+    return carta(i, 'È in scena', f.nome, prm, prm.length > 1 ? prm.length + ' promemoria' : '');
+  }).join('');
+  if (box._html !== html) { box.innerHTML = html; box._html = html; }
+}
+// "Siete arrivati a", "Di nuovo a" (uscendo da una locanda, o tornando stasera), "Siete a" se è passata un'ora
+function titoloArrivo(a, c) {
+  if (oraServer() - a.quando > 3600000) return 'Siete a';
+  return (c.visita && c.visita.stasera) || c.luoghi.slice(1).includes(a.da) ? 'Di nuovo a' : 'Siete arrivati a';
+}
+
+// Il cartello sullo Schermo (pagina e finestra sopra), sopra a tutto, anche a chi è in scena: dura pochi secondi e poi la
+// scena torna com'era. Solo se l'arrivo è fresco, e una volta: primaVolta regge anche una ricarica del PC.
+function disegnaArrivo(doc, id) {
+  const box = doc && doc.getElementById(id);
+  if (!box) return;
+  const a = arrivoAdesso(true), eta = a ? oraServer() - a.quando : 0;
+  if (a && eta < EVENTO_FRESCO && eta > -3000 && !stessoArrivo(a, ARRIVI.ultimo) && primaVolta('arrivo|' + a.luogo + '|' + a.quando)) {
+    ARRIVI.tv = { luogo: a.luogo, fino: Date.now() + ARRIVO_TV, entrato: [] };
+    // il timer gira dove gira il battito: nella finestra sopra, se c'è (Chrome rallenta la pagina che sta dietro)
+    clearTimeout(ARRIVI.timer);
+    ARRIVI.timer = (SCHERMO.timerWin || window).setTimeout(() => aggiornaSchermo(), ARRIVO_TV + 50);
+  }
+  if (a) ARRIVI.ultimo = a;
+  const t = ARRIVI.tv;
+  if (!t || !a || a.luogo !== t.luogo || Date.now() >= t.fino) { if (!box.hidden) { box.hidden = true; box.innerHTML = box._html = ''; } return; }
+  const c = cosaQui(a.luogo, true), v = c.v, sopra = v.luogo ? DB.voci[risolvi(v.luogo, 'luogo')] : null;
+  const riga = (icona, testo, dopo) => `<li>${ico(icona)}<span>${esc(testo)}${dopo ? ` <em>${esc(dopo)}</em>` : ''}</span></li>`;
+  // testoPiatto e mai testoRicco: le menzioni verrebbero risolte con la chiave di questo PC
+  const cose = c.missioni.slice(0, 3).map(m => riga('missioni', m.titolo))
+    .concat(c.eventi.slice(0, 2).map(e => riga('evento', e.nome, testoMomento(e.quando, true))), c.dicerie.slice(0, 1).map(d => riga('diceria', 'Si dice: ' + testoPiatto(d.testo))),
+      c.visita && !c.visita.stasera ? [riga('diario', 'L\'ultima volta, nella sessione ' + c.visita.n + (c.visita.t ? ': ' + testoPiatto(c.visita.t) : ''))] : []);
+  const html = `<button class="atv-dentro" data-a="arr-tv" aria-label="Chiudi il cartello"><span class="atv-sopra">${esc(titoloArrivo(a, c))}</span><strong${v.nome.length > 22 ? ' class="lungo"' : ''}>${esc(v.nome)}</strong>
+    <span class="atv-sotto">${esc([testoPiatto(v.ruolo) || ICONE_LUOGO[v.icona] || 'Luogo', sopra && !sopra.segreto && !sopra.eliminato ? sopra.nome : '', c.prima ? 'prima visita' : ''].filter(Boolean).join(' · '))}</span>
+    ${cose.length ? `<ul class="atv-cose">${cose.join('')}</ul>` : ''}
+    ${c.png.length ? `<span class="atv-png">${c.png.slice(0, 5).map(x => `<span>${sigillo(x)}<b>${esc(x.nome)}</b></span>`).join('')}</span>` : ''}</button>`;
+  if (box._html !== html || box.hidden) {
+    box.className = 'arrivo-tv' + (t.entrato.includes(id) ? '' : ' entra');
+    t.entrato.push(id);
+    box.innerHTML = box._html = html;
+    box.hidden = false;
+  }
+}
+
+// Il nome della voce segreta che una frase di tutti svelerebbe, '' se non ce n'è. Nome intero, alias, e di una persona anche
+// il solo nome proprio. Serve al Master, l'unico che ha voci segrete, quando scrive un promemoria e quando importa.
+function svela(testo) {
+  const t = ' ' + norm(testoPiatto(testo)) + ' ';
+  const v = !IMPOST.master ? null : elenco('voci', x => x.segreto).find(x => [x.nome].concat(x.alias || []).map(norm).concat(x.tipo === 'png' ? norm(x.nome).split(' ')[0] : [])
+    .some(n => n.length > 3 && !PAROLE_VUOTE.includes(n) && t.includes(' ' + n + ' ')));
+  return v ? v.nome : '';
+}
+// Le righe dei promemoria, uguali nel foglio, nella pagina della voce, nelle missioni e in Regia. occ = l'occasione
+// (solo nel foglio: aggiunge Non ora); dove = scrivi anche a quale voce sono legati
+function righePromemoria(lista, occ, dove) {
+  return `<ul class="lista arr-prm">${lista.map(p => {
+    const v = DB.voci[p.su], meta = [dove ? (visibile(v) ? (v.tipo === 'luogo' ? 'a ' : 'con ') + v.nome : 'un posto che non è più nel wiki') : '', p.segreto ? 'lo vedi solo tu, Master' : p.mio ? 'solo tuo, su questo telefono' : 'di tutti' + (p.chi ? ', da ' + p.chi : '')].filter(Boolean).join(' · ');
+    const tasto = (a, cl, testo) => `<button class="btn ${cl} btn--piccolo" data-a="${a}" data-id="${esc(p.id)}"${occ ? ` data-occ="${esc(occ)}"` : ''}>${testo}</button>`;
+    return `<li class="${p.fatto ? 'fatto' : ''}${p.segreto ? ' segreto' : ''}"><div class="corpo"><p>${p.segreto ? ico('nascosto') : ''}${testoRicco(p.testo, 'riga')}</p><p class="fioco piccolo">${esc(meta)}</p></div>
+      <div class="arr-tasti">${p.fatto ? tasto('arr-riapri', 'btn--testo', 'Riapri') + (occ ? '' : tasto('arr-elimina', 'btn--testo', 'Elimina'))
+        : tasto('arr-fatto', '', ico('check') + 'Fatto') + (occ ? tasto('arr-nonora', 'btn--testo', 'Non ora') : tasto('arr-nuovo', 'btn--testo', 'Modifica'))}</div></li>`;
+  }).join('')}</ul>`;
+}
+// Il blocco nella pagina di una voce: quelli aperti, quelli già fatti (chiusi) e il tasto per scriverne uno
+function bloccoPromemoria(v) {
+  if (!TIPI_IN_SCENA.includes(v.tipo)) return '';
+  const tutti = promemoria().filter(p => p.su === v.id), aperti = tutti.filter(p => !p.fatto), fatti = tutti.filter(p => p.fatto), luogo = v.tipo === 'luogo';
+  return `<section class="sezione arr-blocco"><h2>Promemoria${aperti.length ? ` <span class="conta">${aperti.length}</span>` : ''}</h2>${aperti.length ? righePromemoria(aperti) : ''}
+    <div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="arr-nuovo" data-su="${esc(v.id)}">${ico('piu')}${luogo ? 'Ricordaci qui…' : 'Ricordaci quando compare…'}</button>
+    ${luogo ? `<button class="btn btn--testo btn--piccolo" data-a="arr-qui" data-id="${esc(v.id)}">Cosa c'è da fare qui</button>` : ''}</div>
+    ${fatti.length ? `<details class="aiuto"><summary>Già fatti <span class="fioco piccolo">${fatti.length}</span></summary>${righePromemoria(fatti)}</details>` : ''}</section>`;
+}
+
+// "Cosa c'è qui": il foglio che si apre dal cartoncino, dal cruscotto e dalla pagina del luogo. Solo le parti che hanno
+// qualcosa. Per una voce in scena ci sono solo i suoi promemoria.
+function foglioArrivi() {
+  const F = ARRIVI.foglio, occ = occasione(F.luogo, F.figura), fatti = promemoria().filter(p => p.fatto && F.fatti.includes(p.id));
+  const parte = (titolo, dentro) => dentro ? `<section class="sezione"><h2>${titolo}</h2>${dentro}</section>` : '';
+  const testa = (sopra, nome) => `<div class="foglio-testa"><div><p class="arr-sopra">${esc(sopra)}</p><h2 class="t2">${esc(nome)}</h2></div><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
+  const foglio = document.querySelector('.foglio'), y = foglioAperto() ? foglio.scrollTop : 0;
+  if (F.voce) {
+    const v = DB.voci[F.voce], prm = promemoria().filter(p => !p.fatto && p.su === F.voce && !(IMPOST.nonOra || []).includes(p.id + '|' + occ));
+    apriFoglio(`${testa('È in scena', v.nome)}${prm.length + fatti.length ? righePromemoria(prm.concat(fatti), occ) : '<p class="vuoto">Nessun promemoria per adesso.</p>'}
+      <div class="azioni"><button class="btn btn--piccolo" data-a="arr-nuovo" data-su="${esc(v.id)}" data-torna="1">${ico('piu')}Aggiungi un promemoria</button><a class="btn btn--testo btn--piccolo" href="#/voce/${encodeURIComponent(v.id)}">Apri la voce</a></div>`);
+  } else {
+    const c = cosaQui(F.luogo), a = arrivoAdesso(), qui = posizioneGruppo() === F.luogo, prm = c.promemoria.concat(fatti);
+    const quando = a && qui && oraServer() - a.quando > 3600000 ? 'Siete arrivati ' + (new Date(a.quando).toDateString() === new Date().toDateString() ? 'alle ' + dataOra(a.quando) : 'il ' + dataBella(new Date(a.quando).toISOString(), true)) + '. ' : '';
+    const vis = c.visita ? (c.visita.stasera ? 'Ci siete già passati stasera.' : `L'ultima volta nella <a href="#/sessione/${encodeURIComponent(c.visita.id)}">sessione ${esc(c.visita.n)}</a>${c.visita.data ? ', il ' + dataBella(c.visita.data, true) : ''}${c.visita.t ? ': ' + testoRicco(c.visita.t, 'riga') : '.'}`) : c.prima ? 'È la prima volta che ci venite.' : '';
+    const righe = (icona, x) => x.length ? `<ul class="lista arr-righe">${x.map(t => `<li>${ico(icona)}<div>${t}</div></li>`).join('')}</ul>` : '';
+    apriFoglio(`${testa(a && qui ? titoloArrivo(a, c) : qui ? 'Siete a' : 'Cosa c\'è a', c.v.nome)}${quando || vis ? `<p class="fioco arr-visita">${esc(quando)}${vis}</p>` : ''}
+      ${parte('Promemoria', prm.length ? righePromemoria(prm, occ, true) : '')}
+      ${parte('Missioni', c.missioni.map(rigaMissione).join(''))}
+      ${parte('Eventi entro un giorno', righe('evento', c.eventi.map(e => `<strong>${esc(e.nome)}</strong><br><span class="fioco piccolo">${esc(testoMomento(e.quando, true))}${e.luogo !== F.luogo ? ' · ' + esc(nomeDi(e.luogo)) : ''}</span>`)))}
+      ${parte('Dicerie da verificare', righe('diceria', c.dicerie.map(d => testoRicco(d.testo, 'riga'))))}
+      ${parte('Chi c\'è', c.png.length ? `<p class="fioco piccolo" style="margin-top:0">Un tocco li mostra sul PC.</p><div class="arr-png">${c.png.slice(0, 5).map(v =>
+        `<button data-a="${v.segreto ? 'scn-ignoto' : 'scn-mostra'}" data-id="${esc(v.id)}" aria-label="Mostra ${esc(v.nome)} sul PC">${sigillo(v)}<span>${v.segreto ? ico('nascosto') : ''}${esc(v.nome)}</span></button>`).join('')}</div>${c.png.length > 5 ? `<p class="fioco piccolo">Altri ${c.png.length - 5} nella pagina del luogo.</p>` : ''}` : '')}
+      ${c.quanti + fatti.length ? '' : '<p class="vuoto">Niente in sospeso qui, per quello che sapete.</p>'}
+      <div class="azioni"><button class="btn btn--piccolo" data-a="arr-nuovo" data-su="${esc(F.luogo)}" data-torna="1">${ico('piu')}Aggiungi un promemoria</button><a class="btn btn--testo btn--piccolo" href="#/voce/${encodeURIComponent(F.luogo)}">Pagina del luogo</a></div>`);
+  }
+  foglio.scrollTop = y;
+}
+
+// LA REVISIONE DELL'IMPORT: le cose in sospeso che nominano un luogo o una persona diventano promemoria, se qualcuno le
+// spunta. Le trovo ogni volta dal testo, così seguono le correzioni; la scelta sta in P.promemoria, per testo.
+// Restituisce [{ t, ok, su, scelte: [{ su, nome, luogo }] }]; su = id, oppure il nome di una voce che nasce con l'import.
+function sospesiCollegati(P) {
+  const voci = elenco('voci', v => !v.segreto && TIPI_IN_SCENA.includes(v.tipo) && v.tipo !== 'oggetto').map(v => ({ su: v.id, nome: v.nome, nomi: [v.nome].concat(v.alias || []), tipo: v.tipo, interno: !!v.luogo }))
+    .concat(P.voci.filter(p => p.azione === 'crea' && ['png', 'luogo', 'fazione'].includes(p.dati.tipo)).map(p => ({ su: p.dati.nome, nome: p.dati.nome, nomi: [p.dati.nome].concat(p.dati.alias || []), tipo: p.dati.tipo, interno: !!p.dati.luogo })));
+  // di una persona basta il nome proprio ("Cora" per Cora Mulphoon), se lo porta una sola
+  const proprio = v => v.tipo === 'png' ? norm(v.nome).split(' ')[0] : '', quanti = {};
+  voci.forEach(v => { const p = proprio(v); if (p) quanti[p] = (quanti[p] || 0) + 1; });
+  const gia = promemoria().filter(p => !p.segreto && !p.mio);
+  return P.sessione.sospesi.filter(Boolean).map(t => {
+    const testo = ' ' + norm(testoPiatto(t)) + ' ', c = n => n.length > 3 && testo.includes(' ' + n + ' ');
+    // il Master che importa vede anche le voci segrete: una frase che ne nomina una non diventa un promemoria di tutti
+    if (svela(t)) return null;
+    const scelte = voci.filter(v => v.nomi.some(n => c(norm(n))) || (quanti[proprio(v)] === 1 && !PAROLE_VUOTE.includes(proprio(v)) && c(proprio(v))))
+      .filter(v => !gia.some(p => p.su === v.su && stessaFrase(p.testo, t)))
+      // prima i luoghi, e fra i luoghi quello più preciso
+      .sort((a, b) => (b.tipo === 'luogo') - (a.tipo === 'luogo') || b.interno - a.interno).map(v => ({ su: v.su, nome: v.nome, luogo: v.tipo === 'luogo' }));
+    if (!scelte.length) return null;
+    const s = (P.promemoria || {})[t] || {};
+    return { t, ok: !!s.ok, su: scelte.some(x => x.su === s.su) ? s.su : scelte[0].su, scelte };
+  }).filter(Boolean);
+}
+function revisionePromemoria(P) {
+  const righe = sospesiCollegati(P);
+  return !righe.length ? '' : `<div class="campo arr-rev"><span class="etichetta">Ricordarle al momento giusto?</span>
+    <p class="fioco piccolo">Spunta quelle che devono tornare in vista quando arrivate lì, o quando quella persona va in scena. Diventano promemoria di tutti.</p>
+    <ul class="righe-rev">${righe.map(r => `<li><input type="checkbox" data-a="arr-rev" data-t="${esc(r.t)}" ${r.ok ? 'checked' : ''} aria-label="Ricorda: ${esc(testoPiatto(r.t))}">
+      <div class="corpo"><p>${testoRicco(r.t, 'riga')}</p>${r.scelte.length > 1 ? `<select data-a="arr-rev-su" data-t="${esc(r.t)}" aria-label="Quando ricordarlo">${r.scelte.map(x => `<option value="${esc(x.su)}" ${x.su === r.su ? 'selected' : ''}>${x.luogo ? 'Arrivando a ' : 'Quando compare '}${esc(x.nome)}</option>`).join('')}</select>`
+        : `<p class="fioco piccolo">${r.scelte[0].luogo ? 'Arrivando a ' : 'Quando compare '}${esc(r.scelte[0].nome)}</p>`}</div></li>`).join('')}</ul></div>`;
+}
+
+// Tutte le azioni arr-*: tocchi, campi e moduli, dalla pagina, dal foglio e dalla finestra sopra
+function azioneArrivi(a, el, form) {
+  const id = el && el.dataset.id, p = id ? promemoria().find(x => x.id === id) : null, nelFoglio = !!(el && el.closest && el.closest('.foglio'));
+  // i miei stanno nelle impostazioni di questo telefono, gli altri nel foglio del gruppo
+  const scrivi = campi => {
+    if (p.mio) { IMPOST.promemoria = IMPOST.promemoria.map(x => x.id === id ? Object.assign({}, x, campi) : x); salvaLocale('impost'); }
+    else salva('config', { id, valore: Object.assign({}, DB.config[id].valore, campi) });
+  };
+  switch (a) {
+    case 'arr-apri': {
+      const c = ARRIVI.carte.splice(Number(el.dataset.i), 1)[0];
+      if (!c) return;
+      ARRIVI.foglio = c.tipo === 'arrivo' ? { luogo: c.luogo, fatti: [] } : { voce: c.v, figura: c.id, fatti: [] };
+      controllaArrivi(); foglioArrivi();
+      return;
+    }
+    case 'arr-chiudi': ARRIVI.carte.splice(Number(el.dataset.i), 1); controllaArrivi(); return;
+    case 'arr-qui': if (!visibile(DB.voci[id])) return; ARRIVI.foglio = { luogo: id, fatti: [] }; foglioArrivi(); return;
+    case 'arr-tv': ARRIVI.tv = null; aggiornaSchermo(); return;
+    case 'arr-nuovo': {
+      // nuovo (con la voce già scelta, o da scegliere) oppure la modifica del testo di uno che c'è
+      const su = p ? p.su : el.dataset.su || '', v = DB.voci[su], master = IMPOST.master;
+      const voci = elenco('voci', x => TIPI_IN_SCENA.includes(x.tipo)).sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'it')), qui = posizioneGruppo();
+      const fila = (nome, x) => x.length ? `<optgroup label="${nome}">${x.map(y => `<option value="${esc(y.id)}" ${y.id === qui ? 'selected' : ''}>${esc(y.nome)}${y.segreto ? ' (segreta)' : ''}</option>`).join('')}</optgroup>` : '';
+      const per = (k, testo, on) => `<label><input type="radio" name="per" value="${k}" ${on ? 'checked' : ''}><span>${testo}</span></label>`;
+      // su una voce segreta un promemoria di tutti direbbe che c'è: lì il Master ha solo il suo
+      const segreta = !!(v && v.segreto);
+      apriFoglio(`<div class="foglio-testa"><h2 class="t2">${p ? 'Modifica il promemoria' : v ? (v.tipo === 'luogo' ? 'Arrivando a ' : 'Quando compare ') + esc(v.nome) : 'Nuovo promemoria'}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+        <form data-a="arr-salva" data-id="${esc(p ? p.id : '')}" data-su="${esc(su)}" data-torna="${esc(el.dataset.torna || '')}">
+        <label class="campo"><span>Cosa ricordare</span><textarea name="testo" required maxlength="300" data-menzioni placeholder="Scrivi @ per citare una persona e # per un luogo">${esc(p ? p.testo : '')}</textarea></label>
+        ${su ? '' : `<label class="campo"><span>Dove, o con chi</span><select name="su">${fila('Luoghi', voci.filter(x => x.tipo === 'luogo'))}${fila('Persone, fazioni e oggetti', voci.filter(x => x.tipo !== 'luogo'))}</select></label>`}
+        ${p ? '' : `<div class="campo"><span class="etichetta">Chi lo vede</span><div class="pillole">${segreta ? '' : per('gruppo', 'Di tutti', !master)}${per('mio', 'Solo mio', false)}${master ? per('segreto', 'Segreto del Master', true) : ''}</div>
+          <p class="fioco piccolo">"Solo mio" resta su questo telefono: non va nel foglio del gruppo, e si perde cambiando telefono.${master ? ' "Segreto" lo vede solo chi ha la chiave del Master.' : ''}</p></div>`}
+        <p class="errore" id="arr-errore" hidden></p>
+        <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+      return;
+    }
+    case 'arr-salva': {
+      const testo = form.elements.testo.value.trim(), su = form.dataset.su || (form.elements.su ? form.elements.su.value : ''), v = DB.voci[su], vecchio = promemoria().find(x => x.id === form.dataset.id);
+      const per = vecchio ? (vecchio.mio ? 'mio' : vecchio.segreto ? 'segreto' : 'gruppo') : (form.elements.per || {}).value || 'gruppo';
+      if (!testo || (!vecchio && !visibile(v))) return;
+      // di tutti, ma parla di una voce che i giocatori non conoscono: mi fermo prima che parta
+      const spia = per !== 'gruppo' ? '' : v && v.segreto ? v.nome : svela(testo);
+      if (spia) { const e = document.getElementById('arr-errore'); e.textContent = `${spia} è una voce segreta: un promemoria di tutti la svelerebbe. Scegli "Segreto del Master", o cambia la frase.`; e.hidden = false; return; }
+      if (vecchio && vecchio.mio) { IMPOST.promemoria = IMPOST.promemoria.map(x => x.id === vecchio.id ? Object.assign({}, x, { testo }) : x); salvaLocale('impost'); }
+      else if (vecchio) salva('config', { id: vecchio.id, valore: Object.assign({}, DB.config[vecchio.id].valore, { testo }) });
+      else if (per === 'mio') { IMPOST.promemoria = (Array.isArray(IMPOST.promemoria) ? IMPOST.promemoria : []).concat([{ id: nuovoIdConfig('mio-'), testo, su }]); salvaLocale('impost'); }
+      else salva('config', Object.assign({ id: nuovoIdConfig('prm-'), valore: { testo, su, chi: chiSono() } }, per === 'segreto' ? { segreto: 1 } : {}));
+      avviso(vecchio ? 'Promemoria aggiornato' : v.tipo === 'luogo' ? 'Ve lo ricordo arrivando a ' + v.nome : 'Ve lo ricordo quando compare ' + v.nome);
+      if (form.dataset.torna && ARRIVI.foglio) { foglioArrivi(); DA_RIDISEGNARE = true; return; }
+      chiudiFoglio(); render();
+      return;
+    }
+    case 'arr-fatto': case 'arr-riapri':
+      if (!p) break;
+      // fatto è un 1 e basta: due telefoni che lo toccano insieme scrivono la stessa cosa
+      scrivi({ fatto: a === 'arr-fatto' ? 1 : 0 });
+      if (nelFoglio && ARRIVI.foglio) ARRIVI.foglio.fatti.push(id);
+      break;
+    case 'arr-nonora':
+      IMPOST.nonOra = (Array.isArray(IMPOST.nonOra) ? IMPOST.nonOra : []).concat([id + '|' + el.dataset.occ]).slice(-80);
+      salvaLocale('impost');
+      avviso('Torna la prossima volta');
+      break;
+    case 'arr-elimina':
+      if (!p) break;
+      if (p.mio) { IMPOST.promemoria = IMPOST.promemoria.filter(x => x.id !== id); salvaLocale('impost'); }
+      else salva('config', { id, valore: '', eliminato: 1 });
+      break;
+    case 'arr-rev': case 'arr-rev-su': {
+      const P = IMPORT.proposte, t = el.dataset.t, riga = sospesiCollegati(P).find(r => r.t === t);
+      if (!riga) return;
+      P.promemoria = Object.assign({}, P.promemoria, { [t]: { ok: a === 'arr-rev' ? el.checked : riga.ok, su: a === 'arr-rev' ? riga.su : el.value } });
+      salvaBozzaRevisione();
+      return;
+    }
+  }
+  if (nelFoglio && ARRIVI.foglio) { foglioArrivi(); controllaArrivi(); DA_RIDISEGNARE = true; } else ridisegna();
+}
+// l'avviso rimasto in attesa mentre l'app era nascosta
+document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaArrivi(); });
 
 // =====================================================================
 // AUDIO CONDIVISO (1.10.2) • Code.gs 5
@@ -10360,7 +10972,8 @@ document.addEventListener('fullscreenchange', () => { if (rotta().vista === 'sch
 //   - il motore dei suoni a sei strati (ambiente, tempo, notte, tensione, colpi, musica) e le regole automatiche
 //     che, dallo stato dell'app, scelgono cosa suona (statoSonoro);
 //   - #/crediti-suoni: titolo, autore, fonte e licenza di ogni file, letti da elenco.json;
-//   - dalla 1.11 chi è in scena, sopra lo stato della valle o a tutto schermo (8-scena.js: disegnaScena e scenaSuoni).
+//   - dalla 1.11 chi è in scena, sopra lo stato della valle o a tutto schermo (8-scena.js: disegnaScena e scenaSuoni);
+//   - dalla 1.11.1 il cartello d'arrivo, per pochi secondi sopra a tutto (8-arrivi.js: disegnaArrivo).
 // Solo mentre lo Schermo è aperto (la pagina o la finestra sopra) l'app si sincronizza ogni 5 secondi, con lo
 // stesso "dal" di sempre: lo script salta le tabelle che non sono cambiate. Il resto dell'app resta com'è.
 //
@@ -11137,6 +11750,7 @@ function vistaSchermo() {
     ${S.attesa ? '<p class="avviso-carico piccolo">Il browser accende i suoni solo dopo un tocco: toccate un punto qualunque della pagina.</p>' : ''}
     ${SCHERMO.pip ? '<p class="fioco piccolo sc-nota">Lo Schermo è anche nella finestra sopra. Questa pagina tiene i comandi: lasciatela aperta, anche dietro D&amp;D Beyond.</p>' : ''}
     ${pipOk ? '' : `<div class="avviso-carico sc-affianca"><strong>Questo browser non ha la finestra sopra</strong> (serve Chrome o Edge da PC). Affiancate le finestre:${affianca}</div>`}
+    <div class="arrivo-tv" id="schermo-arrivo" hidden></div>
     <div class="scena" id="schermo-scena" hidden></div>
     <button class="btn-icona sc-riduci" data-a="scn-pieno" aria-label="Torna a vedere anche la valle" title="Torna a vedere anche la valle">${ico('finestra')}</button>
     <div class="schermo" id="schermo-stato"></div>
@@ -11162,11 +11776,12 @@ async function apriFinestraSopra() {
   w.document.title = cfg('campagna', 'Taverna') + ' · Schermo';
   w.document.documentElement.lang = 'it';
   w.document.body.className = 'finestra-sopra';
-  w.document.body.innerHTML = '<div class="scena" id="schermo-pip-scena" hidden></div><div class="schermo" id="schermo-pip"></div><div class="sc-pip-piede" id="schermo-pip-piede"></div>';
+  w.document.body.innerHTML = '<div class="arrivo-tv" id="schermo-pip-arrivo" hidden></div><div class="scena" id="schermo-pip-scena" hidden></div><div class="schermo" id="schermo-pip"></div><div class="sc-pip-piede" id="schermo-pip-piede"></div>';
   w.document.addEventListener('click', e => {
     const el = e.target.closest('[data-a]');
     if (el && el.dataset.a.indexOf('sch-') === 0) azioneSchermo(el.dataset.a, el);
     else if (el && el.dataset.a.indexOf('scn-') === 0) azioneScena(el.dataset.a, el);
+    else if (el && el.dataset.a === 'arr-tv') azioneArrivi('arr-tv', el);
   });
   w.addEventListener('pagehide', () => { if (SCHERMO.pip === w) { SCHERMO.pip = null; render(); } });
   SCHERMO.pip = w;
@@ -11210,10 +11825,12 @@ function aggiornaSchermo() {
   const stato = applicaSuoni();
   const metti = (doc, id, html) => { const el = doc && doc.getElementById(id); if (el && el._html !== html) { el.innerHTML = html; el._html = html; } };
   const contenuto = contenutoSchermo();
+  disegnaArrivo(document, 'schermo-arrivo');
   disegnaScena(document, 'schermo-scena');
   metti(document, 'schermo-stato', contenuto);
   metti(document, 'schermo-suona', pannelloSuona(stato));
   if (SCHERMO.pip) {
+    disegnaArrivo(SCHERMO.pip.document, 'schermo-pip-arrivo');
     disegnaScena(SCHERMO.pip.document, 'schermo-pip-scena');
     metti(SCHERMO.pip.document, 'schermo-pip', contenuto);
     const S = SUONI, acceso = S.acceso && !S.attesa;
@@ -12500,6 +13117,12 @@ function sezioneRegia() {
     `<div class="azioni"><button class="btn btn--piccolo" data-a="tav-reg-tabella">${ico('piu')}Nuova tabella</button></div>
     <p class="fioco piccolo">Le righe le scrivi tu, una per risultato con i numeri davanti (<b>1-4 testo</b>), anche incollate. Il tiro lo vedi solo tu; a serata aperta "Rivela al tavolo" lo mette tra i segnalibri di tutti.</p></section>`;
 
+  // i promemoria segreti (1.11.1): tornano in vista all'arrivo, o quando il PNG va in scena. Solo sul telefono del Master
+  const prm = promemoria().filter(p => p.segreto), aperti = prm.filter(p => !p.fatto);
+  h += `<section class="sezione"><h2>${ico('nascosto')}Promemoria segreti <span class="conta">${aperti.length}</span></h2>${aperti.length ? righePromemoria(aperti, '', true) : ''}
+    <div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="arr-nuovo">${ico('piu')}Nuovo promemoria</button></div>
+    ${prm.length > aperti.length ? `<details class="aiuto"><summary>Già fatti <span class="fioco piccolo">${prm.length - aperti.length}</span></summary>${righePromemoria(prm.filter(p => p.fatto), '', true)}</details>` : ''}</section>`;
+
   // le dicerie preparate, come in Dicerie
   h += sezioneDicerie(true);
 
@@ -12928,18 +13551,21 @@ async function azioneTavolo(a, el, form) {
       if (r.errore || !VIAGGIO.a) return;
       const via = (r.tappe || []).slice(1, -1);
       const testo = `Viaggio da #[${nomeDi(VIAGGIO.da)}] a #[${nomeDi(VIAGGIO.a)}]${via.length ? ' passando per ' + via.map(id => '#[' + nomeDi(id) + ']').join(', ') : ''}: ${String(r.totale).replace('.', ',')} ore, ${MEZZI_VIAGGIO[VIAGGIO.mezzo].nome.toLowerCase()}${VIAGGIO.meteo === 'bufera' ? ', nella bufera' : ''}.`;
-      aggiungiTappe(r.tappe || [VIAGGIO.da, VIAGGIO.a]);
       const ser = serata();
-      if (ser) salva('config', { id: 'seg-' + Date.now().toString(36) + 'v', valore: { quando: Date.now(), tipo: 'luogo', testo: testo.replace(/#\[([^\]]+)\]/g, '$1'), chi: chiSono() } });
-      else {
+      // L'arrivo prende il posto del vecchio segnalibro Luogo. Se il tragitto cita tappe segrete
+      // resta solo il nome della destinazione pubblica. Prima sposto il gruppo, poi aggiorno il percorso.
+      const pubblico = [VIAGGIO.da, ...via, VIAGGIO.a].every(id => DB.voci[id] && !DB.voci[id].segreto && !DB.voci[id].eliminato);
+      const spostato = spostaGruppo(VIAGGIO.a, { viaggio: pubblico ? testo.replace(/#\[([^\]]+)\]/g, '$1') : '' });
+      aggiungiTappe(r.tappe || [VIAGGIO.da, VIAGGIO.a]);
+      if (!ser && pubblico) {
         const s = indice().sessioni.slice(-1)[0];
         if (s) salva('sessioni', { id: s.id, eventi: (s.eventi || []).concat([{ t: testo, l: VIAGGIO.a }]) });
       }
-      setCfg('posizione', VIAGGIO.a);
       // le ore del viaggio passano sull'orologio; se era uno sbaglio, "Annulla" nella lista dei cambi
       cambiaOrario({ d: r.totale }, 'Viaggio da ' + nomeDi(VIAGGIO.da) + ' a ' + nomeDi(VIAGGIO.a));
       MAPPA.sporca = true;
-      avviso((ser ? 'Viaggio segnato nel taccuino' : 'Viaggio aggiunto all\'ultima sessione') + ', il gruppo è a ' + nomeDi(VIAGGIO.a) + ' alle ' + testoOra(oreCampagna()) + '. Si annulla da La valle');
+      const esito = ser && !ser.fine && spostato && pubblico ? 'Viaggio segnato nel taccuino' : !ser && pubblico && indice().sessioni.length ? 'Viaggio aggiunto all’ultima sessione' : 'Viaggio fatto';
+      avviso(esito + ', il gruppo è a ' + nomeDi(VIAGGIO.a) + ' alle ' + testoOra(oreCampagna()) + '. Si annulla da La valle');
       VIAGGIO.da = VIAGGIO.a; VIAGGIO.a = '';
       break;
     }
@@ -13266,19 +13892,19 @@ async function azioneTavolo(a, el, form) {
       const r = DB.config[el.dataset.id];
       if (!r || !r.valore || !IMPOST.master) return;
       const v = r.valore, esito = el.dataset.esito, ora = momentoCampagna();
+      if (r.eliminato || (v.stato && v.stato !== 'attivo') || (esito === 'rivela' && !r.segreto)) return;
       const q = Number(v.quando) || 0, ripeti = Number(v.ripeti) || 0;
       const nuovo = Object.assign({}, v, { ultimo: { quando: q, esito: esito === 'ignorato' ? 'ignorato' : 'avvenuto', il: Date.now() } });
       if (ripeti > 0) { let n = q + ripeti; while (n <= ora) n += ripeti; nuovo.quando = n; nuovo.stato = 'attivo'; }
       else nuovo.stato = esito === 'ignorato' ? 'ignorato' : 'avvenuto';
       const riga = { id: r.id, valore: nuovo };
-      if (esito === 'rivela') {
-        // i giocatori lo vedono da adesso (in La valle e, con un luogo, sulla mappa); a serata aperta diventa
-        // anche un segnalibro, così finisce nel diario con l'import
-        riga.segreto = 0;
-        const ser = serata();
-        if (ser && !ser.fine) salva('config', { id: 'seg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), valore: { quando: Date.now(), tipo: 'nota', testo: 'Evento: ' + (v.nome || '') + (v.luogo ? ' (' + nomeDi(v.luogo) + ')' : ''), chi: chiSono() }, segreto: 0 });
-      }
+      if (esito === 'rivela') riga.segreto = 0;
       salva('config', riga);
+      // Il fatto pubblico al momento del gesto, mai la nota evn- del Master né il nome di un luogo segreto.
+      if (esito === 'rivela' || (esito === 'avvenuto' && !r.segreto)) {
+        const l = DB.voci[v.luogo];
+        segnaMomento('evento', (v.nome || 'Evento') + (l && !l.segreto && !l.eliminato ? ' (' + l.nome + ')' : ''));
+      }
       avviso(esito === 'rivela' ? 'Rivelato ai giocatori' + (ripeti ? ': la prossima volta è ' + testoMomento(nuovo.quando, true) : '')
         : esito === 'ignorato' ? 'Ignorato' + (ripeti ? ': la prossima volta è ' + testoMomento(nuovo.quando, true) : '')
         : 'Segnato come avvenuto' + (ripeti ? ': la prossima volta è ' + testoMomento(nuovo.quando, true) : ''));
@@ -13663,6 +14289,8 @@ document.addEventListener('click', async e => {
   if (a.indexOf('sch-') === 0) { azioneSchermo(a, el); return; }
   // chi è in scena sullo Schermo (1.11, 8-scena.js)
   if (a.indexOf('scn-') === 0) { azioneScena(a, el, null); return; }
+  // arrivi e promemoria (1.11.1, 8-arrivi.js)
+  if (a.indexOf('arr-') === 0) { azioneArrivi(a, el, null); return; }
   // la biblioteca dei suoni, i preferiti e il pannello rapido (1.10.3, 8-biblioteca.js)
   if (a.indexOf('bib-') === 0) { azioneBiblioteca(a, el); return; }
   switch (a) {
@@ -13727,9 +14355,10 @@ document.addEventListener('click', async e => {
     case 'siamo-qui': {
       const id = el.dataset.id;
       const da = posizioneGruppo();
-      setCfg('posizione', id, DB.voci[id] && DB.voci[id].demo);
+      const cambiato = spostaGruppo(id);
       if (!(DB.voci[id] && DB.voci[id].demo)) aggiungiTappe([da, id]);
       avviso('Il gruppo ora è a ' + nomeDi(id));
+      if (cambiato) { clearTimeout(SYNC.timer); sincronizza(); }   // il cartello sul PC non aspetta i 2,5 secondi degli altri salvataggi
       MAPPA.sporca = true;
       if (rotta().vista === 'mappa') { await mappaApri(MAPPA.id); mappaSeleziona(id, false); } else render();
       break;
@@ -13994,14 +14623,17 @@ document.addEventListener('click', async e => {
       leggiRisposta();
       break;
     }
-    case 'imp-annulla': IMPORT = nuovoImport(); clearTimeout(TIMER_BOZZA); try { localStorage.removeItem('taverna.bozzaImport'); localStorage.removeItem('taverna.bozzaRevisione'); } catch (x) { /* niente */ } render(); break;
+    case 'imp-annulla': IMPORT = nuovoImport(); clearTimeout(TIMER_BOZZA); TIMER_BOZZA = 0; try { localStorage.removeItem('taverna.bozzaImport'); localStorage.removeItem('taverna.bozzaRevisione'); } catch (x) { /* niente */ } render(); break;
     // --- correggere la revisione (1.7, vedi 5-importa.js) ---
     case 'rev-aggiungi': {
       const g = el.dataset.gruppo;
-      IMPORT.proposte[g].push({ t: '', l: '', ok: true, motivo: '' });
+      const frase = g === 'citazioni';
+      const righe = frase ? IMPORT.proposte.sessione.citazioni : IMPORT.proposte[g];
+      righe.push(frase ? { testo: '', chi: '', minuto: '', pezzo: IMPORT.fatti.length || 1, ok: true } : { t: '', l: '', ok: true, motivo: '' });
       salvaBozzaRevisione();
       const y = window.scrollY; render(); window.scrollTo(0, y);
-      const ta = document.querySelector(`[data-a="rev-testo"][data-gruppo="${g}"][data-i="${IMPORT.proposte[g].length - 1}"]`);
+      const campo = frase ? '[data-a="rev-citazione"][data-k="testo"]' : `[data-a="rev-testo"][data-gruppo="${g}"]`;
+      const ta = document.querySelector(`${campo}[data-i="${righe.length - 1}"]`);
       if (ta) ta.focus();
       break;
     }
@@ -14054,7 +14686,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'imp-togli':
-      if (await chiedi('Togliere l\'ultimo pezzo?', 'Rifaccio la bozza con i pezzi prima. Le correzioni fatte a mano nella revisione si perdono.', 'Togli il pezzo', true)) { togliUltimoPezzo(); render(); }
+      if (await chiedi('Togliere l\'ultimo pezzo?', 'Rifaccio la bozza con i pezzi prima. Conservo le loro frasi memorabili con le spunte. Le altre correzioni a mano si perdono.', 'Togli il pezzo', true)) { togliUltimoPezzo(); render(); }
       break;
     case 'annulla-import': annullaImport(el.dataset.id); break;
 
@@ -14119,6 +14751,7 @@ document.addEventListener('submit', e => {
   if (f.classList.contains('editor')) { salvaEditor(f); return; }
   if ((f.dataset.a || '').indexOf('tav-') === 0) { azioneTavolo(f.dataset.a, f, f); return; }
   if ((f.dataset.a || '').indexOf('scn-') === 0) { azioneScena(f.dataset.a, f, f); return; }
+  if (f.dataset.a === 'arr-salva') { azioneArrivi('arr-salva', f, f); return; }
   switch (f.dataset.a) {
     case 'tac-segna': {
       azioneSerata('segna', null).then(() => setTimeout(() => { const i = document.querySelector('.taccuino input'); if (i) i.focus(); }, 30));
@@ -14191,6 +14824,7 @@ document.addEventListener('change', async e => {
   if ((el.dataset.a || '').indexOf('tav-') === 0) { azioneTavolo(el.dataset.a, el, el.form); return; }
   // i campi di In scena; la ricerca e l'alias lavorano già mentre si scrive (input), qui non c'è altro da fare
   if ((el.dataset.a || '').indexOf('scn-') === 0) { if (!['scn-cerca', 'scn-scrivi'].includes(el.dataset.a)) azioneScena(el.dataset.a, el, el.form); return; }
+  if ((el.dataset.a || '').indexOf('arr-') === 0) { azioneArrivi(el.dataset.a, el, el.form); return; }
   switch (el.dataset.a) {
     case 'ed-tipo': editorCambiaTipo(el.form, el.value); break;
     case 'ed-sintonia': sintoniaEditor(el.form, el.name); break;
@@ -14303,7 +14937,13 @@ document.addEventListener('change', async e => {
     }
     case 'imp-numero': IMPORT.numero = Number(el.value) || prossimoNumero(); break;
     case 'imp-data': IMPORT.data = el.value; break;
-    case 'imp-seg': IMPORT.segnalibri = el.checked; break;
+    case 'imp-seg': {
+      IMPORT.segnalibri = el.checked;
+      const punti = document.querySelector('.punti-citazione');
+      if (punti) punti.hidden = !el.checked;
+      salvaBozzaRevisione();
+      break;
+    }
     case 'imp-fisse': IMPOST.aiIstruzioni = el.checked ? VERSIONE_SCHEMA_AI : 0; salvaLocale('impost'); render(); break;
     // l'audio a pezzi (1.9): quanti pezzi e dove è tagliato (vedi pezziImport in 5-importa.js)
     case 'imp-pezzi': cambiaPezzi(el.value); render(); break;
@@ -14324,7 +14964,9 @@ document.addEventListener('change', async e => {
       break;
     }
     case 'rev-ok': {
-      IMPORT.proposte[el.dataset.gruppo][Number(el.dataset.i)].ok = el.checked;
+      const P = IMPORT.proposte;
+      const righe = el.dataset.gruppo === 'citazioni' ? P.sessione.citazioni : P[el.dataset.gruppo];
+      righe[Number(el.dataset.i)].ok = el.checked;
       const li = el.closest('.righe-rev > li');
       if (li) li.classList.toggle('fuori', !el.checked);
       salvaBozzaRevisione();
@@ -14381,7 +15023,16 @@ document.addEventListener('input', e => {
       try { localStorage.setItem('taverna.bozzaImport', el.value); } catch (x) { /* niente */ }
       break;
     case 'rev-sessione': IMPORT.proposte.sessione[el.dataset.k] = el.value; salvaBozzaRevisione(); break;
-    case 'rev-sospesi': IMPORT.proposte.sessione.sospesi = el.value.split('\n').map(x => x.trim()).filter(Boolean); salvaBozzaRevisione(); break;
+    case 'rev-citazione': IMPORT.proposte.sessione.citazioni[Number(el.dataset.i)][el.dataset.k] = el.value; salvaBozzaRevisione(); break;
+    case 'rev-sospesi': {
+      const P = IMPORT.proposte, prima = P.sessione.sospesi, dopo = el.value.split('\n').map(x => x.trim()).filter(Boolean);
+      // correggere una riga già spuntata come promemoria non toglie la spunta (1.11.1)
+      if (P.promemoria && prima.length === dopo.length) dopo.forEach((x, i) => { const s = P.promemoria[prima[i]]; if (s && x !== prima[i]) { delete P.promemoria[prima[i]]; P.promemoria[x] = s; } });
+      P.sessione.sospesi = dopo;
+      document.getElementById('rev-prm').innerHTML = revisionePromemoria(P);
+      salvaBozzaRevisione();
+      break;
+    }
     case 'rev-testo': {
       // un fatto o una gesta: il primo #[Luogo] della riga la lega a quel luogo, come nel modulo della sessione
       const x = IMPORT.proposte[el.dataset.gruppo][Number(el.dataset.i)];
@@ -14485,8 +15136,12 @@ function avvia() {
   sincronizza().finally(() => { if (TACCUINO && TACCUINO.inizio) { migraTaccuino(); render(); } });
   setInterval(() => { if (!document.hidden) sincronizza(); }, 90000);
   // quando l'app va in secondo piano scrivo subito quello che è in attesa: Android può chiuderla senza avvisare
-  document.addEventListener('visibilitychange', () => { if (document.hidden) salvaLocaleSubito(); else sincronizza(); mappaNeve(); });
-  window.addEventListener('pagehide', () => salvaLocaleSubito());
+  const salvaInAttesa = () => {
+    if (TIMER_BOZZA) salvaBozzaRevisione(true);
+    salvaLocaleSubito();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) salvaInAttesa(); else sincronizza(); mappaNeve(); });
+  window.addEventListener('pagehide', salvaInAttesa);
   window.addEventListener('online', () => {
     SUONI.elencoQuando = 0; controllaSuoni();
     sincronizza();
