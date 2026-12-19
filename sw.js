@@ -1,18 +1,32 @@
 /* Taverna: service worker per usare l'app anche senza rete.
-   - L'app (index.html, icone, manifest) e i caratteri vengono serviti dalla cache e aggiornati
-     in sottofondo: alla prossima apertura vedi la versione nuova.
+   - La pagina è legata a questa versione del worker. Icone, manifest e caratteri
+     si aggiornano anche in sottofondo.
    - Le chiamate al foglio del gruppo (script.google.com) passano sempre dalla rete.
    - 1.10: i file fuori dalla cartella dell'app (i suoni in ../suoni/, anche se sono sullo stesso indirizzo)
      passano dalla rete e dalla cache normale del browser: qui elenco.json resterebbe vecchio, e le richieste
      a pezzi dei file audio (Range) non si possono mettere nella cache del service worker.
    Quando pubblichi una versione nuova dell'app puoi cambiare CACHE (es. 'taverna-v2')
    per forzare l'aggiornamento su tutti i telefoni. */
-const CACHE = 'taverna-v20'; // Taverna 1.11.2
+const CACHE = 'taverna-v26'; // Taverna 1.13.1
+const VERSIONE_APP = '1.13.1';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
+  e.waitUntil(installa());
 });
+async function installa() {
+  // Se durante l'aggiornamento arriva ancora il vecchio HTML lascio attivo
+  // il worker precedente. La radice e index.html devono avere gli stessi byte.
+  const pagina = await fetch('./index.html', { cache: 'no-store' });
+  if (!pagina.ok || !(await pagina.clone().text()).includes("const VERSIONE = '" + VERSIONE_APP + "';")) {
+    throw new Error('Aggiornamento incompleto di Taverna');
+  }
+  const c = await caches.open(CACHE);
+  await c.addAll(BASE.slice(2));
+  await c.put('./', pagina.clone());
+  await c.put('./index.html', pagina);
+  await self.skipWaiting();
+}
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(chiavi => Promise.all(chiavi.filter(k => /^taverna-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
@@ -33,8 +47,10 @@ self.addEventListener('fetch', e => {
   if (!carattere && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     const inCache = await c.match(req, { ignoreSearch: url.origin === self.location.origin });
-    const rete = fetch(req).then(r => {
-      if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone());
+    const pagina = url.origin === self.location.origin && BASE.slice(0,2).some(x => url.pathname === new URL(x,self.registration.scope).pathname);
+    if (pagina && inCache) return inCache;
+    const rete = fetch(req).then(async r => {
+      if (!pagina && r && (r.ok || r.type === 'opaque')) await c.put(req, r.clone()).catch(() => {});
       return r;
     }).catch(() => inCache || Response.error());
     return inCache || rete;

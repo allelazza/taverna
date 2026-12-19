@@ -36,6 +36,7 @@
   --c-luogo: #79CDB5;
   --c-fazione: #B9A8E2;
   --c-oggetto: #D9B77A;
+  --c-creatura: #DDA0AE;
   --c-missione: #E8A33D;
   --f-titolo: 'IM Fell English', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --f-carta: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
@@ -226,6 +227,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .m--luogo { --tc: var(--c-luogo); }
 .m--fazione { --tc: var(--c-fazione); }
 .m--oggetto { --tc: var(--c-oggetto); }
+.m--creatura { --tc: var(--c-creatura); }
 .m--missione { --tc: var(--c-missione); }
 .m--ignota { --tc: var(--brina-2); text-decoration-style: dashed; color: var(--avorio-2); }
 
@@ -241,10 +243,12 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .chip--luogo, .t-luogo { --tc: var(--c-luogo); }
 .chip--fazione, .t-fazione { --tc: var(--c-fazione); }
 .chip--oggetto, .t-oggetto { --tc: var(--c-oggetto); }
+.chip--creatura, .t-creatura { --tc: var(--c-creatura); }
 .chip--missione, .t-missione { --tc: var(--c-missione); }
 
+:where(.sigillo) { --tc: var(--c-persona); }
 .sigillo {
-  --d: 46px; --tc: var(--c-persona);
+  --d: 46px;
   width: var(--d); height: var(--d); flex: none; border-radius: 50%; position: relative; overflow: hidden;
   display: grid; place-items: center; font: 400 calc(var(--d) * .4)/1 var(--f-titolo); color: var(--avorio);
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tc) 32%, var(--ardesia-2)), var(--ardesia) 78%);
@@ -1332,6 +1336,8 @@ body.in-schermo #vista > * { max-width: none; }
 .sc-cursori label { display: grid; grid-template-columns: 8em 1fr 2.5em; align-items: center; gap: 10px; font-size: 15px; }
 .sc-cursori input[type=range] { width: 100%; accent-color: var(--lanterna); }
 .sc-cursori b { font-weight: 500; text-align: right; color: var(--brina); font-variant-numeric: tabular-nums; }
+/* Il velo meteo (1.13): sopra lo Schermo, mai sui tocchi, sotto chi è in scena a tutto schermo (60) */
+canvas.meteo { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 /* La finestra sopra: solo lo stato, con un filo di margine, e in fondo il tasto dei suoni */
 body.finestra-sopra { margin: 0; padding: 10px 12px 8px; min-height: 100vh; display: flex; flex-direction: column; }
 body.finestra-sopra .schermo { margin: 0; flex: 1; }
@@ -1608,6 +1614,52 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 @media (max-height: 520px) { .atv-png { display: none; } .atv-cose { margin-top: .5em; padding-top: .7em; } }
 @media (max-height: 340px) { .atv-cose { display: none; } }
 
+/* ---------- PNG al volo (1.12, 8-png.js) ---------- */
+.png-carta { margin: 12px 0 4px; padding: 14px 14px 12px; border-radius: 16px; background: var(--ardesia); border: 1px dashed rgba(232, 163, 61, .5); }   /* tratteggio = ancora provvisorio */
+.png-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.png-testa .chip { flex: none; }
+.png-testa select { flex: 1 1 auto; min-width: 0; max-width: 260px; }
+.png-campo { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; column-gap: 2px; margin-bottom: 10px; }
+.png-campo .etichetta { grid-column: 1 / -1; margin: 0 0 4px; }
+.png-campo input, .png-campo textarea { width: 100%; min-width: 0; margin: 0; }
+.png-campo textarea { min-height: 62px; resize: vertical; line-height: 1.3; }
+.png-campo input { font: 400 21px/1.2 var(--f-titolo); }
+.png-campo .btn-icona { width: 44px; height: 44px; color: var(--brina); }
+.png-campo.fermo [data-a="png-ferma"] { color: var(--lanterna); }
+.png-campo .btn-icona[disabled] { opacity: .3; }
+.png-fine { margin-top: 14px; }
+.png-scartato { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 0; color: var(--avorio-2); overflow-wrap: anywhere; }
+.png-tabelle .riga > .i { flex: none; width: 18px; height: 18px; color: var(--brina); }
+.png-tabelle .gruppo-azione { margin-top: 14px; }
+.png-lista .corpo, .png-tabelle .riga .corpo { flex: 1; min-width: 0; }
+.png-lista .tit, .png-lista .sub, .png-tabelle .riga .tit, .png-tabelle .riga .sub { display: block; }
+.png-lista .sub .i { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; color: #A98BFF; }
+.png-regia { margin-top: 10px; }
+
+/* ---------- Bestiario (1.12.1) ----------
+   Quasi tutto è già pronto: elenco del wiki, schede delle dicerie, chip dei filtri, righe della cronologia.
+   Qui c'è solo quello che manca: il bordo nel colore delle creature e le righe dei nemici a fine Turni. */
+.scoperte .diceria { border-left-color: var(--c-creatura); }
+.bes-conti { margin: 12px 0 10px; }
+.bes-dove { margin-top: 10px; }
+.bes-nemico { padding: 12px 0 4px; border-bottom: 1px solid rgba(236, 230, 214, .07); }
+.bes-nemico .spunta { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+.bes-nemico .spunta input { width: 22px; height: 22px; accent-color: var(--lanterna); flex: none; }
+.bes-nemico .riga-campi { margin-top: 8px; }
+.bes-nemico .campo { margin-bottom: 6px; }
+.bes-nemico > p { margin: 0 0 8px; }
+.bes-nemico > p .btn { white-space: normal; text-align: left; }   /* un nome lungo va a capo, non allarga il foglio */
+.bes-nemico .campo.bes-n { flex: 0 0 96px; }
+.bes-scelta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.bes-scelta select { flex: 0 1 160px; width: auto; padding: 6px 8px; font-size: 15px; }
+.prop .bes-rev { display: flex; gap: 10px; margin: 0 0 8px; }
+.prop .bes-rev label { flex: 1; min-width: 0; font-size: 13.5px; color: var(--brina); }
+.prop .bes-rev label:last-child { flex: 0 0 96px; }
+
+.bozze-editor .riquadro { overflow-wrap: anywhere; }
+.bozze-editor .azioni, .editor .foglio-piede { flex-wrap: wrap; }
+.stato-bozza { margin: 0 0 14px; }
+
 </style>
 </head>
 <body>
@@ -1653,6 +1705,7 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
      8-biblioteca.js  l'indice dei suoni (v1 e v2), la biblioteca, i preferiti e il pannello rapido (1.10.3)
      8-scena.js    chi è in scena sullo Schermo: mostra, sconosciuto, rivela, temi e suoni bassi (1.11)
      8-arrivi.js   il cartello d'arrivo sullo Schermo, "Cosa c'è qui" e i promemoria legati a luoghi e voci (1.11.1)
+     8-png.js      il generatore di PNG: tabelle, provvisori, conferma segreta o pubblica (1.12)
      8-schermo.js  la pagina Schermo per la TV, la finestra sopra e il motore dei suoni (1.10)
      8-tavolo.js   Stasera: orologio e luce, freddo, viaggio, bottino, date, dicerie, turni
      9-avvio.js    gestione dei clic e avvio dell'app
@@ -1661,7 +1714,7 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.11.2';
+const VERSIONE = '1.13.1';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
 const SCRIPT_CONSIGLIATO = 5; // mixer remoto, colpi compatibili dalla versione 4
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
@@ -1682,13 +1735,15 @@ const CAMPI_OGGETTO = ['car', 'risorse', 'fiocchi', 'esito', 'equip', '_annulla'
 // testi scritti da voi: lo script vecchio (versione 2) leggeva come elenco anche un nome che inizia con [ o {
 const CAMPI_TESTO = ['nome', 'titolo', 'ruolo', 'descrizione', 'riassunto', 'inBreve', 'testo', 'note', 'ricompensa', 'bottino', 'trascrizione', 'giocatore', 'classe', 'razza', 'link', 'variante', 'ricarica'];
 
-// Tipi di voce del wiki. "classe" decide il colore (persona, luogo, fazione, oggetto)
+// Tipi di voce del wiki. "classe" decide il colore (persona, luogo, fazione, oggetto, creatura)
 const TIPI_VOCE = {
   png:     { nome: 'PNG',       plurale: 'PNG',       classe: 'persona', icona: 'png' },
   pg:      { nome: 'Compagno',  plurale: 'Compagnia', classe: 'persona', icona: 'pg' },
   luogo:   { nome: 'Luogo',     plurale: 'Luoghi',    classe: 'luogo',   icona: 'citta' },
   fazione: { nome: 'Fazione',   plurale: 'Fazioni',   classe: 'fazione', icona: 'fazione' },
-  oggetto: { nome: 'Oggetto',   plurale: 'Oggetti',   classe: 'oggetto', icona: 'oggetto' }
+  oggetto: { nome: 'Oggetto',   plurale: 'Oggetti',   classe: 'oggetto', icona: 'oggetto' },
+  // 1.12.1: i mostri e le bestie del Bestiario (8-bestiario.js)
+  creatura: { nome: 'Creatura', plurale: 'Creature',  classe: 'creatura', icona: 'creatura' }
 };
 
 // Simboli disponibili per i luoghi sulla mappa
@@ -1797,6 +1852,7 @@ const ICONE = {
   pg: 'M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z M12 7.5v9 M8.5 11h7',
   fazione: 'M6 21V3.5 M6 4h11l-2.5 4L17 12H6',
   oggetto: 'M7 4h10l4 5-9 11L3 9z M3 9h18 M9.5 4L12 9l2.5-5 M12 9v11',
+  creatura: 'M12 20.2c-3 0-5-1.3-5-3.4 0-2.3 2.4-4.8 5-4.8s5 2.5 5 4.8c0 2.1-2 3.4-5 3.4z M4.6 13.2a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4z M9.2 9.2a1.6 2.3 0 1 0 0-4.6 1.6 2.3 0 0 0 0 4.6z M14.8 9.2a1.6 2.3 0 1 0 0-4.6 1.6 2.3 0 0 0 0 4.6z M19.4 13.2a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4z',
   slitta: 'M2.5 18.5h15.5a3.5 3.5 0 0 0 3.5-3.5 M6.5 18.5v-3 M15 18.5v-3 M4.5 15.5h13L16 8.5H6z M8.5 8.5V6 M13.5 8.5V6',
   scheda: 'M6 3.5h12v17H6z M9 8h6 M9 11.5h6 M9 15h3.5',
   dado: 'M12 2.5l8.5 5v9l-8.5 5-8.5-5v-9z M12 2.5v9.5 M3.5 7.5l8.5 4.5 8.5-4.5 M12 12v9.5',
@@ -1809,6 +1865,9 @@ const ICONE = {
   diceria: 'M5 4.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7.5L7 19.5v-4H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z M8 8.5h8 M8 11.5h5',
   rapporti: 'M9 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M15 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z',
   // la serata (1.9): pausa e ripresa della registrazione
+  // un campo tenuto fermo o libero nel generatore di PNG (1.12): un lucchetto
+  chiuso: 'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3 M12 14.5v2',
+  aperto: 'M6 11h12v9H6z M8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2 M12 14.5v2',
   pausa: 'M8.5 5v14 M15.5 5v14',
   riprendi: 'M7.5 4.8v14.4L19 12z',
   // lo Schermo e i suoni (1.10): la TV, la finestra sopra (un riquadro dentro lo schermo), l'altoparlante acceso e spento
@@ -1837,7 +1896,7 @@ let BASI = {};
 // CONFLITTI: campi cambiati sia da me sia da un altro telefono, da far scegliere a chi usa l'app
 let CONFLITTI = [];
 // Impostazioni di questo dispositivo (non sincronizzate)
-let IMPOST = { url: '', chiave: '', chiaveMaster: '', io: '', pg: '', neve: true, percorso: true, ultimoSync: 0, master: false };
+let IMPOST = { url: '', chiave: '', chiaveMaster: '', io: '', pg: '', neve: true, meteoSchermo: 'auto', percorso: true, ultimoSync: 0, master: false };
 // Taccuino della sessione in corso (segnalibri con l'orario), solo su questo dispositivo
 let TACCUINO = { inizio: null, fine: null, note: [] };
 // Indice ricostruito al volo (nomi, menzioni, chi sta dove...). null = da ricalcolare
@@ -1893,13 +1952,13 @@ function salvaLocale(cosa) {
     if (!codaOk) {
       // la coda viene prima di tutto. Libero lo spazio che si può riavere: la bozza dell'import si rifà,
       // e l'archivio, se c'è il foglio, si riscarica intero al prossimo giro (senza foglio invece è l'unica copia: non lo tocco)
-      localStorage.removeItem('taverna.bozzaImport');
+      if (!localStorage.getItem('taverna.bozzaRevisione')) localStorage.removeItem('taverna.bozzaImport');
       codaOk = coda();
       if (!codaOk && collegato) { localStorage.removeItem('taverna.db'); codaOk = coda(); }
     }
     ok = codaOk;
     if (!archivio()) {
-      localStorage.removeItem('taverna.bozzaImport');
+      if (!localStorage.getItem('taverna.bozzaRevisione')) localStorage.removeItem('taverna.bozzaImport');
       if (!archivio()) ok = false;
     }
   }
@@ -1961,6 +2020,7 @@ function salva(tab, rec, opz) {
   if (!dopo.demo && !opz.locale) {
     const k = tab + '|' + rec.id;
     const b = BASI[k] = BASI[k] || {};
+    if (prima.segreto || dopo.segreto) b._riservata = true;
     Object.keys(cambi).forEach(c => { if (!(c in b)) b[c] = prima[c] === undefined ? '' : prima[c]; });
     OUTBOX[k] = Object.assign({}, OUTBOX[k] || {}, cambi, { id: rec.id, agg: dopo.agg, autore: dopo.autore });
     programmaSync();
@@ -1989,7 +2049,7 @@ function elenco(tab, filtro) {
 }
 function cfg(k, def) {
   const r = DB.config[k];
-  return r && !r.eliminato && r.valore !== undefined && r.valore !== '' ? r.valore : def;
+  return visibile(r) && r.valore !== undefined && r.valore !== '' ? r.valore : def;
 }
 // demo = true solo per i dati di esempio (restano su questo dispositivo).
 // Una riga cancellata torna viva quando la si riscrive (eliminato: 0). Senza, la serata nuova finiva nella riga
@@ -2095,6 +2155,15 @@ async function chiamaServer(dati, timeoutMs) {
  *  - per testi e valori semplici tengo quello del foglio e chiedo all'utente (CONFLITTI).
  * Se un record arriva dal foglio ma io ho ancora una modifica in coda, riapplico la mia sopra.
  */
+// Il foglio manda tre soli campi al posto di una riga riservata.
+// Il segnaposto serve per nasconderla sul dispositivo, non è una cancellazione da ripristinare.
+function segnapostoRiservato(r) {
+  return r.id && r._ts != null && Number(r.eliminato) === 1 && Object.keys(r).length === 3;
+}
+function codaRiservata(k) {
+  const [tab, id] = k.split('|');
+  return !!(BASI[k]?._riservata || BASI[k]?.segreto || OUTBOX[k]?.segreto || DB[tab]?.[id]?.segreto);
+}
 async function sincronizza(manuale) {
   manuale = manuale === true;
   if (!IMPOST.url || !IMPOST.chiave) {
@@ -2109,19 +2178,40 @@ async function sincronizza(manuale) {
     // 1) ricevo
     const partenza = Date.now(), generazione = TAVOLO_AUDIO.generazione;
     const audio = schermoAperto() || pannelloAudio() ? datiAudio() : undefined;
+    const collegamento = () => JSON.stringify([IMPOST.url, IMPOST.chiave, IMPOST.chiaveMaster]);
+    const partitoDa = collegamento();
     const r = await chiamaServer({ azione: 'pull', audio, dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
+    if (collegamento() !== partitoDa) { SYNC.ancora = true; return; }
+    const eraMaster = IMPOST.master;
+    IMPOST.master = !!r.master;
+    if (eraMaster && !IMPOST.master) {
+      chiudiFoglio();
+      document.querySelector('.foglio').replaceChildren();
+      document.getElementById('suggerimenti').replaceChildren();
+    }
     let arrivate = 0, conflitti = 0;
+    if (!IMPOST.master) Object.keys(OUTBOX).filter(codaRiservata).forEach(k => {
+      const tab = k.split('|')[0], riga = DB[tab][OUTBOX[k].id];
+      (BASI[k] ||= {})._riservata = true;
+      if (riga && !riga.segreto) { riga.segreto = 1; arrivate++; }
+    });
     TABELLE.forEach(tab => (r.dati[tab] || []).forEach(riga => {
       normalizza(riga);
       const k = tab + '|' + riga.id;
+      // Una riga nascosta arriva come cancellata. Non fondere la coda privata
+      // con il segnaposto pubblico e non mostrarne il contenuto nei conflitti.
+      if (OUTBOX[k] && !IMPOST.master && (codaRiservata(k) || segnapostoRiservato(riga))) {
+        (BASI[k] ||= {})._riservata = true;
+        if (DB[tab][riga.id]) DB[tab][riga.id].segreto = 1;
+        arrivate++;
+        return;
+      }
       if (OUTBOX[k]) conflitti += confrontaConCoda(tab, k, riga);
       const nuovo = OUTBOX[k] ? Object.assign({}, riga, OUTBOX[k]) : riga;
       // le mie stesse modifiche tornano indietro dal foglio: se non cambia niente non ridisegno
       if (!stessoRecord(DB[tab][riga.id], nuovo)) arrivate++;
       DB[tab][riga.id] = nuovo;
     }));
-    const eraMaster = IMPOST.master;
-    IMPOST.master = !!r.master;
     IMPOST.versioneScript = Number(r.versione) || 1;
     IMPOST.ultimoSync = r.ora;
     if (!TAVOLO_AUDIO.stato) SYNC.scarto = r.ora - Math.round((partenza + Date.now()) / 2);
@@ -2136,15 +2226,21 @@ async function sincronizza(manuale) {
 
     // 2) invio la coda. Con uno script vecchio (senza la tabella commercio) quelle modifiche restano in coda, così non si perdono
     const inviate = Object.assign({}, OUTBOX);
+    const secondoTentativo = SYNC.riprovato;
+    SYNC.riprovato = false;
     const vecchio = (IMPOST.versioneScript || 1) < VERSIONE_SCRIPT;
-    const chiavi = Object.keys(inviate).filter(k => !(vecchio && k.indexOf('commercio|') === 0));
+    const chiavi = Object.keys(inviate).filter(k => !(vecchio && k.indexOf('commercio|') === 0) && (IMPOST.master || !codaRiservata(k)));
+    if (!IMPOST.master && Object.keys(inviate).some(codaRiservata)) SYNC.errore = 'Modifiche riservate in attesa. Ricollega il Master su questo dispositivo.';
     if (chiavi.length) {
       // se la risposta si perde (rete che cade a metà, telefono bloccato subito dopo un tocco) non so se il
       // foglio ha scritto: mi segno cosa ho mandato e con quale firma (agg). Al prossimo giro, se il foglio
       // porta la mia firma, lo riconosco come mio e non lo conto due volte (vedi confrontaConCoda)
       chiavi.forEach(k => { if (BASI[k]) BASI[k]._inviato = { agg: inviate[k].agg, campi: inviate[k] }; });
       try { localStorage.setItem('taverna.basi', JSON.stringify(BASI)); } catch (e) { /* lo salva il giro dopo */ }
-      const risp = await chiamaServer({ azione: 'push', modifiche: chiavi.map(k => ({ tab: k.split('|')[0], patch: inviate[k] })) });
+      const risp = await chiamaServer({ azione: 'push', modifiche: chiavi.map(k => {
+        const tab = k.split('|')[0], patch = inviate[k];
+        return { tab, patch, atteso: Number(DB[tab][patch.id]?._ts || 0), riservata: codaRiservata(k) };
+      }) });
       // La serata appena aperta o chiusa ha cambiato l'ambito dei colpi.
       if (chiavi.includes('config|serata') && (pannelloAudio() || schermoAperto())) inviaAudio();
       // tolgo dalla coda solo quello che ho inviato e che nel frattempo non è stato modificato di nuovo;
@@ -2161,7 +2257,15 @@ async function sincronizza(manuale) {
       });
       const lunghi = scartati.filter(x => !x.riprova);
       if (lunghi.length) avviso('Il foglio non ha accettato ' + lunghi.map(x => titoloRecord(x.tab, DB[x.tab] && DB[x.tab][x.id] || { id: x.id }) + ' → ' + x.campo + (x.motivo ? ' (' + x.motivo + ')' : '')).join(', ') + ': il valore resta solo su questo telefono');
-      if (daRiprovare.size) SYNC.errore = 'Lo script del foglio non conosce ancora alcune tabelle: incolla il nuovo Code.gs e pubblica una nuova versione';
+      if (scartati.some(x => x.cambiata)) {
+        // Il primo scrittore ha cambiato la riga fra pull e push. Riparto
+        // dalla base intatta, anche se il client è rimasto fermo a lungo.
+        IMPOST.ultimoSync = 0;
+        if (!secondoTentativo) SYNC.ancora = true;
+        SYNC.riprovato = true;
+      }
+      if (scartati.some(x => x.riservata)) SYNC.errore = 'Modifiche riservate in attesa. Verifica la chiave del Master.';
+      if (scartati.some(x => x.riprova && !x.cambiata && !x.riservata)) SYNC.errore = 'Lo script del foglio non conosce ancora alcune tabelle: incolla il nuovo Code.gs e pubblica una nuova versione';
     }
     salvaLocaleSubito();
     SYNC.stato = Object.keys(OUTBOX).length ? 'coda' : 'ok';
@@ -2206,7 +2310,7 @@ function confrontaConCoda(tab, k, riga) {
     const unito = unisciValori(tab, f, base, loro, mio);
     if (unito !== undefined) { patch[f] = unito; basi[f] = loro; return; }
     // testo o valore semplice cambiato da entrambi: per ora vale quello del foglio, la scelta passa all'utente
-    CONFLITTI.push({ tab, id: riga.id, campo: f, mio, loro, nome: titoloRecord(tab, riga), autore: riga.autore || '', quando: Date.now() });
+    CONFLITTI.push({ tab, id: riga.id, campo: f, mio, loro, riservato: !!(riga.segreto || basi._riservata), nome: titoloRecord(tab, riga), autore: riga.autore || '', quando: Date.now() });
     delete patch[f]; delete basi[f];
     n++;
   });
@@ -2308,7 +2412,7 @@ function apriConflitti() {
   const leggibile = (c, v) => c.tab === 'voci' && c.campo === 'privato' && typeof descriviNote === 'function' ? descriviNote(v) : breve(v);
   apriFoglio(`<div class="foglio-testa"><h2 class="t2">Modifiche in conflitto</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
     <p class="fioco piccolo">Lo stesso campo è stato cambiato qui e su un altro telefono mentre non eravate in pari. Per ora vale quello del foglio: scegli cosa tenere.</p>
-    ${CONFLITTI.map((c, i) => `<article class="riquadro conflitto">
+    ${CONFLITTI.map((c, i) => !conflittoVisibile(c) ? '<p class="fioco">Modifica riservata o voce rimossa. Controlla il collegamento e il ruolo.</p>' : `<article class="riquadro conflitto">
       <h3 class="t3">${esc(c.nome)} · ${esc(etichettaCampo(c.tab, c.campo, DB[c.tab] && DB[c.tab][c.id]))}</h3>
       <p class="piccolo"><strong>Sul foglio${c.autore ? ' (' + esc(c.autore) + ')' : ''}:</strong> ${esc(leggibile(c, c.loro)) || '<em>vuoto</em>'}</p>
       <p class="piccolo"><strong>La tua:</strong> ${esc(leggibile(c, c.mio)) || '<em>vuoto</em>'}</p>
@@ -2324,14 +2428,28 @@ function etichettaCampo(tab, campo, rec) {
   const c = schema.find(x => x.k === campo && (!x.per || !rec || x.per.includes(rec.tipo))) || schema.find(x => x.k === campo);
   return c ? c.l : campo;
 }
-function risolviConflitto(i, scelta) {
+function conflittoVisibile(c) {
+  return (!c.riservato || IMPOST.master || !IMPOST.url) && visibile(DB[c.tab]?.[c.id]);
+}
+async function risolviConflitto(i, scelta) {
   const c = CONFLITTI[i];
-  if (!c) return;
-  CONFLITTI.splice(i, 1);
+  if (!c || !conflittoVisibile(c)) return;
+  const ora = DB[c.tab][c.id][c.campo] ?? '';
+  if (scelta !== 'loro' && !uguali(ora, c.loro)) {
+    c.loro = ora;
+    c.autore = DB[c.tab][c.id].autore || '';
+    salvaLocaleSubito(); apriConflitti(); avviso('Il campo è cambiato ancora. Controlla la nuova versione.'); return;
+  }
   if (scelta === 'mio') salva(c.tab, { id: c.id, [c.campo]: c.mio });
   // note private: per unirle serve la chiave, cioè le note aperte su questo dispositivo (8-tavolo.js)
-  if (scelta === 'unisci' && c.campo === 'privato') { unisciNotePrivate(c.id, c.mio, c.loro).then(() => render()); }
-  else if (scelta === 'unisci') salva(c.tab, { id: c.id, [c.campo]: c.loro + '\n\n' + c.mio });
+  if (scelta === 'unisci' && c.campo === 'privato') {
+    if (!await unisciNotePrivate(c.id, c.mio, c.loro)) return;
+  } else if (scelta === 'unisci') {
+    const testo = c.loro + '\n\n' + c.mio;
+    if (testo.length > LIMITE_CAMPO) { avviso('Testo unito troppo lungo. Le due versioni restano disponibili.'); return; }
+    salva(c.tab, { id: c.id, [c.campo]: testo });
+  }
+  if (CONFLITTI.includes(c)) CONFLITTI.splice(CONFLITTI.indexOf(c), 1);
   salvaLocaleSubito();
   aggiornaStatoSync();
   if (CONFLITTI.length) apriConflitti(); else { chiudiFoglio(); render(); }
@@ -2489,7 +2607,8 @@ function indice() {
     const l = risolvi(v.luogo, 'luogo');
     if (!l || l === v.id) return;
     if (v.tipo === 'luogo') (I.figli[l] = I.figli[l] || []).push(v.id);
-    else (I.abitanti[l] = I.abitanti[l] || []).push(v.id);
+    // una creatura non "si trova" in un posto: i suoi luoghi sono quelli degli incontri (creatureQui, 8-bestiario.js)
+    else if (v.tipo !== 'creatura') (I.abitanti[l] = I.abitanti[l] || []).push(v.id);
   });
   // missioni collegate a una persona (committente) o a un luogo
   elenco('missioni').forEach(m => {
@@ -2521,14 +2640,15 @@ function indice() {
     segna(risolvi(s.luogo, 'luogo'));
     (s.presenti || []).forEach(p => segna(risolvi(p)));
   });
-  // le righe di storia scritte nelle voci contano come apparizioni
-  elenco('voci').forEach(v => (v.storia || []).forEach(h => {
-    const s = DB.sessioni[h.s];
+  // le righe di storia scritte nelle voci contano come apparizioni, e così gli incontri del Bestiario (1.12.1)
+  const appare = (id, s) => {
     if (!s || !visibile(s)) return;
-    const a = I.sessioniDi[v.id] = I.sessioniDi[v.id] || [];
+    const a = I.sessioniDi[id] = I.sessioniDi[id] || [];
     if (!a.includes(s.id)) a.push(s.id);
-    I.ultimaVolta[v.id] = Math.max(I.ultimaVolta[v.id] || 0, s.numero || 0);
-  }));
+    I.ultimaVolta[id] = Math.max(I.ultimaVolta[id] || 0, s.numero || 0);
+  };
+  elenco('voci').forEach(v => (v.storia || []).forEach(h => appare(v.id, DB.sessioni[h.s])));
+  righeConfig('inc-').forEach(r => { if (visibile(DB.voci[r.valore.su])) appare(r.valore.su, sessioneBestia(r.valore)); });
   return I;
 }
 
@@ -2622,7 +2742,7 @@ function sigillo(v, classe) {
   if (!v) return '';
   const cl = classeDi(v);
   const morto = v.stato === 'morto' ? ' sigillo--morto' : '';
-  const dentro = v.immagine ? `<img src="${esc(v.immagine)}" alt="">` : (v.tipo === 'luogo' || v.tipo === 'oggetto' || v.tipo === 'fazione' ? ico(iconaVoce(v)) : esc(iniziali(v.nome)));
+  const dentro = v.immagine ? `<img src="${esc(v.immagine)}" alt="">` : (v.tipo === 'luogo' || v.tipo === 'oggetto' || v.tipo === 'fazione' || v.tipo === 'creatura' ? ico(iconaVoce(v)) : esc(iniziali(v.nome)));
   return `<span class="sigillo t-${cl}${morto} ${classe || ''}">${dentro}</span>`;
 }
 // Riquadro di una città: fiocchi di neve (accoglienza, servizi, comfort), sacrificio ad Auril e rivali.
@@ -2849,7 +2969,7 @@ function sezioneDi(vista) {
 // (8-tavolo.js), che decide anche l'ordine e quali stanno in tono minore (i turni).
 function schedeDi(sezione) {
   // la Regia (master: true) solo con la chiave del Master, come dice la sua scheda (1.8)
-  if (sezione === 'stasera') return Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => (!s.master || IMPOST.master))
+  if (sezione === 'stasera') return Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => (!s.master || IMPOST.master) && (!s.se || s.se()))
     .map(([k, s]) => ({ k, nome: s.nome, ico: s.ico, href: '#/stasera?sez=' + k, minore: s.minore }));
   if (sezione === 'storia') return [
     { k: 'diario', nome: 'Diario', ico: 'diario', href: '#/diario' },
@@ -2860,6 +2980,7 @@ function schedeDi(sezione) {
     { k: 'bottino', nome: 'Bottino', ico: 'oggetto', href: '#/gruppo?sez=bottino' },
     { k: 'compagni', nome: 'Compagni', ico: 'pg', href: '#/gruppo?sez=compagni' },
     { k: 'rapporti', nome: 'Rapporti', ico: 'rapporti', href: '#/gruppo?sez=rapporti' },
+    { k: 'bestiario', nome: 'Bestiario', ico: 'creatura', href: '#/gruppo?sez=bestiario' },
     { k: 'commercio', nome: 'Commercio', ico: 'slitta', href: '#/commercio' },
     { k: 'date', nome: 'Date', ico: 'orologio', href: '#/gruppo?sez=date' }];
   return [];
@@ -3398,6 +3519,9 @@ function vistaSessione(id) {
   if ((s.sospesi || []).length) h += `<section class="sezione"><h2>Rimasto in sospeso</h2><ul class="cambi">${s.sospesi.map(x => `<li>${testoRicco(x, 'riga')}</li>`).join('')}</ul></section>`;
   if ((s.gesta || []).length) h += `<section class="sezione"><h2>${ico('gesta', 'i-gesta')}Gesta</h2><ul class="gesta">${s.gesta.map(x => `<li>${testoRicco(x, 'riga')}</li>`).join('')}</ul>
     <a class="btn btn--testo btn--piccolo" href="#/gesta">Tutte le gesta del gruppo</a></section>`;
+  // le creature di questa sessione con quello che avete scoperto (1.12.1): si contano dalle righe del Bestiario
+  const bestie = creatureNote().map(c => ({ c, inc: c.incontri.filter(x => x.s && x.s.id === id), note: c.scoperte.filter(x => !x.segreto && x.s && x.s.id === id) })).filter(x => x.inc.length || x.note.length);
+  if (bestie.length) h += `<section class="sezione"><h2>Creature</h2><div class="chips">${bestie.map(x => chipVoce(x.c.v.id)).join('')}</div>${bestie.some(x => x.note.length) ? righeScoperte([].concat(...bestie.map(x => x.note)), true) : ''}</section>`;
   if ((s.eventi || []).length) {
     h += `<section class="sezione"><h2>Fatti principali</h2><ol class="eventi">` + s.eventi.map(e => {
       const l = e.l ? nomeDi(e.l) : '';
@@ -3515,7 +3639,7 @@ function vistaMissione(id) {
 // ---------------------------------------------------------------------
 function vistaWiki(tipo, q) {
   const I = indice();
-  const filtri = [['', 'Tutti'], ['png', 'PNG'], ['luogo', 'Luoghi'], ['fazione', 'Fazioni'], ['oggetto', 'Oggetti'], ['pg', 'Compagnia']];
+  const filtri = [['', 'Tutti'], ['png', 'PNG'], ['luogo', 'Luoghi'], ['fazione', 'Fazioni'], ['oggetto', 'Oggetti'], ['creatura', 'Creature'], ['pg', 'Compagnia']];
   const voci = elenco('voci', v => !tipo || v.tipo === tipo)
     .sort((a, b) => (I.ultimaVolta[b.id] || 0) - (I.ultimaVolta[a.id] || 0) || String(a.nome).localeCompare(String(b.nome), 'it'));
   let h = `<div class="testa-vista"><h1 class="t1">Wiki</h1><div class="azioni">
@@ -3550,7 +3674,7 @@ function filtraWiki(q) {
 }
 
 // ---------------------------------------------------------------------
-// SCHEDA DI UNA VOCE: PNG, luogo, fazione, oggetto o membro della compagnia
+// SCHEDA DI UNA VOCE: PNG, luogo, fazione, oggetto, creatura o membro della compagnia
 // ---------------------------------------------------------------------
 function vistaVoce(id) {
   const v = DB.voci[id];
@@ -3596,6 +3720,8 @@ function vistaVoce(id) {
   if (v.descrizione) h += `<section class="sezione"><div class="lettura">${testoRicco(v.descrizione)}</div></section>`;
   if (v.tipo === 'pg' && v.background) h += `<section class="sezione"><h2>Background</h2><div class="lettura">${testoRicco(v.background)}</div></section>`;
 
+  if (v.tipo === 'creatura') h += bloccoCreatura(v);   // 1.12.1, 8-bestiario.js
+
   // Luoghi: chi ci trovi, luoghi interni, mappa
   if (v.tipo === 'luogo') {
     // anche chi sta nei luoghi interni (le locande di una città)
@@ -3613,6 +3739,8 @@ function vistaVoce(id) {
     const daIncontrare = abitanti.filter(a => a.guida && !(I.sessioniDi[a.id] || []).length);
     if (incontrati.length) h += `<section class="sezione"><h2>Chi trovi qui <span class="conta">${incontrati.length}</span></h2><ul class="lista">${incontrati.map(rigaVoce).join('')}</ul></section>`;
     if (daIncontrare.length) h += `<section class="sezione"><h2>Chi potreste incontrare <span class="conta">${daIncontrare.length}</span></h2><ul class="lista lista-guida">${daIncontrare.map(rigaVoce).join('')}</ul></section>`;
+    const creature = creatureQui(id);
+    if (creature.length) h += `<section class="sezione"><h2>Creature incontrate qui <span class="conta">${creature.length}</span></h2><div class="chips">${creature.map(x => chipVoce(x)).join('')}</div></section>`;
     if (figli.length) h += `<section class="sezione"><h2>Luoghi interni</h2><div class="chips">${figli.map(f => chipVoce(f.id)).join('')}</div></section>`;
     const eventi = (I.eventiIn[id] || []).slice().sort((a, b) => (b.n || 0) - (a.n || 0));
     if (eventi.length) h += `<section class="sezione"><h2>Cosa abbiamo fatto qui</h2><ul class="storia">${eventi.map(e =>
@@ -3692,15 +3820,16 @@ function rigaRapporto(r) {
 }
 
 // ---------------------------------------------------------------------
-// GRUPPO (1.8): bottino, compagni, rapporti, commercio e date in una sezione della barra.
+// GRUPPO (1.8): bottino, compagni, rapporti, bestiario (1.12.1), commercio e date in una sezione della barra.
 // Bottino e Date sono le stesse pagine di Stasera (8-tavolo.js); Commercio ha il suo indirizzo (#/commercio).
 // ---------------------------------------------------------------------
 function vistaGruppo(sez) {
   if (sez === 'commercio') return vistaCommercio('spedizioni');
-  if (!['bottino', 'compagni', 'rapporti', 'date'].includes(sez)) sez = 'bottino';
+  if (!['bottino', 'compagni', 'rapporti', 'bestiario', 'date'].includes(sez)) sez = 'bottino';
   let h = testaSezione('gruppo', sez);
   if (sez === 'bottino') h += sezioneBottino();
   if (sez === 'date') h += sezioneDate();
+  if (sez === 'bestiario') h += sezioneBestiario();   // 1.12.1, 8-bestiario.js
   if (sez === 'compagni') {
     // i personaggi del gruppo con classe e livello: la scheda è la riga, la pagina e D&D Beyond sotto
     const pgs = personaggi();
@@ -3760,6 +3889,7 @@ function vistaImpostazioni() {
     if (IMPOST.master) statoTxt += ' Sei collegato come Master.';
   }
   return `<h1 class="t1">Impostazioni</h1>
+  ${elencoBozzeEditor()}
   <section class="sezione"><h2>Foglio del gruppo</h2>
     <p class="fioco" style="margin-top:0">Incolla l'URL della web app di Apps Script e la chiave del gruppo. Chi ha creato il foglio le trova nella guida.</p>
     <form data-a="imp-collega">
@@ -3809,7 +3939,7 @@ function vistaImpostazioni() {
     <details class="aiuto"><summary>Segreti del Master</summary><div class="lettura"><p>Le voci, le missioni e i segnaposto segreti arrivano solo a chi ha inserito la chiave del Master. Attenzione: chi possiede il foglio Google vede comunque tutto. Se volete segreti veri, il foglio lo crea il Master.</p></div></details>
     <details class="aiuto"><summary>Senza rete</summary><div class="lettura"><p>L'app funziona anche offline. Le modifiche restano in coda (pallino ambra in alto) e partono da sole quando torna la connessione.</p></div></details>
   </section>
-  <p class="fioco piccolo" style="margin-top:34px">Taverna ${VERSIONE}</p>`;
+  <p class="fioco piccolo" style="margin-top:34px">Taverna ${VERSIONE}${IMPOST.url && IMPOST.versioneScript ? ' · Script ' + Number(IMPOST.versioneScript) + (IMPOST.versioneScript < 6 ? ' · Aggiorna a 6 per proteggere i salvataggi simultanei.' : '') : ''}</p>`;
 }
 
 // Ritaglio della mappa centrato sul gruppo, per la home.
@@ -3833,6 +3963,168 @@ async function riempiMiniMappa(el) {
   el.classList.add('pronta');
 }
 
+// 1.13.1 — una chiave per bozza. Mai nel DB, nella coda, nei prompt o nei backup.
+// Il profilo distingue anche campagne, ruoli e giocatori sullo stesso browser.
+// È separazione nell'interfaccia, non cifratura del profilo.
+const PREFISSO_EDITOR = 'taverna.editor.1.';
+function profiloEditor() {
+  return firmaTesto(JSON.stringify([location.pathname.replace(/index\.html$/, ''), IMPOST.url, IMPOST.io, IMPOST.pg,
+    !IMPOST.url ? 'locale' : IMPOST.master ? 'master' : 'giocatore']));
+}
+function bozzeEditor() {
+  const elenco = [], profilo = profiloEditor();
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith(PREFISSO_EDITOR)) continue;
+      try {
+        const b = JSON.parse(localStorage.getItem(k));
+        if (b?.profilo !== profilo || k !== PREFISSO_EDITOR + b.uid || !/^[\w-]+$/.test(b.uid)) continue;
+        if (!['voci','sessioni','missioni','commercio'].includes(b.tab) || !Array.isArray(b.gruppi)) continue;
+        if (b.tab === 'commercio' && !Object.hasOwn(SCHEMI_COMMERCIO,b.tipo)) continue;
+        elenco.push(b);
+      } catch (e) { /* un solo elemento illeggibile non nasconde gli altri */ }
+    }
+  } catch (e) { /* memoria indisponibile */ }
+  return elenco.sort((a,b) => b.quando - a.quando);
+}
+function elencoBozzeEditor(tab, id, tipo) {
+  const bozze = bozzeEditor().filter(b => !tab || (b.tab === tab && b.id === id && (id || b.tipo === tipo)));
+  if (!bozze.length) return '';
+  const nomi = { voci:'Voce', missioni:'Missione', sessioni:'Sessione', commercio:'Commercio' };
+  return `<section class="sezione bozze-editor"><h2>Bozze su questo dispositivo</h2>${bozze.map(b => {
+    const ok = !b.id || visibile(DB[b.tab][b.id]);
+    const titolo = ok ? (b.titolo || (b.id && titoloRecord(b.tab, DB[b.tab][b.id])) || 'senza titolo') : 'non disponibile';
+    return `<div class="riquadro"><strong>${nomi[b.tab]} · ${esc(titolo)}</strong>
+      <div class="fioco piccolo">${esc(new Date(b.quando).toLocaleString('it-IT'))}${ok ? '' : ' · Verifica il collegamento o se la voce è stata rimossa.'}</div>
+      <div class="azioni">${ok ? `<button type="button" class="btn btn--piccolo btn--primario" data-a="ed-riprendi" data-id="${b.uid}">Riprendi</button>` : ''}
+      <button type="button" class="btn btn--piccolo btn--testo" data-a="ed-scarta" data-id="${b.uid}">Scarta</button></div></div>`;
+  }).join('')}</section>`;
+}
+async function azioneBozzaEditor(a, uid) {
+  const b = bozzeEditor().find(x => x.uid === uid);
+  if (!b) { avviso('Bozza non disponibile. Riapri le impostazioni.'); return; }
+  if (a === 'ed-riprendi') { apriEditor(b.tab, b.id, b.preset, b); return; }
+  if (await chiedi('Scartare la bozza?', 'Perdi solo le modifiche locali di questa bozza. La scheda salvata rimane com’è.', 'Scarta', true)) {
+    if (!rimuoviBozzaEditor(b)) avviso('La bozza è cambiata in un’altra scheda. Controllala prima di scartarla.');
+    render();
+  }
+}
+function rimuoviBozzaEditor(b) {
+  try {
+    const k = PREFISSO_EDITOR + b.uid, ultima = JSON.parse(localStorage.getItem(k));
+    if (ultima && (ultima.firma !== b.firma || ultima.profilo !== b.profilo)) return false;
+    localStorage.removeItem(k);
+    return true;
+  } catch (e) { return false; }
+}
+
+// Ogni blocco usa nome e tipi ammessi: alcuni campi, come ruolo, hanno lo
+// stesso nome su tre righe diverse. Mai serializzare il form o l'intero PG.
+function blocchiEditor(form) {
+  const schema = schemaDi(form.dataset.tab, form.dataset.tipo);
+  return [...form.querySelectorAll('[data-i]')].map(el => {
+    const c = schema[Number(el.dataset.i)], chiave = [c.k].concat(c.per || []).join('/');
+    const campi = [...el.querySelectorAll('input:not([type=file]), textarea, select')];
+    const nomi = c.t === 'regole' ? [...new Set(campi.map(x => x.name.startsWith('car-') ? 'car' : x.name))]
+      : c.t === 'cariche' ? ['cariche','ricarica'] : [c.k];
+    const valori = campi.map(x => [x.name || '@' + x.dataset.scorta, x.value,
+      x.type === 'checkbox' || x.type === 'radio' ? x.checked : null]);
+    return { el, c, chiave, campi, nomi, valori };
+  });
+}
+function preparaBozzaEditor(form, rec, b) {
+  const tab = form.dataset.tab, id = form.dataset.id || null, tipo = id ? '' : rec.tipo || '';
+  const iniziali = new Map(blocchiEditor(form).map(g => [g.chiave, g.valori]));
+  const preset = {};
+  if (!id) for (const k of ['nome','tipo','numero','data','portatore','da','a','pericolo']) {
+    if (rec[k] !== undefined) preset[k] = rec[k];
+  }
+  const meta = b || { tab, id, tipo, preset, segreta: !!rec.segreto, profilo: profiloEditor(), uid: nuovoId('bozza') };
+  form.bozza = { meta, iniziali, base: EDITOR_BASE?.rec || {}, stato: form.querySelector('.stato-bozza') };
+  if (!b) return;
+  for (const gruppo of b.gruppi) {
+    // Il catalogo può ricreare gli ingressi per le cariche durante questo giro.
+    const g = blocchiEditor(form).find(x => x.chiave === gruppo.chiave);
+    if (!g || !Array.isArray(gruppo.valori)) continue;
+    for (const x of g.campi) {
+      const n = x.name || '@' + x.dataset.scorta;
+      const v = gruppo.valori.find(t => t[0] === n && (t[2] === null || t[1] === x.value));
+      if (!v) continue;
+      if (v[2] !== null) x.checked = v[2];
+      else if (x.type !== 'select-one' || [...x.options].some(o => o.value === v[1])) x.value = v[1];
+      if (x.dataset.a === 'ed-catalogo') compilaDaCatalogo(x);
+      if (x.dataset.a === 'ed-classe') x.dispatchEvent(new Event('change', { bubbles:true }));
+      if (x.name === 'immagine') {
+        const ant = form.querySelector('#anteprima-img');
+        ant.innerHTML = x.value ? `<img src="${esc(x.value)}" alt="">` : ico('immagine');
+      }
+    }
+    iniziali.set(g.chiave, gruppo.iniziali);
+    for (const k of g.nomi) form.bozza.base[k] = gruppo.base[k];
+  }
+  if (tab === 'voci') editorCambiaTipo(form, form.elements.tipo.value);
+  form.bozza.stato.textContent = 'Bozza ripresa. Controlla i campi e premi Salva per confermare.';
+  if (b.segreta && !rec.segreto && form.elements.segreto) {
+    // Un altro Master ha rivelato la voce mentre si scriveva in privato.
+    form.elements.segreto.checked = true;
+    form.bozza.stato.textContent = 'Questa voce ora è pubblica. Salva la nasconderà di nuovo. Controlla il testo prima di renderla visibile.';
+  }
+}
+function gruppiModificati(form) {
+  const { iniziali, base } = form.bozza;
+  return blocchiEditor(form).filter(g => !uguali(g.valori, iniziali.get(g.chiave))).map(g => ({
+    chiave: g.chiave, valori: g.valori, iniziali: iniziali.get(g.chiave),
+    base: Object.fromEntries(g.nomi.map(k => [k,base[k]]))
+  }));
+}
+function scriviBozzaEditor(form) {
+  const s = form?.bozza;
+  if (!s || s.finita || s.meta.profilo !== profiloEditor()) return;
+  const b = s.meta, gruppi = gruppiModificati(form);
+  if (!gruppi.length) {
+    if (b.firma) rimuoviBozzaEditor(b);
+    delete b.firma;
+    s.stato.textContent = 'Le modifiche restano qui fino a Salva.';
+    return;
+  }
+  try {
+    const ultima = JSON.parse(localStorage.getItem(PREFISSO_EDITOR + b.uid));
+    // Due schede hanno riaperto la stessa bozza: preservo entrambe le versioni.
+    if (ultima?.firma !== b.firma) b.uid = nuovoId('bozza');
+    const titolo = form.querySelector('[name=nome], [name=titolo], [name=testo]')?.value.slice(0,80) || '';
+    const copia = { ...b, titolo, gruppi, quando: Date.now(), firma: nuovoId('bozza') };
+    localStorage.setItem(PREFISSO_EDITOR + b.uid, JSON.stringify(copia));
+    b.firma = copia.firma;
+    s.stato.textContent = 'Bozza salvata qui. La ritrovi in Impostazioni.';
+    s.stato.classList.remove('errore');
+  } catch (e) {
+    s.stato.classList.add('errore');
+    s.stato.textContent = 'Bozza non aggiornata. Copia il testo prima di chiudere.';
+    avviso(s.stato.textContent);
+  }
+}
+function confermaEditor(form, rec) {
+  const s = form.bozza, b = s.meta;
+  if (s.finita || b.profilo !== profiloEditor() || (b.id && !visibile(DB[b.tab][b.id]))) {
+    avviso('Ruolo cambiato o scheda rimossa. Non ho salvato.'); return;
+  }
+  const troppo = Object.keys(rec).find(k => lunghezzaCella(rec[k]) > LIMITE_CAMPO);
+  if (troppo) { avviso('Campo troppo lungo. La bozza resta qui.'); return; }
+  // Se lo spazio finisce durante la conferma, il tentativo successivo
+  // riusa lo stesso id anche per un nuovo elemento.
+  if (s.idInAttesa) rec.id = s.idInAttesa;
+  const salvato = salva(b.tab, rec);
+  if (salvaLocaleSubito()) {
+    s.finita = true;
+    if (b.firma) rimuoviBozzaEditor(b);
+  } else {
+    s.idInAttesa = salvato.id;
+    avviso('Memoria piena. Verifica la sincronizzazione prima di chiudere.');
+    return;
+  }
+  return salvato;
+}
+
 // =====================================================================
 // 3. EDITOR — un solo modulo per voci, missioni e sessioni.
 //    Ogni tabella ha uno "schema" (elenco di campi); apriEditor lo
@@ -3844,7 +4136,7 @@ const SCHEMI = {
     { k: 'nome', t: 'testo', l: 'Nome', obblig: true },
     { k: 'ruolo', t: 'testo', l: 'Chi è, in poche parole', ph: 'Conducente di slitte, oste, capo villaggio…', per: ['png', 'pg', 'fazione'] },
     { k: 'ruolo', t: 'testo', l: 'Che posto è, in poche parole', ph: 'Capitale delle Dieci-Città, locanda sul lago…', per: ['luogo'] },
-    { k: 'ruolo', t: 'testo', l: 'Cos\'è, in poche parole', per: ['oggetto'] },
+    { k: 'ruolo', t: 'testo', l: 'Cos\'è, in poche parole', per: ['oggetto', 'creatura'] },
     { k: 'alias', t: 'lista', l: 'Altri nomi o soprannomi', ph: 'Separati da virgola' },
     { k: 'descrizione', t: 'ricco', l: 'Descrizione', ph: 'Scrivi @ per citare una persona e # per un luogo' },
     // il background di un compagno: solo quello che il gruppo sa (i segreti stanno nelle note cifrate della scheda)
@@ -3906,7 +4198,9 @@ function schemaDi(tab, tipo) { return tab === 'commercio' ? (SCHEMI_COMMERCIO[ti
 // Senza questa copia il modulo rimandava tutti i campi, e quelli che un altro telefono aveva cambiato
 // nel frattempo tornavano al valore vecchio per tutti.
 let EDITOR_BASE = null;
-function apriEditor(tab, id, preset) {
+function apriEditor(tab, id, preset, bozza) {
+  id = id || null;
+  if (id && !visibile(DB[tab]?.[id])) { avviso('Scheda non disponibile'); return; }
   EDITOR_BASE = id && DB[tab][id] ? { tab, id, rec: JSON.parse(JSON.stringify(DB[tab][id])) } : null;
   const rec = id ? Object.assign({}, DB[tab][id]) : Object.assign({}, preset || {});
   if (tab === 'commercio' && !id) Object.assign(rec, PREDEFINITI_COMMERCIO[rec.tipo] || {}, preset || {}, rec.tipo === 'movimento' || rec.tipo === 'moneta' ? { data: oggiISO() } : {}, rec.tipo === 'bottino' ? { quantita: 1 } : {});
@@ -3920,7 +4214,9 @@ function apriEditor(tab, id, preset) {
   const nomiVoci = elenco('voci').map(v => `<option value="${esc(v.nome)}">`).join('');
 
   let h = `<div class="foglio-testa"><h2 class="t2">${titoli[tab]}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+    ${bozza ? '' : elencoBozzeEditor(tab, id, rec.tipo || '')}
     <form class="editor" data-tab="${tab}" data-id="${esc(id || '')}" data-tipo="${esc(tab === 'commercio' ? rec.tipo : '')}" novalidate>
+    <p class="stato-bozza fioco piccolo" role="status">Le modifiche restano qui fino a Salva.</p>
     <datalist id="dl-voci">${nomiVoci}</datalist><datalist id="dl-luoghi-ed">${elenco('voci', v => v.tipo === 'luogo').map(v => `<option value="${esc(v.nome)}">`).join('')}</datalist>`;
   schema.forEach((c, i) => {
     if (c.t === 'segreto' && !puoSegreti) return;
@@ -4057,8 +4353,14 @@ function apriEditor(tab, id, preset) {
       ? `<div class="campo"${per}${nascosto} data-i="${i}"><span class="etichetta">${esc(c.l)}</span>${campo}</div>`
       : `<label class="campo"${per}${nascosto} data-i="${i}"><span>${esc(c.l)}</span>${campo}</label>`;
   });
-  h += `<div class="foglio-piede">${tab === 'commercio' && id ? `<button type="button" class="btn btn--testo" data-a="elimina" data-tab="commercio" data-id="${esc(id)}">Elimina</button>` : ''}<button type="button" class="btn" data-a="chiudi">Annulla</button><button type="submit" class="btn btn--primario">${ico('check')}Salva</button></div></form>`;
+  h += `<div class="foglio-piede">${tab === 'commercio' && id ? `<button type="button" class="btn btn--testo" data-a="elimina" data-tab="commercio" data-id="${esc(id)}">Elimina</button>` : ''}<button type="button" class="btn" data-a="chiudi">Chiudi</button><button type="submit" class="btn btn--primario">${ico('check')}Salva</button></div></form>`;
   apriFoglio(h);
+  const form = document.querySelector('.foglio form.editor');
+  preparaBozzaEditor(form, rec, bozza);
+  for (const evento of ['input','change']) form.addEventListener(evento, () => {
+    // Alla fine del gestore globale sono pronti anche catalogo e sottoclassi.
+    queueMicrotask(() => scriviBozzaEditor(form));
+  });
 }
 
 // Scelto un oggetto del catalogo riempio nome, sintonia e descrizione. Nome e descrizione li cambio solo se sono
@@ -4146,6 +4448,11 @@ async function salvaEditor(form) {
   const tab = form.dataset.tab;
   const id = form.dataset.id || null;
   const prima = id ? DB[tab][id] : null;
+  if (id && !visibile(prima)) { avviso('Scheda rimossa o riservata. La bozza resta qui.'); return; }
+  if (id && !!prima.segreto !== !!EDITOR_BASE.rec.segreto) {
+    avviso('La visibilità è cambiata. Riapri e verifica la scheda prima di salvare.'); return;
+  }
+  const modificati = new Set(gruppiModificati(form).map(g => g.chiave.split('/')[0]));
   const rec = id ? { id } : {};
   const schema = schemaDi(tab, form.dataset.tipo);
   if (tab === 'voci') rec.tipo = (form.querySelector('[name="tipo"]:checked') || {}).value || 'png';
@@ -4257,6 +4564,12 @@ async function salvaEditor(form) {
       }
     }
   }
+  // Anche un campo lungo deve restare correggibile: mai una scrittura parziale.
+  const eccesso = Object.keys(rec).find(k => lunghezzaCella(rec[k]) > LIMITE_CAMPO && (!id || modificati.has(k)));
+  if (eccesso) {
+    avviso(etichettaCampo(tab, eccesso, rec) + ' supera 45.000 caratteri. Accorcialo prima di salvare.');
+    form.querySelector('[name="' + eccesso + '"]')?.focus(); return;
+  }
   // Controlli minimi
   const obblig = tab === 'voci' ? 'nome' : tab === 'commercio' ? (schema.find(c => c.obblig) || {}).k : 'titolo';
   if (obblig && !rec[obblig]) {
@@ -4285,22 +4598,18 @@ async function salvaEditor(form) {
     }
   }
   if (tab === 'commercio') {
-    if (!(await soloCampiToccati(tab, id, rec))) return;
-    salva('commercio', rec);
+    if (!(await soloCampiToccati(tab, id, rec, form))) return;
+    if (!confermaEditor(form, rec)) return;
     chiudiFoglio();
     avviso('Salvato' + (note.length ? ': ' + note.join(', ') : ''));
     render();
     return;
   }
   if (tab === 'voci') {
-    const doppione = elenco('voci', v => v.id !== id && norm(v.nome) === norm(rec.nome))[0];
+    const doppione = elenco('voci', v => v.id !== (id || form.bozza.idInAttesa) && norm(v.nome) === norm(rec.nome))[0];
     if (doppione && !id) { avviso(`Esiste già "${doppione.nome}": aprila e modificala`); return; }
-    // se cambio nome, il vecchio resta come alias: le menzioni già scritte continuano a funzionare
-    if (prima && prima.nome && norm(prima.nome) !== norm(rec.nome)) {
-      rec.alias = Array.from(new Set([].concat(rec.alias || [], prima.nome)));
-    }
   }
-  if (tab === 'missioni' && prima && (prima.stato || 'attiva') !== rec.stato) {
+  if (tab === 'missioni' && prima && modificati.has('stato') && (prima.stato || 'attiva') !== rec.stato) {
     rec.chiusaIn = rec.stato === 'attiva' ? '' : (ultimaSessioneId() || '');
   }
   if (tab === 'missioni' && !id) rec.apertaIn = ultimaSessioneId() || '';
@@ -4309,8 +4618,9 @@ async function salvaEditor(form) {
   const pubblico = !(rec.segreto !== undefined ? Number(rec.segreto) : prima && Number(prima.segreto));
   const citati = IMPOST.master && pubblico ? segretiCitati([rec.riassunto, rec.inBreve, rec.descrizione, rec.note, rec.ricompensa]
     .concat(rec.sospesi || [], rec.gesta || [], (rec.eventi || []).map(e => e.t), (rec.citazioni || []).map(c => c.testo))) : [];
-  if (!(await soloCampiToccati(tab, id, rec))) return;
-  const salvato = salva(tab, rec);
+  if (!(await soloCampiToccati(tab, id, rec, form))) return;
+  const salvato = confermaEditor(form, rec);
+  if (!salvato) return;
   chiudiFoglio();
   avviso(citati.length ? `Salvato. Attenzione: citi ${citati.join(', ')}, che ${citati.length === 1 ? 'è segreta' : 'sono segrete'}: i giocatori ne vedranno il nome` : 'Salvato');
   const dest = { voci: '#/voce/', missioni: '#/missione/', sessioni: '#/sessione/' }[tab] + encodeURIComponent(salvato.id);
@@ -4322,21 +4632,40 @@ async function salvaEditor(form) {
  * Se un campo l'ho cambiato io ma nel frattempo l'ha cambiato anche un altro telefono,
  * chiedo quale versione tenere. Restituisce false se si annulla.
  */
-async function soloCampiToccati(tab, id, rec) {
+async function soloCampiToccati(tab, id, rec, form) {
   if (!id || !EDITOR_BASE || EDITOR_BASE.tab !== tab || EDITOR_BASE.id !== id) return true;
   const base = EDITOR_BASE.rec, ora = DB[tab][id] || {};
+  // Confronto i controlli, non i valori riformattati dal modulo (es. eventi,
+  // campi facoltativi e nomi dei luoghi). Un valore mai toccato non parte.
+  const toccati = new Set(blocchiEditor(form).filter(g => !g.el.hidden && !uguali(g.valori, form.bozza.iniziali.get(g.chiave))).flatMap(g => g.nomi));
+  // Il vecchio nome diventa alias solo dopo la scelta del nome da tenere.
+  const alias = () => {
+    if (tab === 'voci' && rec.nome && ora.nome && norm(ora.nome) !== norm(rec.nome)) {
+      rec.alias = [...new Set([...(rec.alias || ora.alias || []), ora.nome])];
+    }
+  };
+  if (toccati.has('stato')) toccati.add('chiusaIn');
+  if (toccati.has('catalogo')) for (const k of ['richiede','cariche','ricarica','sintonia']) toccati.add(k);
   const doppi = [];
   Object.keys(rec).forEach(k => {
     if (k === 'id') return;
-    if (uguali(rec[k], base[k])) { delete rec[k]; return; }
+    if (!toccati.has(k) || uguali(rec[k], base[k])) { delete rec[k]; return; }
     if (!uguali(ora[k], base[k]) && !uguali(ora[k], rec[k])) doppi.push(k);
   });
-  if (!doppi.length) return true;
+  if (!doppi.length) { alias(); return true; }
   const etichetta = k => ((schemaDi(tab, rec.tipo || ora.tipo) || []).find(c => c.k === k) || {}).l || k;
   const scelta = await scegli('Cambiato anche da un altro telefono',
     `Mentre lo modificavi, sul foglio è cambiato anche: ${doppi.map(etichetta).join(', ')}. Quale versione tengo per questi campi?`,
-    [{ k: 'mie', l: 'Le mie', primario: true }, { k: 'loro', l: 'Quelle del foglio' }], true);
-  if (scelta === 'loro') doppi.forEach(k => delete rec[k]);
+    [{ k: 'mie', l: 'Le mie', primario: true }, { k: 'loro', l: 'Quelle del foglio' }]);
+  if (!scelta) return false;
+  if (ora !== DB[tab][id] && !stessoRecord(ora, DB[tab][id])) {
+    avviso('Scheda cambiata ancora. Riprendi la bozza da Impostazioni.'); return false;
+  }
+  if (scelta === 'loro') {
+    if (doppi.includes('stato')) delete rec.chiusaIn;
+    doppi.forEach(k => delete rec[k]);
+  }
+  alias();
   return true;
 }
 function ultimaSessioneId() {
@@ -4381,11 +4710,12 @@ function inserisciSuggerimento(nome) {
   const inizio = Number(box.dataset.inizio), fine = Number(box.dataset.fine);
   // in un campo "Chi" o "Dove" (data-rif) il suggerimento diventa il nome e basta, senza @ o #
   const testo = ta.dataset.rif !== undefined ? nome : (box.dataset.sig || '@') + (/\s/.test(nome) ? '[' + nome + ']' : nome) + ' ';
-  if (ta.dataset.rif !== undefined) { ta.value = nome; ta.focus(); box.hidden = true; return; }
+  if (ta.dataset.rif !== undefined) { ta.value = nome; scriviBozzaEditor(ta.form); ta.focus(); box.hidden = true; return; }
   ta.value = ta.value.slice(0, inizio) + testo + ta.value.slice(fine);
   const caret = inizio + testo.length;
   ta.focus();
   ta.setSelectionRange(caret, caret);
+  scriviBozzaEditor(ta.form);
   box.hidden = true;
 }
 
@@ -5235,6 +5565,8 @@ function mappaSchedaHTML(id) {
   const daIncontrare = abitanti.filter(a => a.guida && !(I.sessioniDi[a.id] || []).length);
   if (incontrati.length) h += `<h3>Chi trovi qui</h3><div class="chips">${incontrati.map(a => chipVoce(a.id)).join('')}</div>`;
   if (daIncontrare.length) h += `<h3>Chi potreste incontrare</h3><div class="chips chips-guida">${daIncontrare.map(a => chipVoce(a.id)).join('')}</div>`;
+  const creature = creatureQui(id);   // 1.12.1, 8-bestiario.js
+  if (creature.length) h += `<h3>Creature incontrate qui</h3><div class="chips">${creature.map(x => chipVoce(x)).join('')}</div>`;
   if (figli.length) h += `<h3>Luoghi interni</h3><div class="chips">${figli.map(f => chipVoce(f.id)).join('')}</div>`;
   if (missioni.length) h += `<h3>Missioni in corso</h3><div class="chips">${missioni.map(m => chipVoce(m.id)).join('')}</div>`;
   h += bloccoOrologiEventi('mappa', id);   // orologi ed eventi del luogo (1.8)
@@ -5242,7 +5574,7 @@ function mappaSchedaHTML(id) {
     h += `<h3>Cosa abbiamo fatto qui</h3>` + eventi.slice(0, 5).map(e =>
       `<div class="ev"><a class="n" href="#/sessione/${encodeURIComponent(e.s)}" title="Sessione ${esc(e.n)}">${esc(e.n)}</a><span>${testoRicco(e.t, 'riga')}</span></div>`).join('');
     if (eventi.length > 5) h += `<p class="fioco piccolo">Altri ${eventi.length - 5} nella scheda.</p>`;
-  } else if (!abitanti.length && !missioni.length && !primoParagrafo && !figli.length) {
+  } else if (!abitanti.length && !creature.length && !missioni.length && !primoParagrafo && !figli.length) {
     h += `<p class="fioco" style="margin:12px 0 0">Ancora niente di registrato qui.</p>`;
   }
   h += `<div class="azioni"><a class="btn btn--primario btn--piccolo" href="#/voce/${encodeURIComponent(id)}">Apri la scheda</a>`;
@@ -5515,12 +5847,14 @@ const SCHELETRO = {
   },
   eventi: [{ testo: 'un fatto chiave della serata, con @[menzioni]', luogo: 'id o nome del luogo dove accade', minuto: 'minuto della registrazione' }],
   voci: [{
-    id: 'id esistente oppure stringa vuota', tipo: 'png | luogo | fazione | oggetto', nome: 'Nome', alias: ['altri nomi sentiti'],
+    id: 'id esistente oppure stringa vuota', tipo: 'png | luogo | fazione | oggetto | creatura', nome: 'Nome', alias: ['altri nomi sentiti'],
     ruolo: "chi è o che cos'è, in poche parole", descrizione: 'solo per le voci nuove: 1-3 frasi',
     luogo: 'dove si trova (id o nome)', icona: 'solo per i luoghi nuovi: ' + Object.keys(ICONE_LUOGO).join(' | '),
     stato: 'vivo | morto | scomparso (solo se è nuovo o cambia)', atteggiamento: 'numero da -2 (ostile) a 2 (alleato), solo se emerge',
-    storia: 'cosa ha fatto o cosa gli è successo in questa sessione, una frase', fiducia: 'alta | bassa'
+    storia: 'cosa ha fatto o cosa gli è successo in questa sessione, una frase', fiducia: 'alta | bassa',
+    conoscenza: 'solo per le creature: sentita | vista | combattuta | studiata', abbattute: 0
   }],
+  scoperte: [{ creatura: 'id o nome della creatura', testo: 'una cosa scoperta in gioco stasera, una frase', tipo: 'debolezza | resistenza | comportamento | vive | lascia', chi: "id o nome del personaggio che l'ha scoperta" }],
   missioni: [{
     id: 'id esistente oppure stringa vuota', titolo: 'titolo breve', descrizione: 'cosa va fatto',
     committente: "id o nome di chi l'ha affidata", luogo: 'id o nome del luogo', ricompensa: 'ricompensa promessa',
@@ -5536,7 +5870,7 @@ const SCHELETRO = {
 
 // Versione di schema e istruzioni: sale quando cambiano (2 = la 1.6 con le gesta). Chi le aveva già
 // salvate in AI Studio con una versione vecchia deve ricopiarle: l'app lo dice e intanto manda il prompt intero.
-const VERSIONE_SCHEMA_AI = 3;   // 1.11.2, frasi memorabili
+const VERSIONE_SCHEMA_AI = 4;   // 1.12.1, creature e scoperte (3 = 1.11.2, frasi memorabili)
 function istruzioniSalvate() { return Number(IMPOST.aiIstruzioni === true ? 1 : IMPOST.aiIstruzioni) || 0; }
 
 // Schema per l'output strutturato di AI Studio (si incolla una volta sola, vedi la guida).
@@ -5563,11 +5897,12 @@ function schemaAI() {
     }, ['numero', 'data', 'titolo', 'riassunto', 'in_breve', 'presenti', 'citazioni']),
     eventi: L(O({ testo: T('fatto chiave con @[menzioni]'), luogo: T('id o nome del luogo'), minuto: T('minuto della registrazione') }, ['testo'])),
     voci: L(O({
-      id: T('id già noto, vuoto se nuova'), tipo: E(['png', 'luogo', 'fazione', 'oggetto']), nome: T('nome'),
+      id: T('id già noto, vuoto se nuova'), tipo: E(['png', 'luogo', 'fazione', 'oggetto', 'creatura']), nome: T('nome'),
       alias: L(T('altro nome sentito')), ruolo: T("chi è o cos'è"), descrizione: T('solo per le voci nuove'),
       luogo: T('dove si trova'), icona: E(Object.keys(ICONE_LUOGO), 'solo per i luoghi nuovi'),
       stato: E(['vivo', 'morto', 'scomparso'], 'solo se è nuovo o cambia'), atteggiamento: N('da -2 ostile a 2 alleato, solo se emerge'),
-      storia: T('cosa ha fatto stasera, una frase'), fiducia: E(['alta', 'bassa'], 'bassa se nome o fatto poco chiari')
+      storia: T('cosa ha fatto stasera, una frase'), fiducia: E(['alta', 'bassa'], 'bassa se nome o fatto poco chiari'),
+      conoscenza: E(Object.keys(CONOSCENZA), 'solo per le creature'), abbattute: N('solo per le creature: quante abbattute stasera')
     }, ['tipo', 'nome', 'storia'])),
     missioni: L(O({
       id: T('id già noto, vuoto se nuova'), titolo: T('titolo breve'), descrizione: T('cosa va fatto'),
@@ -5579,6 +5914,7 @@ function schemaAI() {
     monete: N("monete d'oro guadagnate dal gruppo stasera, 0 se niente"),
     dicerie: L(O({ testo: T('voce o diceria sentita'), chi: T('chi la racconta'), dove: T('dove') }, ['testo'])),
     gesta: L(O({ testo: T("impresa del gruppo, una frase al passato con @[menzioni]"), luogo: T('id o nome del luogo'), minuto: T('minuto della registrazione') }, ['testo']), 'azioni importanti del gruppo'),
+    scoperte: L(O({ creatura: T('id o nome della creatura'), testo: T('cosa si scopre in gioco, una frase'), tipo: E(Object.keys(GENERI_SCOPERTA)), chi: T('chi la scopre') }, ['creatura', 'testo', 'tipo']), 'scoperte sulle creature, lista vuota se assenti'),
     fine: { type: 'boolean', description: 'sempre true, alla fine' }
   }, ['sessione', 'eventi', 'voci', 'missioni', 'rapporti', 'fine']);
 }
@@ -5595,9 +5931,11 @@ function istruzioniAI() {
     `- Il Master${master ? ' (' + master + ')' : ''} narra e dà voce a tutti i PNG: quello che dice in personaggio è del PNG, non suo.`,
     '- Non inventare: se un nome o un fatto non è chiaro, lascialo fuori o scrivi solo la parte certa, con "fiducia": "bassa".',
     '- Se nella registrazione compare un\'entità già nota, anche con il nome storpiato o abbreviato, usa il suo id. L\'id resta vuoto solo per le entità davvero nuove. Le voci "dalla guida, non ancora incontrato" esistono già: usa il loro id.',
-    "- Nei testi scrivi le menzioni così: @[Nome] per persone, fazioni e oggetti, #[Nome] per i luoghi. Usa il nome esatto dell'elenco quando esiste.",
+    "- Nei testi scrivi le menzioni così: @[Nome] per persone, fazioni, oggetti e creature, #[Nome] per i luoghi. Usa il nome esatto dell'elenco quando esiste.",
     '- "missioni": solo incarichi che il gruppo ha ACCETTATO in questa sessione, oppure missioni già note che cambiano stato o fanno progressi.',
-    '- "voci": PNG, luoghi, fazioni e oggetti importanti. Per quelli già noti scrivi solo ciò che cambia e una frase di "storia" su cosa hanno fatto stasera.',
+    '- "voci": PNG, luoghi, fazioni, oggetti importanti e creature. Per quelli già noti scrivi solo ciò che cambia e una frase di "storia" su cosa hanno fatto stasera.',
+    '- Creature: mostri e bestie incontrati, cioè voci con tipo "creatura". Una voce per specie, al singolare ("Lupo della tundra"), non una per esemplare. Chi ha un nome proprio e parla con il gruppo è un "png". "luogo" è dove la incontrano. "conoscenza": sentita (se ne parla soltanto), vista, combattuta, studiata (il gruppo fa ricerche su di lei). "abbattute": quante ne abbatte il gruppo stasera, 0 se non è chiaro.',
+    '- "scoperte": cosa i PERSONAGGI imparano stasera di una creatura, perché lo vedono accadere o glielo raccontano in gioco. Una frase per scoperta, con "tipo" debolezza, resistenza, comportamento, vive (dove vive) o lascia (cosa lascia). Scrivi solo quello che senti nella registrazione: non aggiungere quello che sai dai manuali o da altri giochi, niente punti ferita, CA, dadi o altri numeri di regole. Se nessuno scopre niente, lista vuota.',
     '- "rapporti": solo interazioni importanti tra un personaggio giocante e un PNG (aiuto, offesa, favore, accordo). "delta" va da -2 a +2.',
     '- "in_breve": 3-5 frasi per ricordare la serata a voce alta prima della prossima sessione. "in_sospeso": debiti, promesse, appuntamenti e missioni lasciate a metà.',
     '- "oggetti" e "monete": solo quello che il gruppo ottiene davvero. "dicerie": voci e pettegolezzi sentiti in gioco, così come vengono raccontati.',
@@ -5703,6 +6041,13 @@ function promptImport(k) {
     const v = n.v && DB.voci[n.v] && !DB.voci[n.v].eliminato ? DB.voci[n.v] : null;
     return `- ${durata(n.m - pz.da)} · ${n.ignoto ? 'figura senza nome, mostrata come «' + n.testo + '»' : v ? v.nome : n.testo}${n.era ? ' (prima mostrato come «' + n.era + '»)' : ''}${v ? ` | id "${v.id}"` : ''}`;
   });
+  // le creature già segnate stasera a fine Turni o a mano (1.12.1), con il minuto: l'AI le scrive con lo stesso nome. E quello che
+  // il gruppo sa già, perché non lo proponga di nuovo. Solo cose pubbliche, come il resto del prompt
+  const bestie = creatureNote().filter(c => !c.v.segreto);
+  const scontri = !IMPORT.segnalibri ? [] : [].concat(...bestie.map(c => c.incontri.filter(x => !x.segreto && !x.gia && diStasera(x)).map(x => ({ c, x, m: minutoSegnalibro({ quando: x.quando }, ser, reg) }))))
+    .filter(y => y.m >= pz.da && y.m < pz.a).sort((p, q) => p.m - q.m)
+    .map(y => `- ${durata(y.m - pz.da)} · ${y.c.v.nome} | id "${y.c.v.id}" | ${CONOSCENZA[y.x.come].toLowerCase()}${y.x.n ? ', ' + y.x.n + ' abbattute' : ''}`);
+  const saputo = bestie.map(c => ({ c, note: c.scoperte.filter(x => !x.segreto).slice(-12) })).filter(y => y.note.length).map(y => `- ${y.c.v.nome}: ${y.note.map(x => testoPiatto(x.testo).replace(/\s+/g, ' ')).join('; ')}`);
   // quello che c'è già nella bozza (i pezzi prima): solo se il prompt è di quello che viene subito dopo
   const P = N > 1 && pz.n > 1 && IMPORT.fatti.length === pz.n - 1 ? IMPORT.proposte : null;
   const ultimo = pz.n === N;
@@ -5715,16 +6060,18 @@ function promptImport(k) {
     if (P) {
       const s = P.sessione;
       const nuove = P.voci.filter(x => x.azione === 'crea').map(x => `- ${x.dati.nome} (${(TIPI_VOCE[x.dati.tipo] || TIPI_VOCE.png).nome.toLowerCase()}${x.dati.ruolo ? ', ' + x.dati.ruolo : ''})`);
+      const dette = x => x.ok && !(DB.voci[risolvi(x.creatura, 'creatura')] || {}).segreto;   // mai il nome di una creatura segreta
       const coda = testoPiatto(s.riassunto || '').trim().split(/\n\s*\n/).pop().slice(-700);
       pezzoCoda.push('', ...[`COSA È SUCCESSO NEI PEZZI PRIMA (l'hai già raccontato: non ripeterlo, continua da qui):`,
         s.inBreve ? 'In breve: ' + testoPiatto(s.inBreve).replace(/\s+/g, ' ').trim() : '',
         coda ? 'Come finisce il pezzo prima: ' + coda.replace(/\s+/g, ' ') : '',
         nuove.length ? 'Voci nuove di stasera, ancora senza id (se compaiono usa lo stesso nome esatto e lascia l\'id vuoto):\n' + nuove.join('\n') : '',
         P.gesta.filter(g => g.ok).length ? 'Gesta già scritte (non ripeterle):\n' + P.gesta.filter(g => g.ok).map(g => '- ' + testoPiatto(g.t)).join('\n') : '',
+        P.scoperte.some(dette) ? 'Scoperte sulle creature già scritte (non ripeterle):\n' + P.scoperte.filter(dette).map(x => '- ' + nomeDi(x.creatura) + ': ' + testoPiatto(x.testo)).join('\n') : '',
         'Cose in sospeso alla fine del pezzo prima:\n' + (s.sospesi.length ? s.sospesi.map(x => '- ' + testoPiatto(x)).join('\n') : '- nessuna')].filter(Boolean));
     }
     pezzoCoda.push('', `REGOLE PER QUESTO PEZZO (valgono più delle istruzioni generali):`,
-      `- "riassunto", "eventi", "gesta", "citazioni", la "storia" delle voci, la "nota" delle missioni, "rapporti", "oggetti", "monete" e "dicerie": solo quello che succede in QUESTO pezzo.${pz.n > 1 ? ' Il riassunto comincia da dove finisce il pezzo prima, senza riassumerlo.' : ''}`,
+      `- "riassunto", "eventi", "gesta", "citazioni", la "storia" delle voci, le "abbattute" delle creature, "scoperte", la "nota" delle missioni, "rapporti", "oggetti", "monete" e "dicerie": solo quello che succede in QUESTO pezzo.${pz.n > 1 ? ' Il riassunto comincia da dove finisce il pezzo prima, senza riassumerlo.' : ''}`,
       `- "in_sospeso": l'elenco COMPLETO alla fine di questo pezzo${pz.n > 1 ? ': tieni le cose in sospeso qui sopra ancora aperte, togli quelle risolte, aggiungi le nuove' : ''}.`,
       ultimo ? `- "in_breve": 3-5 frasi su TUTTA la serata, pezzi prima compresi. "titolo": il titolo di tutta la serata.` : `- "in_breve": 1-2 frasi su questo pezzo. "titolo": un titolo per questo pezzo.`,
       `- "bottino": solo quello che il gruppo ottiene in questo pezzo; stringa vuota se niente (non scrivere "nessun bottino").`,
@@ -5761,6 +6108,8 @@ function promptImport(k) {
     seg.length ? '\nSEGNALIBRI PRESI AL TAVOLO (minuto della registrazione · tipo · chi ha segnato: nota). Per Citazione verifica l’audio, anche se la nota è vuota. La firma non identifica il parlante:\n' + seg.join('\n') : '',
     momenti.length ? '\nARRIVI ED EVENTI RIVELATI (minuto dell’audio). Usa questi riferimenti per orientarti, senza dedurre dialoghi o fatti che non senti:\n' + momenti.join('\n') : '',
     comparsi.length ? '\nCHI È COMPARSO SULLO SCHERMO DEL TAVOLO (minuto della registrazione · nome esatto). In quel momento si parla di loro o con loro: usa questi nomi e questi id, ma racconta solo quello che senti:\n' + comparsi.join('\n') : '',
+    scontri.length ? '\nCREATURE SEGNATE DAL TAVOLO STASERA (minuto della registrazione, di solito la fine dello scontro). Usa questi nomi e questi id:\n' + scontri.join('\n') : '',
+    saputo.length ? '\nCOSA SAPPIAMO GIÀ DELLE CREATURE (in "scoperte" metti solo cose nuove):\n' + saputo.join('\n') : '',
     ...pezzoCoda,
     '',
     fisse ? 'Rispondi con il JSON dello schema.' : 'FORMATO DELLA RISPOSTA (stessi nomi dei campi; gli elenchi possono avere più elementi o essere vuoti):\n' + JSON.stringify(sch, null, 2)
@@ -5844,6 +6193,8 @@ function aggiungiPezzo(j, continua) {
   P.monete = (Number(P.monete) || 0) + (Number(Q.monete) || 0);
   Q.gesta.forEach(g => { if (!P.gesta.some(x => stessaFrase(x.t, g.t))) P.gesta.push(g); });
   Q.dicerie.forEach(d => { if (!P.dicerie.some(x => stessaFrase(x.testo, d.testo))) P.dicerie.push(d); });
+  // scoperte (1.12.1): la stessa frase su due creature diverse resta due volte
+  Q.scoperte.forEach(d => { if (!P.scoperte.some(x => norm(nomeDi(x.creatura)) === norm(nomeDi(d.creatura)) && stessaFrase(x.testo, d.testo))) P.scoperte.push(d); });
   // rapporti: una riga per compagno e PNG, con le variazioni sommate (al massimo ±2 per sessione) e le note insieme
   const chiave = x => norm(risolvi(x) || x);
   Q.rapporti.forEach(r => {
@@ -5864,6 +6215,8 @@ function aggiungiPezzo(j, continua) {
     ['ruolo', 'descrizione', 'luogo', 'icona', 'committente', 'ricompensa'].forEach(c => { if (vuoto(d[c]) && !vuoto(x[c])) d[c] = x[c]; });
     ['stato', 'atteggiamento'].forEach(c => { if (x[c] !== undefined && x[c] !== '' && x[c] !== null) d[c] = x[c]; });
     if (x.fiducia === 'bassa') d.fiducia = 'bassa';
+    // una creatura: il livello più alto della serata, e le abbattute di ogni pezzo si sommano
+    if (d.tipo === 'creatura') { d.conoscenza = livelloMaggiore(d.conoscenza, x.conoscenza); d.abbattute = (Number(d.abbattute) || 0) + (Number(x.abbattute) || 0); }
     if (gruppo === 'voci') d.alias = (d.alias || []).concat(x.alias || [], norm(x.nome) !== norm(d.nome) ? [x.nome] : []).filter((n, i, t) => n && t.findIndex(m => norm(m) === norm(n)) === i && norm(n) !== norm(d.nome));
     if (gia.azione === 'crea' && q.azione === 'aggiorna' && q.bersaglio) { gia.azione = 'aggiorna'; gia.bersaglio = q.bersaglio; gia.simili = q.simili; }
     if (!gia.dubbio && q.dubbio) gia.dubbio = q.dubbio;
@@ -5987,7 +6340,7 @@ function preparaRevisione(j, pezzo = 1) {
     // sessioni giocate prima dell'app), per dire in revisione cosa guardare e perché
     daControllare: (Array.isArray(s.da_controllare) ? s.da_controllare : []).map(testo).filter(Boolean),
     eventi: (Array.isArray(j.eventi) ? j.eventi : []).filter(e => e && e.testo).map(e => ({ t: testo(e.testo), l: e.luogo || '', ok: true, motivo: testo(e.motivo) })),
-    voci: [], missioni: [], rapporti: [], oggetti: [], dicerie: [],
+    voci: [], missioni: [], rapporti: [], oggetti: [], dicerie: [], scoperte: [],
     // gesta: una frase con il luogo dentro come menzione, così nel diario si legge e si collega da sola
     gesta: (Array.isArray(j.gesta) ? j.gesta : []).filter(g => g && testo(typeof g === 'string' ? g : g.testo)).map(g => ({ t: testo(typeof g === 'string' ? g : g.testo), l: typeof g === 'string' ? '' : testo(g.luogo), ok: true, motivo: typeof g === 'string' ? '' : testo(g.motivo) })),
     monete: Math.round(Number(j.monete) || 0)
@@ -6003,21 +6356,41 @@ function preparaRevisione(j, pezzo = 1) {
     P.sessione.giorni = 0;
     P.sessione.notaGiorni = `Durante la serata l'orologio del gruppo è andato avanti (${testoDurata(oreCampagna() - Number(ser.oraInizio))}) e i giorni li conta già lui: per questo qui c'è 0${daAI ? `; l'AI ne proponeva ${daAI}` : ''}.`;
   }
-  (Array.isArray(j.voci) ? j.voci : []).forEach(v => {
+  const elencoVoci = Array.isArray(j.voci) ? j.voci.slice() : [];
+  // le scoperte (1.12.1). Se parlano di una creatura che l'AI ha scordato fra le voci, la propongo: senza andrebbero perse
+  (Array.isArray(j.scoperte) ? j.scoperte : []).forEach(x => {
+    if (!x || !testo(x.testo) || !testo(x.creatura)) return;
+    const su = testo(x.creatura), id = risolvi(su, 'creatura');
+    if (!id && !/^voc-/.test(su) && !elencoVoci.some(v => v && v.nome && [v.nome].concat(Array.isArray(v.alias) ? v.alias : []).some(n => norm(n) === norm(su)))) elencoVoci.push({ tipo: 'creatura', nome: su, conoscenza: 'sentita', storia: '' });
+    const gia = id && creatureNote(id)[0], nota = gia ? gia.scoperte.find(y => stessaFrase(y.testo, x.testo)) : null;
+    // senza spunta quello che sapevate già e quello che sembra preso dalla scheda del mostro
+    const perche = nota ? (nota.segreto ? 'È fra le scoperte preparate: se l\'hanno capito, rivela quella' : 'La sapevate già') : STATISTICA.test(x.testo) ? 'Sembra un numero di gioco, non una cosa scoperta' : svela(x.testo) && !(id && DB.voci[id].segreto) ? 'Nomina una voce segreta: i giocatori la leggerebbero' : '';
+    P.scoperte.push({ creatura: su, testo: testo(x.testo), genere: GENERI_SCOPERTA[x.tipo] ? x.tipo : 'comportamento', chi: testo(x.chi), ok: !perche, motivo: [testo(x.motivo), perche].filter(Boolean).join(' · ') });
+  });
+  elencoVoci.forEach(v => {
     if (!v || !v.nome) return;
     const tipo = TIPI_VOCE[v.tipo] && v.tipo !== 'pg' ? v.tipo : 'png';
     const esiste = v.id && DB.voci[v.id] && visibile(DB.voci[v.id]) ? v.id : null;
     const simili = trovaSimili(v.nome, 'voci', tipo);
     let azione = 'crea', bersaglio = '', dubbio = '';
     if (esiste) { azione = 'aggiorna'; bersaglio = esiste; }
-    else if (simili[0] && simili[0].punti >= .86) { azione = 'aggiorna'; bersaglio = simili[0].id; }
+    // "Lupo" dentro "Lupo invernale" vale 0,9, ma sono due bestie diverse: una creatura si unisce da sola solo a nome uguale
+    else if (simili[0] && simili[0].punti >= (tipo === 'creatura' ? 1 : .86)) { azione = 'aggiorna'; bersaglio = simili[0].id; }
     else if (simili[0]) dubbio = 'Nome simile a ' + DB.voci[simili[0].id].nome + ' (' + Math.round(simili[0].punti * 100) + '%)';
     const vecchio = bersaglio ? DB.voci[bersaglio] : null;
+    // un mostro finito nel wiki con un altro tipo, prima del Bestiario
+    const altra = tipo === 'creatura' && !bersaglio ? trovaSimili(v.nome, 'voci').find(x => x.punti === 1) : null;
+    if (altra) { azione = 'aggiorna'; bersaglio = altra.id; dubbio = DB.voci[altra.id].nome + ' nel wiki è di tipo ' + TIPI_VOCE[DB.voci[altra.id].tipo].nome + ': per contarla nel Bestiario cambia il tipo in Creatura'; }
     if (!dubbio && (v.stato === 'morto' || v.stato === 'scomparso') && (!vecchio || (vecchio.stato || 'vivo') !== v.stato)) dubbio = v.stato === 'morto' ? 'Risulta morto' : 'Risulta scomparso';
     if (!dubbio && azione === 'aggiorna' && !esiste && simili[0] && simili[0].punti < 1) dubbio = 'Unito per somiglianza a ' + vecchio.nome;
     if (!dubbio && v.fiducia === 'bassa') dubbio = "L'AI non ne è sicura";
     if (testo(v.motivo)) dubbio = testo(v.motivo) + (dubbio ? ' · ' + dubbio : '');
-    P.voci.push({ dati: Object.assign({}, v, { tipo, nome: testo(v.nome), alias: Array.isArray(v.alias) ? v.alias.filter(Boolean) : [] }), azione, bersaglio, simili: simili.slice(0, 6), dubbio });
+    const dati = Object.assign({}, v, { tipo, nome: testo(v.nome), alias: Array.isArray(v.alias) ? v.alias.filter(Boolean) : [] });
+    if (tipo === 'creatura') {
+      dati.abbattute = clamp(Math.round(Number(v.abbattute) || 0), 0, 999);
+      dati.conoscenza = dati.abbattute ? 'combattuta' : CONOSCENZA[v.conoscenza] ? v.conoscenza : 'vista';
+    }
+    P.voci.push({ dati, azione, bersaglio, simili: simili.slice(0, 6), dubbio });
   });
   (Array.isArray(j.missioni) ? j.missioni : []).forEach(m => {
     if (!m || !m.titolo) return;
@@ -6060,11 +6433,11 @@ function differenzeVoce(p) {
   if (alias.length) out.push({ campo: alias.length > 1 ? 'Nuovi alias' : 'Nuovo alias', testo: alias.map(esc).join(', ') });
   if (d.ruolo && !v.ruolo) out.push({ campo: 'Ruolo', testo: esc(d.ruolo) });
   if (d.descrizione && !v.descrizione) out.push({ campo: 'Descrizione', testo: esc(d.descrizione) });
-  if (STATI_PNG[d.stato] && d.stato !== (v.stato || 'vivo')) out.push({ campo: 'Stato', testo: `${esc(STATI_PNG[v.stato || 'vivo'])} → ${esc(STATI_PNG[d.stato])}` });
-  const att = numeroAtteggiamento(d.atteggiamento);
+  if (v.tipo !== 'creatura' && STATI_PNG[d.stato] && d.stato !== (v.stato || 'vivo')) out.push({ campo: 'Stato', testo: `${esc(STATI_PNG[v.stato || 'vivo'])} → ${esc(STATI_PNG[d.stato])}` });
+  const att = v.tipo === 'creatura' ? null : numeroAtteggiamento(d.atteggiamento);
   const vAtt = v.atteggiamento === undefined || v.atteggiamento === '' ? null : Number(v.atteggiamento);
   if (att !== null && att !== vAtt) out.push({ campo: 'Verso il gruppo', testo: `${esc(vAtt === null ? 'non indicato' : ATTEGGIAMENTI[vAtt])} → ${esc(ATTEGGIAMENTI[att])}` });
-  if (d.luogo && risolvi(d.luogo, 'luogo') !== risolvi(v.luogo, 'luogo')) out.push({ campo: 'Si trova a', testo: esc(nomeDi(d.luogo)) });
+  if (d.tipo !== 'creatura' && v.tipo !== 'creatura' && d.luogo && risolvi(d.luogo, 'luogo') !== risolvi(v.luogo, 'luogo')) out.push({ campo: 'Si trova a', testo: esc(nomeDi(d.luogo)) });
   return out;
 }
 
@@ -6115,7 +6488,7 @@ function vistaImporta() {
   }
   return `<h1 class="t1">Importa una sessione</h1>
   <div class="lettura fioco" style="margin-top:10px"><p>Dalla registrazione al diario in tre passaggi. Il lavoro pesante lo fa Google AI Studio: tu controlli e salvi.</p></div>
-  ${vecchie ? `<div class="avviso-import"><strong>Schema e istruzioni sono cambiati</strong> per le frasi memorabili (versione 3). Ricopia entrambi in AI Studio dal riquadro qui sotto, poi riaccendi "già in AI Studio". Fino ad allora il prompt contiene di nuovo tutte le regole.</div>` : ''}
+  ${vecchie ? `<div class="avviso-import"><strong>Schema e istruzioni sono cambiati</strong> per il Bestiario, con creature e scoperte (versione 4). Ricopia entrambi in AI Studio dal riquadro qui sotto, poi riaccendi "già in AI Studio". Fino ad allora il prompt contiene di nuovo tutte le regole.</div>` : ''}
   <details class="prima-volta"${fisse ? '' : ' open'}><summary>${ico('info')}Prima volta in AI Studio? Preparalo una volta sola</summary>
     <ol class="passi-legenda">
       <li><strong>Schema:</strong> nel pannello a destra attiva <em>Structured output</em>, tocca <em>Edit</em> e incolla lo schema. Da lì l'AI risponde sempre con un JSON valido.</li>
@@ -6204,20 +6577,28 @@ function revisioneHTML() {
     opz.push(`<option value="salta" ${p.azione === 'salta' ? 'selected' : ''}>Non importare</option>`);
     let dettagli = '';
     if (p.azione === 'crea') {
-      const parti = [(TIPI_VOCE[d.tipo] || TIPI_VOCE.png).nome + ' nuovo'];
+      const parti = [(TIPI_VOCE[d.tipo] || TIPI_VOCE.png).nome + (d.tipo === 'creatura' ? ' nuova' : ' nuovo')];
       if (d.luogo) parti.push('a ' + esc(nomeDi(d.luogo)));
       const att = numeroAtteggiamento(d.atteggiamento);
       if (att !== null) parti.push(esc(ATTEGGIAMENTI[att]).toLowerCase());
       if (STATI_PNG[d.stato] && d.stato !== 'vivo') parti.push(esc(STATI_PNG[d.stato]).toLowerCase());
       dettagli = `<li>${parti.join(', ')}</li>${d.descrizione ? `<li>${esc(d.descrizione)}</li>` : ''}`;
     } else if (p.azione === 'aggiorna') {
-      dettagli = differenzeVoce(p).map(x => `<li><b>${x.campo}:</b> ${x.testo}</li>`).join('') || '<li>Solo una nuova riga nella cronologia</li>';
+      dettagli = differenzeVoce(p).map(x => `<li><b>${x.campo}:</b> ${x.testo}</li>`).join('') || `<li>Solo una nuova riga nella cronologia${d.tipo === 'creatura' ? ' e nel Bestiario' : ''}</li>`;
+    }
+    // una creatura (1.12.1): quanto l'avete conosciuta stasera e quante abbattute. Se il tavolo l'ha già segnata vale quello
+    let bestia = '';
+    if (d.tipo === 'creatura' && p.azione !== 'salta' && !(p.azione === 'aggiorna' && DB.voci[p.bersaglio] && DB.voci[p.bersaglio].tipo !== 'creatura')) {
+      const gia = p.azione === 'aggiorna' ? (creatureNote(p.bersaglio)[0] || { incontri: [] }).incontri.filter(diStasera) : [];
+      bestia = gia.some(x => x.come === 'combattuta') ? `<p class="fioco piccolo">Già segnata dal tavolo stasera${gia.some(x => x.n) ? ', ' + gia.reduce((a, x) => a + x.n, 0) + ' abbattute' : ''}: non la conto di nuovo.</p>`
+        : `<div class="bes-rev"><label>Stasera<select data-a="rev-dato" data-gruppo="voci" data-i="${i}" data-k="conoscenza" aria-label="Quanto avete conosciuto ${esc(d.nome)} stasera">${Object.entries(CONOSCENZA).map(([k, t]) => `<option value="${k}" ${d.conoscenza === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>Abbattute<input type="number" min="0" max="999" inputmode="numeric" data-a="rev-dato" data-gruppo="voci" data-i="${i}" data-k="abbattute" value="${esc(d.abbattute || 0)}" aria-label="Quante ${esc(d.nome)} abbattute"></label></div>`;
     }
     // il nome si corregge qui (le menzioni lo seguono, vedi rinominaProposta); la frase di stasera anche
     return `<article class="prop t-${cl}${p.azione === 'salta' ? ' saltata' : ''}" id="rev-voci-${i}">
       <div class="testa">${sigillo({ tipo: d.tipo, nome: d.nome, icona: d.icona })}<div class="corpo"><input type="text" class="nome-rev" value="${esc(d.nome)}" data-a="rev-nome" data-gruppo="voci" data-i="${i}" aria-label="Nome di ${esc(d.nome)}"><small>${esc(d.ruolo || (TIPI_VOCE[d.tipo] || TIPI_VOCE.png).nome)}</small></div></div>
       ${p.dubbio ? `<p class="motivo-dubbio">${ico('info')}${esc(p.dubbio)}</p>` : ''}
-      <textarea class="breve" data-a="rev-dato" data-gruppo="voci" data-i="${i}" data-k="storia" data-menzioni rows="2" placeholder="Cosa ha fatto stasera" aria-label="Cosa ha fatto stasera">${esc(d.storia || '')}</textarea>
+      <textarea class="breve" data-a="rev-dato" data-gruppo="voci" data-i="${i}" data-k="storia" data-menzioni rows="2" placeholder="Cosa ha fatto stasera" aria-label="Cosa ha fatto stasera">${esc(d.storia || '')}</textarea>${bestia}
       <div class="scelta-rev"><select data-a="rev-azione" data-gruppo="voci" data-i="${i}" aria-label="Cosa fare con ${esc(d.nome)}">${opz.join('')}</select>
       <button class="btn btn--testo btn--piccolo" data-a="rev-stessa-apri" data-gruppo="voci" data-i="${i}">È la stessa voce di…</button></div>
       ${dettagli && p.azione !== 'salta' ? `<ul class="diff">${dettagli}</ul>` : ''}</article>`;
@@ -6273,6 +6654,19 @@ function revisioneHTML() {
   if (P.dicerie.length) {
     h += `<h3 class="t3" style="margin:24px 0 10px">Voci di taverna <span class="fioco piccolo">${P.dicerie.length}</span></h3>` + P.dicerie.map((d, i) =>
       `<label class="spunta prop-riga"><input type="checkbox" data-a="rev-ok" data-gruppo="dicerie" data-i="${i}" ${d.ok ? 'checked' : ''}><span><span class="n-rev">${i + 1}</span>${testoRicco(d.testo, 'riga')}<br><span class="fioco piccolo">${[d.chi ? 'da ' + esc(nomeDi(d.chi)) : '', d.dove ? 'a ' + esc(nomeDi(d.dove)) : ''].filter(Boolean).join(', ') || 'chi la racconta non si sa'}</span>${motivo(d)}</span></label>`).join('');
+  }
+  // le scoperte sulle creature (1.12.1): si correggono e si spuntano come le gesta. In fianco la creatura a cui vanno
+  if (P.scoperte.length) {
+    h += `<h3 class="t3" style="margin:24px 0 10px">${ico('creatura')} Scoperte sulle creature <span class="fioco piccolo">${P.scoperte.length}</span></h3>
+      <p class="fioco piccolo">Tieni solo quello che avete capito giocando. Le statistiche restano su D&amp;D Beyond.</p>
+      <ol class="righe-rev">${P.scoperte.map((x, i) => {
+        const id = risolvi(x.creatura, 'creatura'), w = id && DB.voci[id], nuova = P.voci.some(p => p.dati.tipo === 'creatura' && (p.azione === 'crea' || (p.azione === 'aggiorna' && (DB.voci[p.bersaglio] || {}).tipo === 'creatura')) && [p.dati.nome].concat(p.dati.alias || []).some(n => norm(n) === norm(x.creatura)));
+        return `<li class="${x.ok ? '' : 'fuori'}"><input type="checkbox" data-a="rev-ok" data-gruppo="scoperte" data-i="${i}" ${x.ok ? 'checked' : ''} aria-label="Tieni la scoperta ${i + 1}">
+        <div class="corpo"><span class="n-rev">${i + 1}</span><textarea class="breve" data-a="rev-scoperta" data-k="testo" data-i="${i}" data-menzioni rows="2" aria-label="Testo della scoperta ${i + 1}">${esc(x.testo)}</textarea>
+          <div class="bes-scelta"><select data-a="rev-scoperta" data-k="genere" data-i="${i}" aria-label="Tipo della scoperta ${i + 1}">${Object.entries(GENERI_SCOPERTA).map(([k, t]) => `<option value="${k}" ${x.genere === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          <span class="fioco piccolo">su ${esc(nomeDi(x.creatura) || x.creatura)}${x.chi && nomeDi(x.chi) ? ', da ' + esc(nomeDi(x.chi)) : ''}</span></div>
+          ${(w && w.tipo === 'creatura') || nuova ? motivo(x) : `<span class="motivo-dubbio">${ico('info')}Non è una creatura del Bestiario: questa riga non si salva</span>`}</div></li>`;
+      }).join('')}</ol>`;
   }
   h += `<h3 class="t3" style="margin:24px 0 10px">${ico('gesta', 'i-gesta')} Gesta del gruppo <span class="fioco piccolo">${P.gesta.length}</span></h3>${righeRev('gesta', 'la gesta')}
     <button class="btn btn--testo btn--piccolo" data-a="rev-aggiungi" data-gruppo="gesta">${ico('piu')}Aggiungi una gesta</button>`;
@@ -6392,28 +6786,46 @@ function applicaImport() {
     const riga = d.storia ? [{ s: sid, t: String(d.storia) }] : [];
     const att = numeroAtteggiamento(d.atteggiamento);
     if (p.azione === 'crea') {
-      const rec = { id: p._id, tipo: d.tipo, nome: d.nome, alias: d.alias || [], ruolo: String(d.ruolo || ''), descrizione: String(d.descrizione || ''), luogo: rif(d.luogo, 'luogo'), storia: riga };
+      const rec = { id: p._id, tipo: d.tipo, nome: d.nome, alias: d.alias || [], ruolo: String(d.ruolo || ''), descrizione: String(d.descrizione || ''), luogo: d.tipo === 'creatura' ? '' : rif(d.luogo, 'luogo'), storia: riga };
       if (rec.luogo === p._id) rec.luogo = '';
-      if (STATI_PNG[d.stato]) rec.stato = d.stato;
-      if (att !== null) rec.atteggiamento = att;
+      if (STATI_PNG[d.stato] && d.tipo !== 'creatura') rec.stato = d.stato;
+      if (att !== null && d.tipo !== 'creatura') rec.atteggiamento = att;
       if (d.tipo === 'luogo') rec.icona = ICONE_LUOGO[d.icona] ? d.icona : 'punto';
       crea('voci', rec);
     } else {
       const v = DB.voci[p._id];
       if (!v) return;
-      const campi = {};
+      const campi = {}, bestia = v.tipo === 'creatura';   // niente stato, atteggiamento e "dove si trova"
       const alias = (v.alias || []).slice();
       [d.nome].concat(d.alias || []).forEach(n => { if (n && norm(n) !== norm(v.nome) && !alias.some(a => norm(a) === norm(n))) alias.push(n); });
       if (alias.length !== (v.alias || []).length) campi.alias = alias;
       if (d.ruolo && !v.ruolo) campi.ruolo = String(d.ruolo);
       if (d.descrizione && !v.descrizione) campi.descrizione = String(d.descrizione);
-      if (STATI_PNG[d.stato] && d.stato !== (v.stato || 'vivo')) campi.stato = d.stato;
+      if (!bestia && STATI_PNG[d.stato] && d.stato !== (v.stato || 'vivo')) campi.stato = d.stato;
       const vAtt = v.atteggiamento === undefined || v.atteggiamento === '' ? null : Number(v.atteggiamento);
-      if (att !== null && att !== vAtt) campi.atteggiamento = att;
-      if (d.luogo) { const l = rif(d.luogo, 'luogo'); if (l !== p._id && l !== risolvi(v.luogo, 'luogo') && l !== v.luogo) campi.luogo = l; }
+      if (!bestia && att !== null && att !== vAtt) campi.atteggiamento = att;
+      if (!bestia && d.tipo !== 'creatura' && d.luogo) { const l = rif(d.luogo, 'luogo'); if (l !== p._id && l !== risolvi(v.luogo, 'luogo') && l !== v.luogo) campi.luogo = l; }
       if (riga.length) campi.storia = (v.storia || []).concat(riga);
       if (Object.keys(campi).length) modifica('voci', p._id, campi);
     }
+  });
+
+  // 2b. il Bestiario (1.12.1): un incontro per creatura e le scoperte spuntate, righe nuove che Annulla toglie. Se il tavolo
+  // l'ha già segnata stasera (fine dei Turni, o a mano) l'incontro non si ripete; se l'AI ne sa di più alza solo il livello.
+  // Quello che riguarda una creatura segreta resta segreto: ad Annulla, che i giocatori leggono, va solo l'id della riga
+  P.voci.forEach(p => {
+    const v = p.azione !== 'salta' && p.dati.tipo === 'creatura' ? DB.voci[p._id] : null;
+    if (!v || v.tipo !== 'creatura') return;
+    const n = clamp(Math.round(Number(p.dati.abbattute) || 0), 0, 999), come = n ? 'combattuta' : CONOSCENZA[p.dati.conoscenza] ? p.dati.conoscenza : 'vista';
+    const gia = (creatureNote(v.id)[0] || { incontri: [] }).incontri.filter(diStasera), fin = gia.reduce((a, x) => livelloMaggiore(a, x.come), '');
+    if (gia.length && livelloMaggiore(fin, come) === fin) return;
+    const l = DB.voci[rif(p.dati.luogo, 'luogo')], luogo = l && l.tipo === 'luogo' && (!l.segreto || v.segreto) ? l.id : '';
+    crea('config', Object.assign({ id: nuovoIdConfig('inc-'), valore: Object.assign({ su: v.id, come, n: gia.some(x => x.n) ? 0 : n, luogo, sessione: sid, serata: 0, quando: Date.now(), chi: '' }, gia.length && fin !== 'sentita' ? { gia: 1 } : {}) }, v.segreto ? { segreto: 1 } : {}));
+  });
+  P.scoperte.filter(x => x.ok && String(x.testo || '').trim()).forEach(x => {
+    const v = DB.voci[rif(x.creatura, 'creatura')];
+    if (!v || v.tipo !== 'creatura') return;
+    crea('config', Object.assign({ id: nuovoIdConfig('bst-'), valore: { su: v.id, testo: x.testo.trim(), genere: GENERI_SCOPERTA[x.genere] ? x.genere : 'comportamento', chi: rif(x.chi) || x.chi || '', sessione: sid, serata: 0 } }, v.segreto ? { segreto: 1 } : {}));
   });
 
   // 3. missioni
@@ -6623,6 +7035,7 @@ function riprendiBozzaRevisione() {
     Object.assign(IMPORT, { proposte: r.proposte, numero: r.numero, data: r.data, correzioni: r.correzioni || '', esitoCorrezioni: r.esito || [] });
     if (aPezzi) Object.assign(IMPORT, { pezzi: Number(r.pezzi), tagli: r.tagli, fatti: r.fatti, copiati: r.copiati || {}, avvisi: r.avvisi || [] });
     IMPORT.segnalibri = r.segnalibri !== false;
+    if (!Array.isArray(IMPORT.proposte.scoperte)) IMPORT.proposte.scoperte = [];   // una bozza aperta con la 1.12
     // Fino alla 1.11.1 la bozza aveva chi e testo, senza spunta né tempo. L'ordine era quello
     // delle risposte concatenate. Recupero pezzo e minuto dal JSON originale, se ancora disponibile.
     const s = IMPORT.proposte.sessione;
@@ -6658,6 +7071,7 @@ function cambiaRevisione(fTesto, fRif) {
   P.eventi.forEach(e => { t(e, 't'); r(e, 'l'); });
   P.gesta.forEach(g => { t(g, 't'); r(g, 'l'); });
   P.dicerie.forEach(d => { t(d, 'testo'); r(d, 'chi'); r(d, 'dove'); });
+  P.scoperte.forEach(x => { t(x, 'testo'); r(x, 'creatura'); r(x, 'chi'); });
   P.voci.forEach(p => { ['storia', 'descrizione', 'ruolo'].forEach(k => t(p.dati, k)); r(p.dati, 'luogo'); });
   P.missioni.forEach(p => { ['nota', 'descrizione', 'ricompensa'].forEach(k => t(p.dati, k)); r(p.dati, 'committente'); r(p.dati, 'luogo'); });
   P.rapporti.forEach(x => { t(x, 'nota'); r(x, 'png'); });
@@ -6712,6 +7126,7 @@ function unisciProposte(gruppo, i, j) {
   const campo = gruppo === 'voci' ? 'storia' : 'nota';
   b.dati[campo] = [b.dati[campo], a.dati[campo]].filter(x => x && String(x).trim()).join(' ');
   if (gruppo === 'voci') b.dati.alias = (b.dati.alias || []).concat(a.dati.alias || []).filter((n, k, t) => n && norm(n) !== norm(b.dati.nome) && t.findIndex(x => norm(x) === norm(n)) === k);
+  if (b.dati.tipo === 'creatura' && a.dati.tipo === 'creatura') { b.dati.conoscenza = livelloMaggiore(b.dati.conoscenza, a.dati.conoscenza); b.dati.abbattute = (Number(b.dati.abbattute) || 0) + (Number(a.dati.abbattute) || 0); }
   Object.keys(a.dati).forEach(k => { if ((b.dati[k] === undefined || b.dati[k] === '') && a.dati[k] !== '' && a.dati[k] !== undefined) b.dati[k] = a.dati[k]; });
   if (a.dubbio && !b.dubbio) b.dubbio = a.dubbio;
   lista.splice(i, 1);
@@ -6759,7 +7174,7 @@ const FORMATO_CORREZIONI = [
   '- unisci NOME con l\'id ID: la voce proposta è quella del wiki con quell\'id (il nome sbagliato diventa un alias). Va bene anche "unisci NOME con NOME DEL WIKI"',
   '- crea NOME: la voce proposta è davvero nuova, anche se somiglia a una del wiki',
   '- togli la voce NOME, togli la missione TITOLO: non si importano',
-  '- togli il fatto N, togli la gesta N, togli la diceria N, togli l\'oggetto N, togli il rapporto N, togli la cosa in sospeso N (N conta da 1, nell\'ordine del JSON; più numeri: "togli le gesta 2 e 3")',
+  '- togli il fatto N, togli la gesta N, togli la diceria N, togli la scoperta N, togli l\'oggetto N, togli il rapporto N, togli la cosa in sospeso N (N conta da 1, nell\'ordine del JSON; più numeri: "togli le gesta 2 e 3")',
   '- aggiungi il fatto TESTO, aggiungi la gesta TESTO (con @[Nome] e #[Luogo])',
   '- sostituisci "TESTO" con "TESTO": in tutti i testi della sessione',
   '- stato di NOME: morto | vivo | scomparso; stato della missione TITOLO: attiva | compiuta | fallita | abbandonata',
@@ -6834,7 +7249,7 @@ function applicaCorrezioni(testo) {
       P[prop.gruppo][prop.i].azione = 'crea';
       return esito(true, `${nomeProposta(prop)} diventa ${prop.gruppo === 'voci' ? 'una voce nuova' : 'una missione nuova'}`);
     }
-    if ((m = c.match(/^togli\s+(?:il|la|lo|l['’]|le|i|gli)?\s*(fatt[oi]|event[oi]|gesta|dicerie|diceria|oggett[oi]|rapport[oi]|cos[ae]\s+in\s+sospeso|sospes[oi]|voce|missione)\s+(.+)$/i))) {
+    if ((m = c.match(/^togli\s+(?:il|la|lo|l['’]|le|i|gli)?\s*(fatt[oi]|event[oi]|gesta|dicerie|diceria|scopert[ae]|oggett[oi]|rapport[oi]|cos[ae]\s+in\s+sospeso|sospes[oi]|voce|missione)\s+(.+)$/i))) {
       const cosa = m[1].toLowerCase(), resto = virgolette(m[2]);
       if (/^(voce|missione)$/.test(cosa)) {
         const prop = trovaProposta(resto, cosa === 'voce' ? 'voci' : 'missioni');
@@ -6842,7 +7257,7 @@ function applicaCorrezioni(testo) {
         P[prop.gruppo][prop.i].azione = 'salta';
         return esito(true, `${nomeProposta(prop)} non si importa`);
       }
-      const gruppo = /^fatt|^event/.test(cosa) ? 'eventi' : cosa === 'gesta' ? 'gesta' : /^dicer/.test(cosa) ? 'dicerie' : /^oggett/.test(cosa) ? 'oggetti' : /^rapport/.test(cosa) ? 'rapporti' : 'sospesi';
+      const gruppo = /^fatt|^event/.test(cosa) ? 'eventi' : cosa === 'gesta' ? 'gesta' : /^dicer/.test(cosa) ? 'dicerie' : /^scopert/.test(cosa) ? 'scoperte' : /^oggett/.test(cosa) ? 'oggetti' : /^rapport/.test(cosa) ? 'rapporti' : 'sospesi';
       const lista = gruppo === 'sospesi' ? P.sessione.sospesi : P[gruppo];
       let quali = numeri(resto);
       // un oggetto si può togliere anche per nome
@@ -6918,6 +7333,7 @@ function wikiPerAI() {
     ...perTipo('luogo', 'LUOGHI'),
     ...perTipo('fazione', 'FAZIONI'),
     ...perTipo('oggetto', 'OGGETTI'),
+    ...perTipo('creatura', 'CREATURE'),
     'MISSIONI',
     ...(missioni.length ? missioni.map(m => `- ${m.id} | ${m.titolo} | ${STATI_MISSIONE[m.stato || 'attiva'].toLowerCase()}` + (m.committente && nomeDi(m.committente) ? ' | affidata da ' + nomeDi(m.committente) : '') +
       (m.luogo && nomeDi(m.luogo) ? ' | a ' + nomeDi(m.luogo) : '') + (numSes(m.apertaIn) ? ' | dalla sessione ' + numSes(m.apertaIn) : '') + (numSes(m.chiusaIn) ? ', chiusa nella ' + numSes(m.chiusaIn) : '')) : ['- nessuna']),
@@ -7692,6 +8108,15 @@ function caricaDemo() {
   voce({ id: 'demo-ilsa', tipo: 'png', nome: 'Ilsa Pinnagrigia', ruolo: 'Pescatrice di trote', luogo: 'demo-targos', stato: 'vivo', atteggiamento: 1, descrizione: 'Vende il pesce migliore del lago, e qualche voce di troppo.' });
   voce({ id: 'demo-gilda', tipo: 'fazione', nome: 'Gilda dei Legnaioli', ruolo: 'Taglialegna di Lonelywood', luogo: 'demo-lonely', atteggiamento: 0 });
   voce({ id: 'demo-slitta', tipo: 'oggetto', nome: 'Slitta grande', ruolo: 'La prima slitta da carico della compagnia', luogo: 'demo-bryn', storia: [{ s: 'demo-s1', t: 'Comprata a metà prezzo da @[Sven Mezzaslitta].' }] });
+
+  // il Bestiario (1.12.1): una creatura combattuta con due scoperte, una solo sentita nominare
+  voce({ id: 'demo-lupo', tipo: 'creatura', nome: 'Lupo della tundra', ruolo: 'Branchi magri che seguono le slitte' });
+  voce({ id: 'demo-bestia', tipo: 'creatura', nome: 'La bestia sotto il lago', ruolo: 'Ne parlano i pescatori' });
+  salva('config', d({ id: 'inc-demo1', valore: { su: 'demo-lupo', come: 'combattuta', n: 3, luogo: 'demo-east', sessione: 'demo-s2', serata: 0 } }), L);
+  salva('config', d({ id: 'inc-demo2', valore: { su: 'demo-lupo', come: 'vista', n: 0, luogo: 'demo-goodmead', sessione: 'demo-s3', serata: 0 } }), L);
+  salva('config', d({ id: 'inc-demo3', valore: { su: 'demo-bestia', come: 'sentita', n: 0, luogo: '', sessione: 'demo-s3', serata: 0 } }), L);
+  salva('config', d({ id: 'bst-demo1', valore: { su: 'demo-lupo', testo: 'Seguono la slitta da lontano e attaccano solo quando ci fermiamo', genere: 'comportamento', chi: 'demo-brunna', sessione: 'demo-s2', serata: 0 } }), L);
+  salva('config', d({ id: 'bst-demo2', valore: { su: 'demo-lupo', testo: 'Una torcia agitata forte li tiene lontani', genere: 'debolezza', chi: 'demo-alle', sessione: 'demo-s2', serata: 0 } }), L);
 
   // Missioni
   salva('missioni', d({ id: 'demo-m1', titolo: 'I cani di Orsk', stato: 'completata', committente: 'demo-orsk', luogo: 'demo-east', ricompensa: 'Una muta di sei cani', apertaIn: 'demo-s2', chiusaIn: 'demo-s2', storia: [{ s: 'demo-s2', t: 'Cani ritrovati e riportati al recinto.' }] }), L);
@@ -8875,7 +9300,7 @@ function foglioArrivi() {
 // Restituisce [{ t, ok, su, scelte: [{ su, nome, luogo }] }]; su = id, oppure il nome di una voce che nasce con l'import.
 function sospesiCollegati(P) {
   const voci = elenco('voci', v => !v.segreto && TIPI_IN_SCENA.includes(v.tipo) && v.tipo !== 'oggetto').map(v => ({ su: v.id, nome: v.nome, nomi: [v.nome].concat(v.alias || []), tipo: v.tipo, interno: !!v.luogo }))
-    .concat(P.voci.filter(p => p.azione === 'crea' && ['png', 'luogo', 'fazione'].includes(p.dati.tipo)).map(p => ({ su: p.dati.nome, nome: p.dati.nome, nomi: [p.dati.nome].concat(p.dati.alias || []), tipo: p.dati.tipo, interno: !!p.dati.luogo })));
+    .concat(P.voci.filter(p => p.azione === 'crea' && ['png', 'luogo', 'fazione', 'creatura'].includes(p.dati.tipo)).map(p => ({ su: p.dati.nome, nome: p.dati.nome, nomi: [p.dati.nome].concat(p.dati.alias || []), tipo: p.dati.tipo, interno: !!p.dati.luogo })));
   // di una persona basta il nome proprio ("Cora" per Cora Mulphoon), se lo porta una sola
   const proprio = v => v.tipo === 'png' ? norm(v.nome).split(' ')[0] : '', quanti = {};
   voci.forEach(v => { const p = proprio(v); if (p) quanti[p] = (quanti[p] || 0) + 1; });
@@ -8932,7 +9357,7 @@ function azioneArrivi(a, el, form) {
       apriFoglio(`<div class="foglio-testa"><h2 class="t2">${p ? 'Modifica il promemoria' : v ? (v.tipo === 'luogo' ? 'Arrivando a ' : 'Quando compare ') + esc(v.nome) : 'Nuovo promemoria'}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
         <form data-a="arr-salva" data-id="${esc(p ? p.id : '')}" data-su="${esc(su)}" data-torna="${esc(el.dataset.torna || '')}">
         <label class="campo"><span>Cosa ricordare</span><textarea name="testo" required maxlength="300" data-menzioni placeholder="Scrivi @ per citare una persona e # per un luogo">${esc(p ? p.testo : '')}</textarea></label>
-        ${su ? '' : `<label class="campo"><span>Dove, o con chi</span><select name="su">${fila('Luoghi', voci.filter(x => x.tipo === 'luogo'))}${fila('Persone, fazioni e oggetti', voci.filter(x => x.tipo !== 'luogo'))}</select></label>`}
+        ${su ? '' : `<label class="campo"><span>Dove, o con chi</span><select name="su">${fila('Luoghi', voci.filter(x => x.tipo === 'luogo'))}${fila('Persone, fazioni, oggetti e creature', voci.filter(x => x.tipo !== 'luogo'))}</select></label>`}
         ${p ? '' : `<div class="campo"><span class="etichetta">Chi lo vede</span><div class="pillole">${segreta ? '' : per('gruppo', 'Di tutti', !master)}${per('mio', 'Solo mio', false)}${master ? per('segreto', 'Segreto del Master', true) : ''}</div>
           <p class="fioco piccolo">"Solo mio" resta su questo telefono: non va nel foglio del gruppo, e si perde cambiando telefono.${master ? ' "Segreto" lo vede solo chi ha la chiave del Master.' : ''}</p></div>`}
         <p class="errore" id="arr-errore" hidden></p>
@@ -9312,6 +9737,338 @@ function battitoAudio() {
   }
   if (!attivo && t.timer) { clearInterval(t.timer); t.timer = 0; }
   aggiornaStatoAudio();
+}
+
+// =====================================================================
+// BESTIARIO DEL GRUPPO (1.12.1): le creature incontrate, con quello che il gruppo ha scoperto
+// ---------------------------------------------------------------------
+// Niente statistiche: punti ferita, CA e attacchi restano su D&D Beyond e nel manuale del Master. Qui c'è solo quello che i
+// personaggi sanno: dove l'hanno incontrata, quante volte, quante ne hanno abbattute, e "Cosa sappiamo", una riga per scoperta.
+//
+// I DATI. Una creatura è una voce del wiki con tipo 'creatura': ha già menzioni, alias, ritratto, In scena, promemoria e
+// Rivela. Il resto sono righe config, una per fatto, così due telefoni non si sovrascrivono e "Annulla l'import" toglie
+// solo le righe sue. Code.gs non cambia.
+//   bst-…   una SCOPERTA: { su: id della creatura, testo, genere, chi, sessione, serata }. Segreta finché il Master non la
+//           rivela, come le dicerie preparate
+//   inc-…   un INCONTRO: { su, come, n: abbattute, luogo, sessione, serata, quando, chi, t?, gia? }
+//             come  quanto la si è conosciuta quella volta (una chiave di CONOSCENZA)
+//             t     gli id dei nemici dei Turni da cui viene: chiudere due volte lo stesso scontro non lo conta due volte
+//             gia   1 = lo stesso scontro era già segnato quella sera: alza la conoscenza ma non il numero delle volte
+//   voci.conoscenza   il livello scelto a mano; vale il più alto fra questo e quelli degli incontri
+//
+// VOLTE E ABBATTUTE SI CONTANO DALLE RIGHE, non sono numeri salvati: niente conflitti fra telefoni e niente da rimettere
+// a posto quando si annulla un import.
+//
+// LA SESSIONE di una riga segnata al tavolo non esiste ancora: la riga tiene "serata" (l'istante d'inizio) e il numero si
+// ricava dalla sessione che l'import salverà con lo stesso inizio (sessioneBestia). Così l'import non deve toccare le righe, e
+// annullarlo non deve slegarle.
+//
+// I SEGRETI: le righe di una creatura segreta sono segrete anche loro. Rivelare la creatura pubblica gli incontri (il tavolo li
+// ha giocati) ma non le scoperte: quelle si rivelano una alla volta, quando il gruppo ci arriva.
+// =====================================================================
+const CONOSCENZA = { sentita: 'Sentita nominare', vista: 'Vista', combattuta: 'Combattuta', studiata: 'Studiata' };
+const GENERI_SCOPERTA = { debolezza: 'Debolezza', resistenza: 'Resistenza', comportamento: 'Comportamento', vive: 'Dove vive', lascia: 'Cosa lascia' };
+const BESTIARIO = { conoscenza: '', luogo: '' };   // i filtri dell'elenco: restano finché l'app è aperta
+// Le scoperte sono parole del gruppo, non la scheda del mostro: un numero di gioco in revisione nasce senza spunta
+const STATISTICA = /\b(?:CA|PF|CD|GS)\s*(?:di\s*)?\d|classe armatura|grado di sfida|\d+\s*punti ferita|tiro salvezza|\b\d+d\d+\b/i;
+
+function livelloMaggiore(a, b) { const k = Object.keys(CONOSCENZA); return k.indexOf(b) > k.indexOf(a) ? b : k.includes(a) ? a : ''; }
+// La sessione di una scoperta o di un incontro, null se non c'è ancora (stasera) o non si sa
+function sessioneBestia(x) {
+  const s = x.sessione && DB.sessioni[x.sessione];
+  if (visibile(s)) return s;
+  return x.serata ? elenco('sessioni').find(y => y.serata && Number(y.serata.inizio) === Number(x.serata)) || null : null;
+}
+function diStasera(x) { const ser = serata(); return !!ser && Number(x.serata) === Number(ser.inizio); }
+
+// Tutto quello che c'è su una creatura (o su tutte), già contato e in ordine: lo usano l'elenco, la pagina, l'import e il prompt
+function creatureNote(soloId) {
+  const I = indice(), carte = {};
+  elenco('voci', v => v.tipo === 'creatura' && (!soloId || v.id === soloId)).forEach(v => {
+    carte[v.id] = { v, incontri: [], scoperte: [], volte: 0, abbattute: 0, minimo: '', luoghi: [], ordine: I.ultimaVolta[v.id] || 0, stasera: false };
+  });
+  righeConfig('inc-').forEach(r => {
+    const c = carte[r.valore.su], x = Object.assign({ id: r.id, segreto: r.segreto }, r.valore);
+    if (!c) return;
+    const s = sessioneBestia(x);
+    x.s = s; x.n = Math.max(0, Number(x.n) || 0);
+    x.ordine = diStasera(x) ? 1e6 : s ? Number(s.numero) || 0 : 0;
+    c.incontri.push(x);
+    // averne solo sentito parlare, o averla studiata in biblioteca, non è un incontro
+    if (['vista', 'combattuta'].includes(x.come) && !x.gia) c.volte++;
+    c.abbattute += x.n;
+    c.minimo = livelloMaggiore(c.minimo, x.come);
+    const l = DB.voci[x.luogo];
+    if (visibile(l) && !c.luoghi.includes(l.id)) c.luoghi.push(l.id);
+    c.ordine = Math.max(c.ordine, x.ordine);
+    c.stasera = c.stasera || diStasera(x);
+  });
+  righeConfig('bst-').forEach(r => {
+    const c = carte[r.valore.su], x = Object.assign({ id: r.id, segreto: r.segreto, agg: r.agg }, r.valore);
+    if (c && x.testo) { x.s = sessioneBestia(x); c.scoperte.push(x); }
+  });
+  return Object.values(carte).map(c => {
+    c.livello = livelloMaggiore(c.minimo, c.v.conoscenza) || 'sentita';
+    c.incontri.sort((a, b) => b.ordine - a.ordine || (Number(b.quando) || 0) - (Number(a.quando) || 0));
+    const generi = Object.keys(GENERI_SCOPERTA);
+    c.scoperte.sort((a, b) => generi.indexOf(a.genere) - generi.indexOf(b.genere) || String(a.agg || '').localeCompare(String(b.agg || '')));
+    return c;
+  }).sort((a, b) => b.ordine - a.ordine || String(a.v.nome).localeCompare(String(b.v.nome), 'it'));
+}
+
+// Le righe di "Cosa sappiamo", con il tipo, la sessione e chi l'ha scoperta. conNome: in Regia c'è anche la creatura
+function righeScoperte(lista, conNome) {
+  return `<ul class="dicerie scoperte">${lista.map(x => {
+    const v = DB.voci[x.su];
+    const meta = [x.s ? 'sessione ' + esc(x.s.numero) : diStasera(x) ? 'stasera' : '', x.chi ? esc(nomeDi(x.chi)) : '', conNome && v && v.segreto ? 'la creatura è ancora segreta' : ''].filter(Boolean).join(', ');
+    return `<li class="diceria"><div class="corpo"><p>${conNome && v ? `<a class="m m--creatura" href="#/voce/${encodeURIComponent(v.id)}">${esc(v.nome)}</a>: ` : ''}${testoRicco(x.testo, 'riga')}</p>
+      <p class="piccolo fioco"><span class="chip chip--mini">${GENERI_SCOPERTA[x.genere] || GENERI_SCOPERTA.comportamento}</span> ${meta}</p></div>
+      <div class="azioni-riga">${x.segreto && IMPOST.master ? `<button class="btn btn--piccolo btn--primario" data-a="bes-rivela" data-id="${esc(x.id)}">Rivela</button>` : ''}<button class="btn-icona btn-icona--mini" data-a="bes-scoperta" data-id="${esc(x.id)}" aria-label="Modifica la scoperta">${ico('modifica')}</button></div></li>`;
+  }).join('')}</ul>`;
+}
+
+// GRUPPO → BESTIARIO: l'elenco, dall'ultima incontrata. In Regia (regia = true) solo le scoperte preparate
+function sezioneBestiario(regia) {
+  const tutte = creatureNote();
+  if (regia) {
+    const pronte = tutte.reduce((a, c) => a.concat(c.scoperte.filter(x => x.segreto)), []);
+    return `<section class="sezione"><h2>${ico('nascosto')}Scoperte preparate <span class="conta">${pronte.length}</span></h2>
+      <p class="fioco piccolo" style="margin-top:0">Quello che il gruppo può scoprire su una creatura. "Rivela" lo aggiunge al Bestiario di tutti.</p>
+      <div class="azioni" style="margin-top:0"><button class="btn btn--piccolo" data-a="bes-scoperta" data-segreta="1">${ico('piu')}Prepara una scoperta</button></div>
+      ${pronte.length ? righeScoperte(pronte, true) : ''}</section>`;
+  }
+  let h = `<div class="azioni" style="margin-top:0"><button class="btn btn--primario btn--piccolo" data-a="bes-incontro">${ico('arma')}Abbiamo affrontato…</button>
+    <button class="btn btn--piccolo" data-a="nuovo" data-tab="voci" data-tipo="creatura">${ico('piu')}Nuova creatura</button></div>`;
+  if (!tutte.length) return h + '<p class="vuoto">Nessuna creatura. Nascono da "Abbiamo affrontato…", dalla fine di un combattimento nei Turni o dall\'import di una sessione. Un mostro che avevate già nel wiki come PNG: Modifica, poi Creatura.</p>';
+  // i filtri propongono solo quello che c'è: i luoghi degli incontri e quelli che li contengono
+  const luoghi = new Set();
+  tutte.forEach(c => c.luoghi.forEach(l => { for (let x = l, g = 0; x && g < 6; g++) { if (visibile(DB.voci[x])) luoghi.add(x); x = risolvi((DB.voci[x] || {}).luogo, 'luogo'); } }));
+  if (!luoghi.has(BESTIARIO.luogo)) BESTIARIO.luogo = '';
+  const dentro = BESTIARIO.luogo ? [BESTIARIO.luogo].concat(discendenti(BESTIARIO.luogo)) : null;
+  const qui = tutte.filter(c => !dentro || c.luoghi.some(l => dentro.includes(l)));
+  if (BESTIARIO.conoscenza && !CONOSCENZA[BESTIARIO.conoscenza]) BESTIARIO.conoscenza = '';
+  const mostrate = qui.filter(c => !BESTIARIO.conoscenza || c.livello === BESTIARIO.conoscenza);
+  h += `<div class="chips filtri-dicerie" role="group" aria-label="Quanto la conoscete">${[''].concat(Object.keys(CONOSCENZA).filter(k => k === BESTIARIO.conoscenza || qui.some(c => c.livello === k))).map(k =>
+    `<button class="chip chip--tasto${BESTIARIO.conoscenza === k ? ' on' : ''}" data-a="bes-filtro" data-v="${k}" aria-pressed="${BESTIARIO.conoscenza === k}">${k ? CONOSCENZA[k] : 'Tutte'} <span class="conta">${k ? qui.filter(c => c.livello === k).length : qui.length}</span></button>`).join('')}</div>`;
+  if (luoghi.size) h += `<label class="campo bes-dove"><span>Dove le avete incontrate</span><select data-a="bes-luogo"><option value="">Ovunque</option>${[...luoghi].map(id => DB.voci[id]).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'it')).map(l =>
+    `<option value="${esc(l.id)}" ${BESTIARIO.luogo === l.id ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}</select></label>`;
+  if (!mostrate.length) return h + '<p class="vuoto">Nessuna creatura con questi filtri.</p>';
+  return h + '<ul class="lista">' + mostrate.map(c => {
+    const note = c.scoperte.filter(x => !x.segreto).length, pronte = c.scoperte.length - note;
+    const sub = [CONOSCENZA[c.livello], c.volte ? c.volte + (c.volte === 1 ? ' volta' : ' volte') : '', c.abbattute ? c.abbattute + (c.abbattute === 1 ? ' abbattuta' : ' abbattute') : '', note ? note + (note === 1 ? ' scoperta' : ' scoperte') : '', pronte ? pronte + ' da rivelare' : ''].filter(Boolean);
+    return `<li><a class="riga" href="#/voce/${encodeURIComponent(c.v.id)}">${sigillo(c.v)}<div class="corpo"><div class="tit tronca">${esc(c.v.nome)}${c.v.segreto ? ' <span class="fioco piccolo">segreta</span>' : ''}</div>
+      <div class="sub">${esc(sub.join(', '))}</div></div>${c.stasera ? '<span class="chip chip--mini">stasera</span>' : c.ordine ? `<span class="ultima" title="Ultima volta: sessione ${c.ordine}">${c.ordine}</span>` : ''}</a></li>`;
+  }).join('') + '</ul>';
+}
+
+// Il pezzo di pagina di una creatura: quanto la conoscete, cosa sappiamo, gli incontri (2-viste.js, vistaVoce)
+function bloccoCreatura(v) {
+  const c = creatureNote(v.id)[0];
+  if (!c) return '';
+  const note = c.scoperte.filter(x => !x.segreto), pronte = c.scoperte.filter(x => x.segreto);
+  let h = `<section class="sezione"><h2>Quanto la conoscete</h2><div class="chips" role="group" aria-label="Quanto la conoscete">${Object.entries(CONOSCENZA).map(([k, t]) =>
+    `<button class="chip chip--tasto${c.livello === k ? ' on' : ''}" data-a="bes-livello" data-id="${esc(v.id)}" data-v="${k}" aria-pressed="${c.livello === k}">${t}</button>`).join('')}</div>
+    ${c.volte || c.abbattute ? `<p class="bes-conti">${c.volte ? `Incontrata <strong>${c.volte}</strong> ${c.volte === 1 ? 'volta' : 'volte'}` : 'Mai incontrata di persona'}${c.abbattute ? `, <strong>${c.abbattute}</strong> ${c.abbattute === 1 ? 'abbattuta' : 'abbattute'}` : ''}.</p>` : ''}
+    ${c.luoghi.length ? `<div class="chips">${c.luoghi.map(l => chipVoce(l)).join('')}</div>` : ''}</section>`;
+  h += `<section class="sezione"><h2>Cosa sappiamo <span class="conta">${note.length}</span></h2>${note.length ? righeScoperte(note) : '<p class="vuoto">Ancora niente. Scrivete quello che scoprite giocando, con le vostre parole.</p>'}
+    ${v.segreto ? '' : `<div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="bes-scoperta" data-su="${esc(v.id)}">${ico('piu')}Abbiamo scoperto che…</button></div>`}</section>`;
+  if (IMPOST.master) h += `<section class="sezione note-master"><h2>${ico('nascosto')}Scoperte preparate <span class="conta">${pronte.length}</span></h2>${pronte.length ? righeScoperte(pronte) : ''}
+    <div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="bes-scoperta" data-su="${esc(v.id)}" data-segreta="1">${ico('piu')}Prepara una scoperta</button></div></section>`;
+  h += `<section class="sezione"><h2>Incontri <span class="conta">${c.incontri.length}</span></h2>${c.incontri.length ? `<ul class="storia">${c.incontri.map(x => {
+    const l = DB.voci[x.luogo], testo = [CONOSCENZA[x.come] || CONOSCENZA.vista, visibile(l) ? 'a ' + l.nome : '', x.n ? x.n + (x.n === 1 ? ' abbattuta' : ' abbattute') : '', x.gia ? 'stesso scontro' : '', x.s ? '' : diStasera(x) ? 'stasera' : 'sessione non indicata'].filter(Boolean);
+    return `<li>${x.s ? `<a class="n" href="#/sessione/${encodeURIComponent(x.s.id)}">${esc(x.s.numero)}</a>` : '<span class="n"></span>'}<div class="t">${esc(testo.join(', '))}</div>
+      <button class="btn-icona btn-icona--mini" data-a="bes-incontro" data-id="${esc(x.id)}" aria-label="Modifica l'incontro">${ico('modifica')}</button></li>`;
+  }).join('')}</ul>` : ''}<div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="bes-incontro" data-su="${esc(v.id)}">${ico('piu')}Un incontro</button></div></section>`;
+  return h;
+}
+// Le creature incontrate in un luogo e nei luoghi che contiene (pagina del luogo e scheda della mappa)
+function creatureQui(id) {
+  const dentro = [id].concat(discendenti(id));
+  return creatureNote().filter(c => c.luoghi.some(l => dentro.includes(l))).map(c => c.v.id);
+}
+// I nemici dei Turni raccolti per nome: "Lupo 1" e "Lupo 2" sono due lupi. Restituisce [{ nome, ids, n: a zero PF, riga }];
+// riga = l'incontro già segnato per questo scontro, se c'è: allora si corregge quello. tutti = anche quelli già segnati e chi
+// nel wiki è altro (un PNG); senza, quelli che restano da segnare: se non ce ne sono il tasto nei Turni non compare
+function nemiciDeiTurni(tutti) {
+  const pf = cfg('iniziativa-pf', null) || {}, gruppi = {};
+  (iniziativa().ordine || []).filter(x => !x.pg && (x.tipo || 'nemico') === 'nemico').forEach(x => {
+    const nome = String(x.nome || '').replace(/\s+\d+$/, '').trim(), k = norm(nome);
+    if (!k) return;
+    const g = gruppi[k] = gruppi[k] || { nome, ids: [], n: 0 };
+    g.ids.push(x.id);
+    if (pf[x.id] && Number(pf[x.id].max) > 0 && Number(pf[x.id].pf) === 0) g.n++;
+  });
+  const righe = righeConfig('inc-');
+  return Object.values(gruppi).map(g => Object.assign(g, { riga: righe.find(r => (r.valore.t || []).some(t => g.ids.includes(t))) || null }))
+    .filter(g => tutti || (!g.riga && !elenco('voci', v => v.tipo !== 'creatura' && norm(v.nome) === norm(g.nome)).length));
+}
+// Rivelare una creatura pubblica anche i suoi incontri, ma non un luogo che i giocatori non conoscono
+function rivelaIncontri(su) {
+  righeConfig('inc-').filter(r => r.segreto && r.valore.su === su).forEach(r => {
+    const l = DB.voci[r.valore.luogo];
+    salva('config', { id: r.id, segreto: 0, valore: Object.assign({}, r.valore, { luogo: l && !l.segreto && !l.eliminato ? l.id : '' }) });
+  });
+}
+
+// Tutte le azioni bes-*: tocchi, campi e moduli
+async function azioneBestiario(a, el, form) {
+  const id = el && el.dataset.id, r = id ? DB.config[id] : null, f = form && form.elements, master = IMPOST.master, ser = serata();
+  const trova = nome => elenco('voci', v => [v.nome].concat(v.alias || []).some(n => norm(n) === norm(nome))).sort((x, y) => (y.tipo === 'creatura') - (x.tipo === 'creatura'))[0];
+  const errore = t => { const e = document.getElementById('bes-errore'); if (e) { e.textContent = t; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); } };
+  const testa = t => `<div class="foglio-testa"><h2 class="t2">${t}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
+  const pillole = (nome, voci, scelta) => `<div class="pillole">${Object.entries(voci).map(([k, t]) => `<label><input type="radio" name="${nome}" value="${k}" ${k === scelta ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+  const creature = `<datalist id="dl-creature">${elenco('voci', v => v.tipo === 'creatura').map(v => `<option value="${esc(v.nome)}">`).join('')}</datalist>`;
+  // la sessione di una riga: "Stasera" a serata iniziata (il numero si saprà con l'import), se no una del diario
+  const campoSessione = x => {
+    const s = x ? sessioneBestia(x) : null, sessioni = indice().sessioni.slice().reverse(), ultima = sessioni[0];
+    const scelta = x ? (diStasera(x) ? 'serata' : s ? s.id : '') : ser ? 'serata' : ultima ? ultima.id : '';
+    return `<label class="campo"><span>Quando</span><select name="quando">${ser ? `<option value="serata" ${scelta === 'serata' ? 'selected' : ''}>Stasera</option>` : ''}${sessioni.map(y =>
+      `<option value="${esc(y.id)}" ${scelta === y.id ? 'selected' : ''}>Sessione ${esc(y.numero)}${y.titolo ? ', ' + esc(y.titolo) : ''}</option>`).join('')}<option value="" ${scelta ? '' : 'selected'}>Non lo so</option></select></label>`;
+  };
+  const leggiSessione = () => f.quando.value === 'serata' ? { sessione: '', serata: ser ? ser.inizio : 0 } : { sessione: f.quando.value, serata: 0 };
+  // dove è il gruppo adesso, se i giocatori quel posto lo conoscono
+  const qui = () => { const l = DB.voci[posizioneGruppo()]; return l && visibile(l) && !l.segreto ? l.id : ''; };
+
+  switch (a) {
+    case 'bes-filtro': BESTIARIO.conoscenza = el.dataset.v; break;
+    case 'bes-luogo': BESTIARIO.luogo = el.value; el.blur(); break;
+    case 'bes-livello': {
+      const c = creatureNote(id)[0];
+      if (!c) return;
+      // sotto quello che dicono gli incontri non si scende: l'elenco direbbe due cose diverse
+      if (c.minimo && livelloMaggiore(el.dataset.v, c.minimo) !== el.dataset.v) { avviso('Dagli incontri risulta già «' + CONOSCENZA[c.minimo].toLowerCase() + '»'); return; }
+      salva('voci', { id, conoscenza: el.dataset.v });
+      break;
+    }
+
+    // --- le scoperte ---
+    case 'bes-scoperta': {
+      const x = r ? r.valore : {}, su = x.su || el.dataset.su || '', v = DB.voci[su], segreta = r ? !!r.segreto : !!el.dataset.segreta;
+      const tutte = elenco('voci', y => y.tipo === 'creatura').sort((p, q) => String(p.nome).localeCompare(String(q.nome), 'it'));
+      if (!v && !tutte.length) { avviso('Prima serve una creatura: aggiungila da Gruppo, Bestiario'); return; }
+      const mio = DB.voci[IMPOST.pg], chi = r ? (x.chi ? nomeDi(x.chi) : '') : mio && visibile(mio) ? mio.nome : '';
+      apriFoglio(testa(r ? 'Modifica la scoperta' : segreta ? 'Scoperta da preparare' : 'Abbiamo scoperto che…') + `<form data-a="bes-scoperta-salva" data-id="${esc(id || '')}" data-su="${esc(su)}" data-segreta="${segreta ? 1 : 0}">
+        ${v ? `<p class="fioco" style="margin-top:0">${esc(v.nome)}</p>` : `<label class="campo"><span>Su quale creatura</span><select name="su">${tutte.map(y => `<option value="${esc(y.id)}">${esc(y.nome)}${y.segreto ? ' (segreta)' : ''}</option>`).join('')}</select></label>`}
+        <label class="campo"><span>Cosa</span><textarea name="testo" required maxlength="400" data-menzioni placeholder="Con parole vostre. Scrivi @ per citare una voce e # per un luogo">${esc(x.testo || '')}</textarea></label>
+        <div class="campo"><span class="etichetta">Di che tipo è</span>${pillole('genere', GENERI_SCOPERTA, GENERI_SCOPERTA[x.genere] ? x.genere : 'comportamento')}</div>
+        ${segreta ? '<p class="fioco piccolo">La vedi solo tu. Chi l\'ha scoperta e quando si scrivono dopo, se serve: "Rivela" ci mette la serata.</p>'
+          : `<div class="riga-campi"><label class="campo"><span>Chi l'ha scoperta</span><input type="text" name="chi" value="${esc(chi)}" list="dl-pg" placeholder="Tutti" autocomplete="off"></label>${campoSessione(r ? x : null)}</div>
+          <datalist id="dl-pg">${personaggi().map(p => `<option value="${esc(p.nome)}">`).join('')}</datalist>`}
+        <p class="errore" id="bes-errore" hidden></p>
+        <div class="foglio-piede">${r ? `<button type="button" class="btn btn--pericolo" data-a="bes-togli" data-id="${esc(id)}">Togli</button>` : '<button type="button" class="btn" data-a="chiudi">Annulla</button>'}<button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+      return;
+    }
+    case 'bes-scoperta-salva': {
+      const testo = f.testo.value.trim(), su = form.dataset.su || (f.su ? f.su.value : ''), v = DB.voci[su], riga = DB.config[form.dataset.id];
+      if (!testo || !visibile(v)) return;
+      // segreta se la prepara il Master, o se lo è la creatura: altrimenti ai giocatori arriverebbe una riga su una voce che non hanno
+      const segreta = form.dataset.segreta === '1' || !!v.segreto, spia = segreta ? '' : svela(testo + ' ' + (f.chi ? f.chi.value : ''));
+      if (spia) { errore(`${spia} è una voce segreta: la frase la svelerebbe a tutti. Cambiala, o preparala come scoperta segreta.`); return; }
+      const valore = Object.assign({}, riga ? riga.valore : {}, { su, testo, genere: f.genere.value });
+      if (f.quando) Object.assign(valore, { chi: f.chi.value.trim() ? risolviNome(f.chi.value.trim()) || f.chi.value.trim() : '' }, leggiSessione());
+      salva('config', Object.assign({ id: riga ? riga.id : nuovoIdConfig('bst-'), valore }, segreta && !riga ? { segreto: 1 } : {}));
+      chiudiFoglio();
+      avviso(riga ? 'Scoperta corretta' : segreta ? 'Pronta: la vedi solo tu' : 'Aggiunta al Bestiario');
+      break;
+    }
+    case 'bes-rivela': {
+      const v = r && DB.voci[r.valore.su];
+      if (!master || !visibile(v)) return;
+      if (v.segreto) {
+        // da sola non si leggerebbe: ai giocatori manca la creatura
+        if (!await chiedi(`Rivelare anche «${v.nome}»?`, 'La creatura è ancora segreta. La rivelo con la sua descrizione e gli incontri già segnati; le altre scoperte preparate restano tue.', 'Rivela tutte e due')) return;
+        salva('voci', { id: v.id, segreto: 0, previsto: 0 });
+        rivelaIncontri(v.id);
+      }
+      const spia = svela(r.valore.testo);
+      if (spia && !await chiedi('Rivelare lo stesso?', `Nella frase c'è «${spia}», che è una voce segreta: i giocatori ne leggerebbero il nome.`, 'Rivela')) break;
+      const s = indice().sessioni.slice(-1)[0], gia = r.valore.serata || r.valore.sessione;
+      salva('config', { id: r.id, segreto: 0, valore: Object.assign({}, r.valore, gia ? {} : ser ? { serata: ser.inizio } : s ? { sessione: s.id } : {}) });
+      avviso('Adesso è nel Bestiario di tutti');
+      break;
+    }
+    case 'bes-togli':
+      // vuota anche dentro: nel foglio non resta il testo di una scoperta tolta
+      if (r) salva('config', { id, valore: '', eliminato: 1 });
+      chiudiFoglio();
+      break;
+
+    // --- gli incontri ---
+    case 'bes-incontro': {
+      const x = r ? r.valore : null, v = DB.voci[x ? x.su : el.dataset.su];
+      const dove = x ? x.luogo : qui();
+      apriFoglio(testa(r ? 'Modifica l\'incontro' : v ? 'Un incontro' : 'Abbiamo affrontato…') + `<form data-a="bes-incontro-salva" data-id="${esc(id || '')}" data-su="${esc(v ? v.id : '')}">
+        ${v ? `<p class="fioco" style="margin-top:0">${esc(v.nome)}</p>` : `<label class="campo"><span>Quale creatura</span><input type="text" name="nome" required maxlength="60" list="dl-creature" autocomplete="off" placeholder="Es. Lupo della tundra"><small>Al singolare. Se non c'è ancora nel Bestiario la creo.</small></label>${creature}`}
+        <div class="campo"><span class="etichetta">Com'è andata</span>${pillole('come', CONOSCENZA, x ? x.come : 'combattuta')}</div>
+        <div class="riga-campi"><label class="campo"><span>Abbattute</span><input type="number" name="n" min="0" max="999" inputmode="numeric" value="${x ? Number(x.n) || 0 : 0}"></label>${campoSessione(x)}</div>
+        <label class="campo"><span>Dove</span><input type="text" name="dove" value="${esc(dove ? nomeDi(dove) : '')}" list="dl-luoghi-bes" autocomplete="off"></label>
+        <datalist id="dl-luoghi-bes">${elenco('voci', y => y.tipo === 'luogo' && (!y.segreto || (v && v.segreto))).map(y => `<option value="${esc(y.nome)}">`).join('')}</datalist>
+        ${!v && master ? '<label class="interruttore"><span>Se è nuova, tienila segreta</span><input type="checkbox" name="segreta"></label>' : ''}
+        <p class="errore" id="bes-errore" hidden></p>
+        <div class="foglio-piede">${r ? `<button type="button" class="btn btn--pericolo" data-a="bes-togli" data-id="${esc(id)}">Togli</button>` : '<button type="button" class="btn" data-a="chiudi">Annulla</button>'}<button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+      return;
+    }
+    case 'bes-incontro-salva': {
+      const riga = DB.config[form.dataset.id], nome = f.nome ? f.nome.value.trim() : '';
+      let v = DB.voci[form.dataset.su] || (nome ? trova(nome) : null);
+      if (!v && !nome) return;
+      if (v && v.tipo !== 'creatura') { errore(`«${v.nome}» nel wiki è ${v.tipo === 'pg' ? 'un compagno' : 'di tipo ' + TIPI_VOCE[v.tipo].nome}. Se è un mostro apri la sua pagina, Modifica, e scegli Creatura.`); return; }
+      const luogo = f.dove.value.trim() ? risolviNome(f.dove.value.trim(), 'luogo') : '';
+      if (f.dove.value.trim() && (!luogo || (DB.voci[luogo] || {}).tipo !== 'luogo')) { errore('Questo luogo non è nel wiki: sceglilo dall\'elenco o lascia vuoto.'); return; }
+      const nuova = !v, segreta = v ? !!v.segreto : !!(master && f.segreta && f.segreta.checked);
+      if (luogo && DB.voci[luogo].segreto && !segreta) { errore('Quel luogo è segreto: l\'incontro lo svelerebbe.'); return; }
+      if (nuova) v = salva('voci', Object.assign({ tipo: 'creatura', nome }, segreta ? { segreto: 1 } : {}));
+      const n = clamp(Math.round(Number(f.n.value) || 0), 0, 999);
+      // abbattuta vuol dire combattuta, anche se il tasto è rimasto su un altro livello
+      const valore = Object.assign({ quando: Date.now(), chi: chiSono() }, riga ? riga.valore : {}, { su: v.id, come: n ? 'combattuta' : f.come.value, n, luogo }, leggiSessione());
+      salva('config', Object.assign({ id: riga ? riga.id : nuovoIdConfig('inc-'), valore }, v.segreto ? { segreto: 1 } : {}));
+      chiudiFoglio();
+      avviso(nuova ? v.nome + ' è nel Bestiario' : 'Incontro segnato');
+      break;
+    }
+
+    // --- la fine dei Turni: solo il Master, l'unico che li gestisce ---
+    case 'bes-turni': {
+      const gruppi = nemiciDeiTurni(true), dove = DB.voci[qui()];
+      if (!gruppi.length) return;
+      apriFoglio(testa('Li segno nel Bestiario?') + `<form data-a="bes-turni-salva"><p class="fioco piccolo" style="margin-top:0">Ogni nome diventa «combattuta», ${dove ? 'a ' + esc(dove.nome) : 'senza un luogo'}. Le abbattute sono quelle a 0 punti ferita: correggile se serve. Il gruppo vede nome, luogo e numeri, mai PF e CA.</p>
+        ${gruppi.map((g, i) => {
+          const v = g.riga ? DB.voci[g.riga.valore.su] : trova(g.nome), altra = v && v.tipo !== 'creatura';
+          const simile = v ? null : trovaSimili(g.nome, 'voci', 'creatura')[0];
+          return `<div class="bes-nemico" data-i="${i}"><label class="spunta"><input type="checkbox" name="ok-${i}" ${altra ? '' : 'checked'}><span>${g.ids.length > 1 ? g.ids.length + ' × ' : ''}${esc(g.nome)}</span></label>
+            <div class="riga-campi"><label class="campo"><span>Nel Bestiario si chiama</span><input type="text" name="nome-${i}" value="${esc(v && !altra ? v.nome : g.nome)}" list="dl-creature" maxlength="60" autocomplete="off" ${g.riga ? 'readonly' : ''}></label>
+            <label class="campo bes-n"><span>Abbattute</span><input type="number" name="n-${i}" min="0" max="999" inputmode="numeric" value="${g.riga ? Math.max(g.n, Number(g.riga.valore.n) || 0) : g.n}"></label></div>
+            <p class="fioco piccolo">${g.riga ? 'Questo scontro è già segnato: lo aggiorno, non lo conto due volte.' : altra ? `Nel wiki «${esc(v.nome)}» è di tipo ${esc(TIPI_VOCE[v.tipo].nome)}: lo lascio fuori.` : v ? 'C\'è già' + (v.segreto ? ', segreta: resta segreta.' : '.') : 'Nuova.'}
+            ${simile ? ` <button type="button" class="btn btn--testo btn--in-riga" data-a="bes-usa" data-i="${i}" data-nome="${esc(DB.voci[simile.id].nome)}">Oppure è ${esc(DB.voci[simile.id].nome)}</button>` : ''}</p></div>`;
+        }).join('')}${creature}
+        <label class="interruttore"><span>Tieni segrete quelle nuove</span><input type="checkbox" name="segrete"></label>
+        <p class="errore" id="bes-errore" hidden></p>
+        <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Non ora</button><button class="btn btn--primario" type="submit">${ico('check')}Segna</button></div></form>`);
+      return;
+    }
+    case 'bes-usa': { const campo = el.closest('form').elements['nome-' + el.dataset.i]; campo.value = el.dataset.nome; el.closest('p').textContent = 'C\'è già.'; return; }
+    case 'bes-turni-salva': {
+      if (!master && IMPOST.url) return;
+      const scelti = nemiciDeiTurni(true).map((g, i) => ({ g, nome: f['nome-' + i] ? f['nome-' + i].value.trim() : '', n: clamp(Math.round(Number((f['n-' + i] || {}).value) || 0), 0, 999), ok: f['ok-' + i] && f['ok-' + i].checked })).filter(x => x.ok && x.nome);
+      // prima controllo tutti i nomi, poi scrivo: niente righe a metà
+      const sbagliato = scelti.map(x => x.g.riga ? null : trova(x.nome)).find(v => v && v.tipo !== 'creatura');
+      if (sbagliato) { errore(`«${sbagliato.nome}» nel wiki è di tipo ${TIPI_VOCE[sbagliato.tipo].nome}: cambia il nome o togli la spunta.`); return; }
+      const luogo = qui();
+      scelti.forEach(x => {
+        if (x.g.riga) { salva('config', { id: x.g.riga.id, valore: Object.assign({}, x.g.riga.valore, { n: x.n, t: [...new Set((x.g.riga.valore.t || []).concat(x.g.ids))] }) }); return; }
+        const v = trova(x.nome) || salva('voci', Object.assign({ tipo: 'creatura', nome: x.nome }, f.segrete.checked ? { segreto: 1 } : {}));
+        // l'id viene dal primo nemico: due dispositivi del Master che chiudono insieme scrivono la stessa riga
+        // eliminato: 0 perché la riga può esserci già, tolta a mano da qualcuno
+        salva('config', Object.assign({ id: 'inc-' + x.g.ids[0], eliminato: 0, valore: { su: v.id, come: 'combattuta', n: x.n, luogo, sessione: '', serata: ser ? ser.inizio : 0, quando: Date.now(), chi: chiSono(), t: x.g.ids } }, v.segreto ? { segreto: 1 } : {}));
+      });
+      chiudiFoglio();
+      avviso(scelti.length ? (scelti.length === 1 ? scelti[0].nome + ' è nel Bestiario' : scelti.length + ' creature nel Bestiario') : 'Niente da segnare');
+      break;
+    }
+  }
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
 
 // =====================================================================
@@ -10529,6 +11286,322 @@ async function azioneDownload(a,el) {
 }
 
 // =====================================================================
+// PNG AL VOLO (1.12): un nome e una faccia quando i giocatori parlano con qualcuno che non era previsto
+// ---------------------------------------------------------------------
+// Il generatore pesca nome (per popolo), aspetto, modo di fare e voce da quattro tipi di tabelle. Ogni campo si tiene
+// fermo (lucchetto), si ripesca da solo (dado) o si scrive a mano. Il risultato è PROVVISORIO: sta solo su questo
+// telefono finché non lo si conferma. Scartarlo non lascia niente, né nel wiki né nel foglio.
+//
+// CHI PUÒ USARLO (ruoloPng)
+//   master    ha la chiave del Master. Pesca da tutte le tabelle; quello che conferma nasce SEGRETO e "previsto stasera"
+//   aiutante  un giocatore che il Master ha scelto in Regia. Pesca solo dalle tabelle pubbliche; quello che conferma è
+//             una voce pubblica, come quelle che chiunque può già scrivere dal wiki. È una comodità, non una protezione:
+//             quello che non deve sapere non gli arriva proprio (le righe segrete le ferma lo script del foglio)
+//
+// PROIETTARE NON PUBBLICA: in scena va una copia del solo nome (o un alias neutro), mai popolo, aspetto, modo di fare e
+// voce, e nel wiki non cambia niente. Per aprire a tutti la voce confermata c'è Rivela, che chiede sempre conferma.
+//
+// I DATI: righe config e voci, come il resto. Code.gs non cambia.
+//   tab-pg-nome-<popolo>, tab-pg-aspetto, tab-pg-tratto, tab-pg-voce   { nome, dado, testo, popolo? }: le tabelle scritte
+//                dal Master. Segrete; pubbliche solo se lui le apre all'aiutante. Il tipo sta nell'id e non in un campo:
+//                così resta giusto anche se una versione vecchia dell'app risalva la riga. dado serve solo a lei.
+//                I popoli aggiunti dal Master hanno un id a caso: la riga cancellata che arriva ai giocatori non dice niente
+//   png-tavolo   { aiutante, base }: pubblica. base = 0 spegne le tabelle di partenza scritte qui sotto
+// Solo su questo telefono (IMPOST, mai nel foglio né nel backup):
+//   png          i provvisori { id, m: 1 se del Master, popolo, nome, aspetto, tratto, voce, b: { campo: 1 se fermo }, scn }
+//   pngFatti     gli id degli ultimi confermati, per ritrovarli
+// =====================================================================
+const CAMPI_PNG = {
+  nome: { nome: 'Nome', max: 60 },
+  aspetto: { nome: 'Aspetto', max: 300 },
+  tratto: { nome: 'Modo di fare', max: 300 },
+  voce: { nome: 'Voce', max: 300 }
+};
+const MAX_PROVVISORI = 20;
+// quale provvisorio è aperto; l'ultimo scartato, per riprenderlo; i riquadri aperti in Regia, che un ridisegno non deve chiudere
+const PNG_AL_VOLO = { aperto: '', scartato: null, regia: {} };
+
+// Le tabelle di partenza: inventate per quest'app, niente dei manuali e niente della trama. Le vedono tutti (stanno
+// nell'app), quindi sono generiche. Il Master le sostituisce scrivendo le sue, o le spegne del tutto dalla Regia.
+const BASE_PNG = {
+  nome: {
+    umani: ['Umani delle Dieci-Città', 'Bertilde Ganci\nOrso Pescatrota\nMarga Lenzadura\nTito Remolungo\nIngra Salemarino\nFosco Tagliaghiaccio\nNelda Cordaspessa\nRuggero Trealci\nYrsa Lumebasso\nDario Nodoscorsoio\nBrina Pelledilontra\nGaspare Ventotorto\nHelka Scaldamani\nMoreno Barcavuota\nSunniva Cenere\nEttore Mezzaluna\nLotta Filodiferro\nBastiano Crostadura\nRagna Piumagrigia\nCorrado Squamafina'],
+    nani: ['Nani', 'Dorna Scavaneve\nBrumgar Treincudini\nHelda Pietracalda\nOrvek Barbacorta\nTilda Martellozoppo\nGundrik Cavafondo\nNorra Ferrobigio\nSkorri Duecolpi\nMagda Rocciamuta\nBoldo Chiodostorto\nFrida Bracevecchia\nUrgrim Passolento\nGerda Tenaglia\nKolvar Pozzonero\nBritta Scudorotto\nDurgo Sassobianco\nVilma Lanternacieca\nHargan Mezzapinta\nEdda Carbonfino\nTorvek Boccachiusa'],
+    elfi: ['Elfi', 'Saelith Pioggialieve\nIlvaren Corteccia\nNimue Ramochiaro\nThaelor Seracorta\nLiriath Passodineve\nOreval Fogliamuta\nCaelis Lungosguardo\nVaeril Cantosommesso\nMirathel Brinadargento\nEldrin Puntadipino\nSylvara Acquaferma\nFaenor Unastella\nAerith Spinabianca\nTolvien Arcoantico\nNaevys Lumelontano\nIthariel Ventocheto\nRhovan Mezzombra\nElowen Nidovuoto\nCorveth Albafredda\nYsolde Radiceprofonda'],
+    halfling: ['Halfling', 'Pippa Fondodibotte\nMilo Trefocacce\nRosetta Calderino\nBerto Scarpenuove\nNilla Burrofuso\nOddo Pancialeggera\nTea Cucchiaione\nCorrino Lestomano\nGemma Sottoscala\nFilo Bottonecaduto\nDalia Camincino\nWillo Passettino\nPrugna Mielevecchio\nTobia Duecappelli\nMenta Tascapiena\nLando Cantafuori\nFiorella Ciottolo\nBrando Codadivolpe\nNocciola Tegamino\nRino Portaperta'],
+    gnomi: ['Gnomi', 'Fizzo Rotellastorta\nBimba Vitefine\nQuillo Lentescura\nZanna Ticchettio\nOtto Mollalunga\nPerla Scintillacorta\nGribbo Tappodisughero\nNinetta Polverefine\nWenzo Fischiabasso\nTrilla Ingranaggio\nBozzo Cartastraccia\nLulla Prismarotto\nEspero Doppiofondo\nMinna Colladura\nSprillo Calamita\nDoretta Cerniera\nTarlo Segaturafina\nIvetta Campanello\nPimpo Leverino\nCesira Spolettalenta'],
+    tiefling: ['Tiefling', 'Promessa\nKaelis Bracespenta\nCenere\nMorvath Codalunga\nSilenzio\nZaira Cornoliscio\nRimpianto\nDamir Fumochiaro\nAudacia\nNerys Mezzafiamma\nPazienza\nAzmar Occhidirame\nTregua\nLilka Vesperina\nScommessa\nVoren Ombracalda\nOrizzonte\nSafira Zolfofino\nRitorno\nMalek Passofelpato'],
+    mezzorchi: ['Mezzorchi', 'Grasha Nocchedure\nVarg Unabotta\nOlga Zannacorta\nThokk Spaccalegna\nRuna Cicatrice\nMurgo Portacarichi\nShura Pugnochiuso\nDrog Vocebassa\nHenka Spallalarga\nKrum Tirafuni\nBaggi Ossorotto\nNadra Pellespessa\nUrzog Mangiaghiaccio\nIlsa Trecicatrici\nGorm Mezzorecchio\nYagna Schienadritta\nBrakko Catenaccio\nZelda Dentedoro\nRurik Passopesante\nMorga Fuocolento'],
+    goliath: ['Goliath', 'Aukan Cimasola\nVeshka Portamassi\nThorum Ecolungo\nManea Saltacrepacci\nKoruk Frananera\nIlani Pellegrigia\nGathren Primasalita\nNalua Contapietre\nOroka Ventoinfaccia\nKeothi Maniaperte\nVaunar Passoalto\nPaavu Guardavalle\nLorek Trevalanghe\nUthana Vocedimonte\nMavek Nonindietro\nTauri Spallanuda\nErgath Nidodaquila\nSenua Filodicresta\nRothik Ultimosasso\nAnuka Sognaneve']
+  },
+  aspetto: 'Una cicatrice da gelo su una guancia\nDue dita in meno alla mano sinistra\nCappotto rattoppato con cinque pelli diverse\nCapelli tagliati male, di recente\nOcchi chiarissimi che lacrimano con la luce\nUna sciarpa rossa che non si toglie mai\nBarba o trecce piene di ghiaccio\nMani macchiate d\'inchiostro\nUn dente d\'osso al posto di uno vero\nStivali nuovi, troppo belli per il resto\nCammina appoggiandosi a un remo spezzato\nPorta al collo una chiave senza serratura\nLentiggini fitte e naso scottato dal gelo\nMolto alto e sempre un po\' curvo\nBasso, largo, con le maniche rimboccate anche al freddo\nUn occhio di un colore, uno di un altro\nOdora di fumo e di pesce secco\nAnelli di corda a tutte le dita\nUna vecchia bruciatura sul collo\nVestiti puliti e stirati con cura\nUn corvo impagliato cucito sulla spalla\nSorriso largo, con un dente scheggiato\nCappuccio di pelliccia calato fin sugli occhi\nTatuaggi sbiaditi sulle nocche',
+  tratto: 'Conta le monete due volte, anche quelle degli altri\nOffre da bere prima di chiedere un favore\nNon finisce mai una frase importante\nRide nei momenti sbagliati\nRipete l\'ultima parola di chi parla\nTratta tutti come vecchi amici\nNon si siede mai con le spalle alla porta\nRaccoglie qualunque cosa trovi per terra\nDà consigli che nessuno ha chiesto\nGiura su cose poco importanti\nHa sempre fame e non lo nasconde\nCambia idea appena qualcuno insiste\nSi scusa in continuazione\nRacconta di un viaggio che forse non ha fatto\nGuarda il cielo ogni pochi minuti\nParla al suo cane prima che alle persone\nScommette su tutto\nNon sopporta chi spreca legna\nPrende appunti di nascosto\nCerca di vendere qualcosa in ogni discorso\nSi offende per i nomi sbagliati\nChiede sempre da dove venite\nTiene il broncio, poi dimentica perché\nAiuta volentieri, ma lo ricorda a lungo',
+  voce: 'Roca, come di chi ha gridato nella bufera\nBassissima: bisogna avvicinarsi\nAcuta quando mente\nLenta, con lunghe pause\nVeloce, senza prendere fiato\nCantilenante, quasi una ninna nanna\nProfonda, si sente nel petto\nCon una risatina in fondo a ogni frase\nNasale, da raffreddore eterno\nSolenne, anche per ordinare una zuppa\nUn sussurro teso, guardandosi intorno\nSquillante, da mercato\nImpastata, come appena sveglio\nSecca: tre parole al massimo\nDolce e un po\' troppo gentile\nTremolante, da persona molto anziana\nMonotona, come se leggesse un elenco\nFischia sulla esse\nTrascina l\'ultima parola\nParla di sé in terza persona\nAlza il tono a ogni domanda\nSi schiarisce la gola prima di parlare\nBorbotta metà delle frasi tra sé\nCalda e calma, da chi racconta storie'
+};
+
+function prefPng() {
+  const p = cfg('png-tavolo', null), o = p && typeof p === 'object' ? p : {};
+  return { aiutante: String(o.aiutante || ''), base: o.base === undefined ? true : !!Number(o.base) };
+}
+// 'master', 'aiutante' oppure '' (il generatore non c'è). L'aiutante si riconosce dal nome nelle impostazioni, dal suo
+// personaggio o dal giocatore scritto sulla scheda: sono i nomi che il Master trova nell'elenco
+function ruoloPng() {
+  if (IMPOST.master) return 'master';
+  const a = norm(prefPng().aiutante), pg = DB.voci[IMPOST.pg];
+  return a && IMPOST.url && [IMPOST.io].concat(pg && visibile(pg) ? [pg.nome, pg.giocatore] : []).some(x => norm(x) === a) ? 'aiutante' : '';
+}
+
+// Tutte le tabelle che valgono adesso su questo telefono, i nomi prima: { id, campo, popolo: chiave, titolo, testo, righe,
+// propria, segreta }. Una tabella scritta dal Master prende il posto di quella di partenza; vuota o assente torna la
+// partenza, se è accesa. Senza né l'una né l'altra la tabella resta in elenco con zero righe: si genera il resto e quel
+// campo si scrive a mano. soloPubbliche = come le vede l'aiutante (serve anche al Master per dirglielo)
+function tabellePng(soloPubbliche = ruoloPng() !== 'master') {
+  const base = prefPng().base;
+  const fai = (id, campo, popolo, titolo, partenza) => {
+    const r = DB.config[id], x = r && !r.eliminato && (!r.segreto || !soloPubbliche) && r.valore && typeof r.valore === 'object' ? r.valore : null;
+    const propria = !!x && !!String(x.testo || '').trim(), testo = propria ? String(x.testo) : base ? partenza : '';
+    return { id, campo, popolo, titolo: x && x.popolo || titolo, testo, righe: righeDaTesto(testo).righe, propria, segreta: propria && !!r.segreto, pronta: !!partenza };
+  };
+  const nomi = Object.entries(BASE_PNG.nome).map(([k, [titolo, testo]]) => fai('tab-pg-nome-' + k, 'nome', k, titolo, testo));
+  Object.values(DB.config).forEach(r => {
+    const k = r.id.indexOf('tab-pg-nome-') === 0 ? r.id.slice(12) : '';
+    if (!k || BASE_PNG.nome[k] || r.eliminato || (r.segreto && soloPubbliche) || !r.valore || typeof r.valore !== 'object') return;
+    nomi.push(fai(r.id, 'nome', k, String(r.valore.nome || 'Altro popolo').replace(/^Nomi: /, ''), ''));
+  });
+  return nomi.concat(['aspetto', 'tratto', 'voce'].map(c => fai('tab-pg-' + c, c, '', CAMPI_PNG[c].nome, BASE_PNG[c])));
+}
+
+// Pesca nella tabella giusta un testo diverso da quello che c'è. I numeri scritti davanti alle righe valgono come peso
+// (1-4 esce quattro volte più di 5), senza numeri le righe sono tutte uguali: non serve nessun dado da far tornare.
+// I nomi già usati (wiki e altri provvisori) non escono. '' = niente da pescare, e in quel caso dico perché.
+function pescaPng(b, campo, tabelle) {
+  const t = tabelle.find(x => x.campo === campo && x.popolo === (campo === 'nome' ? b.popolo : ''));
+  if (!t || !t.righe.length) return { testo: '', perche: campo === 'nome' && !t ? 'manca il popolo' : 'nessuna tabella' };
+  const usati = new Set([norm(b[campo])]);
+  if (campo === 'nome') {
+    elenco('voci').forEach(v => [v.nome].concat(v.alias || []).forEach(n => usati.add(norm(n))));
+    bozzePng().forEach(x => usati.add(norm(x.nome)));
+  }
+  const ok = t.righe.map(r => ({ testo: testoPiatto(r[2]).trim().slice(0, CAMPI_PNG[campo].max), peso: Math.max(1, r[1] - r[0] + 1) })).filter(r => r.testo && !usati.has(norm(r.testo)));
+  if (!ok.length) return { testo: '', perche: campo === 'nome' ? 'i nomi sono finiti' : 'una riga sola' };
+  let n = Math.random() * ok.reduce((s, r) => s + r.peso, 0);
+  return { testo: (ok.find(r => (n -= r.peso) < 0) || ok[ok.length - 1]).testo, perche: '' };
+}
+
+// I provvisori di questo ruolo. Quelli nati da tabelle segrete non si vedono più se al telefono si toglie la chiave del Master
+function bozzePng() {
+  const master = ruoloPng() === 'master';
+  return (Array.isArray(IMPOST.png) ? IMPOST.png : []).filter(b => !!b.m === master);
+}
+
+// La scheda "PNG" di Stasera: il provvisorio aperto, gli altri, gli ultimi confermati
+function sezionePng() {
+  const ruolo = ruoloPng();
+  if (!ruolo) return '';
+  const master = ruolo === 'master', tabelle = tabellePng(), popoli = tabelle.filter(t => t.campo === 'nome' && t.righe.length);
+  const bozze = bozzePng(), b = bozze.find(x => x.id === PNG_AL_VOLO.aperto), scartato = PNG_AL_VOLO.scartato;
+  let h = `<p class="fioco piccolo regia-nota">${ico(master ? 'nascosto' : 'occhio')}${master ? 'I provvisori stanno solo su questo telefono. Quello che confermi resta segreto finché non lo riveli.'
+    : 'I provvisori stanno solo su questo telefono. Quello che confermi entra nel wiki e lo vedono tutti.'}</p>`;
+  if (!popoli.length) h += `<p class="avviso-tabella">${ico('info')}Nessuna tabella di nomi. ${master ? 'Scrivine una in <a href="#/stasera?sez=regia">Regia</a>, o riaccendi quelle di partenza. ' : 'Chiedi al Master di aprirne una. '}Intanto il nome si scrive a mano.</p>`;
+  if (scartato && !b && !!scartato.m === master) h += `<p class="png-scartato" role="status">Scartato: ${esc(scartato.nome || 'PNG senza nome')} <button class="btn btn--testo btn--piccolo" data-a="png-riprendi">Riprendi</button></p>`;
+
+  if (b) {
+    const fig = b.scn ? inScena(true).find(f => f.id === b.scn) : null;
+    h += `<section class="png-carta" aria-label="PNG provvisorio"><div class="png-testa"><span class="chip chip--mini">Provvisorio</span>
+      ${popoli.length ? `<select data-a="png-popolo" aria-label="Popolo">${popoli.some(t => t.popolo === b.popolo) ? '' : '<option value="" selected>Scegli il popolo</option>'}${popoli.map(t => `<option value="${esc(t.popolo)}" ${t.popolo === b.popolo ? 'selected' : ''}>${esc(t.titolo)}</option>`).join('')}</select>` : ''}</div>` +
+      Object.entries(CAMPI_PNG).map(([k, c]) => {
+        const fermo = !!(b.b && b.b[k]), attr = `data-a="png-scrivi" data-k="${k}" maxlength="${c.max}" aria-label="${c.nome}" placeholder="Scrivilo a mano"`;
+        return `<div class="png-campo${fermo ? ' fermo' : ''}" data-campo="${k}"><span class="etichetta">${c.nome}</span>
+          ${k === 'nome' ? `<input type="text" ${attr} autocomplete="off" value="${esc(b.nome)}">` : `<textarea ${attr} rows="2">${esc(b[k])}</textarea>`}
+          <button class="btn-icona" data-a="png-ferma" data-k="${k}" aria-pressed="${fermo}" aria-label="Tieni fermo: ${c.nome}" title="Tieni fermo">${ico(fermo ? 'chiuso' : 'aperto')}</button>
+          <button class="btn-icona" data-a="png-pesca" data-k="${k}" aria-label="Ripesca: ${c.nome}" title="Ripesca" ${fermo ? 'disabled' : ''}>${ico('dado')}</button></div>`;
+      }).join('') +
+      `<button class="btn btn--piccolo" data-a="png-tutto">${ico('dado')}Ripesca quelli aperti</button>
+      <div class="azioni png-fine"><button class="btn btn--primario" data-a="png-conferma">${ico('check')}${master ? 'Conferma, segreto' : 'Conferma per tutti'}</button>
+        ${fig ? `<button class="btn" data-a="scn-togli" data-id="${esc(fig.id)}">${ico('chiudi')}Togli dalla scena</button>` : `<button class="btn" data-a="png-scena">${ico('scena')}Mostra in scena</button>`}
+        <button class="btn btn--testo" data-a="png-scarta">${ico('elimina')}Scarta</button></div>
+      ${fig ? `<p class="fioco piccolo">Sul PC c'è «${esc(fig.nome)}». Nel wiki non è cambiato niente.</p>` : ''}</section>`;
+  }
+  h += `<div class="azioni"><button class="btn${b ? ' btn--piccolo' : ' btn--primario'}" data-a="png-nuovo">${ico(b ? 'piu' : 'dado')}${b ? 'Un altro PNG' : 'Genera un PNG'}</button></div>`;
+
+  const altri = bozze.filter(x => x !== b);
+  if (altri.length) h += `<section class="sezione"><h2>Provvisori <span class="conta">${altri.length}</span></h2><ul class="lista png-lista">${altri.map(x => {
+    const t = popoli.find(y => y.popolo === x.popolo);
+    return `<li><button class="riga riga-btn" data-a="png-apri" data-id="${esc(x.id)}"><span class="sigillo sigillo--piccolo t-persona">${esc(iniziali(x.nome) || '?')}</span><span class="corpo"><span class="tit tronca">${esc(x.nome || 'Senza nome')}</span><span class="sub tronca">${esc([t ? t.titolo : '', x.aspetto].filter(Boolean).join(' · '))}</span></span></button></li>`;
+  }).join('')}</ul></section>`;
+  const fatti = (Array.isArray(IMPOST.pngFatti) ? IMPOST.pngFatti : []).map(id => DB.voci[id]).filter(visibile);
+  if (fatti.length) h += `<section class="sezione"><h2>Ultimi confermati</h2><ul class="lista png-lista">${fatti.map(v => `<li><a class="riga" href="#/voce/${encodeURIComponent(v.id)}">${sigillo(v, 'sigillo--piccolo')}<div class="corpo"><div class="tit">${esc(v.nome)}</div><div class="sub">${v.segreto ? ico('nascosto') + 'Lo vedi solo tu' : 'Nel wiki, per tutti'}</div></div></a></li>`).join('')}</ul></section>`;
+  return h + `<p class="fioco piccolo">${master ? 'Le tabelle si scrivono in <a href="#/stasera?sez=regia">Regia</a>. I confermati entrano nel prompt dell\'import fatto da te; in quello dei giocatori solo dopo Rivela.' : 'I confermati entrano nel prompt dell\'import. Ruolo, luogo e ritratto si aggiungono poi dalla pagina della voce.'}</p>`;
+}
+
+// Le tabelle dei PNG dentro la Regia: chiuse, perché si scrivono una volta. In testa chi è l'aiutante
+function bloccoTabellePng() {
+  const p = prefPng(), tabelle = tabellePng(false), proprie = tabelle.filter(t => t.propria).length;
+  const nomi = [...new Set([p.aiutante].concat(elenco('voci', v => v.tipo === 'pg' && !v.segreto).map(v => v.giocatore || v.nome)).filter(Boolean))];
+  const riga = t => `<li><button class="riga riga-btn" data-a="png-tabella" data-id="${esc(t.id)}"><span class="corpo"><span class="tit tronca">${esc(t.titolo)}</span>
+    <span class="sub">${t.righe.length ? `${t.righe.length} ${t.righe.length === 1 ? 'riga' : 'righe'} · ${!t.propria ? 'di partenza' : t.segreta ? 'tua, segreta' : 'tua, aperta all\'aiutante'}` : 'da scrivere'}</span></span>${ico('modifica')}</button></li>`;
+  return `<section class="sezione"><h2>PNG al volo</h2>
+    <p class="fioco piccolo" style="margin-top:0">Un nome, un aspetto, un modo di fare e una voce quando serve qualcuno all'improvviso.</p>
+    <div class="azioni azioni--strette"><a class="btn btn--piccolo" href="#/stasera?sez=png">${ico('dado')}Genera un PNG</a></div>
+    <details class="aiuto png-tabelle png-regia" data-k="tabelle"${PNG_AL_VOLO.regia.tabelle ? ' open' : ''}><summary><span>Tabelle dei PNG <span class="fioco piccolo">${proprie ? proprie + (proprie === 1 ? ' tua' : ' tue') : 'di partenza'}</span></span></summary>
+    <h3 class="gruppo-azione">Nomi, per popolo</h3><ul class="lista">${tabelle.filter(t => t.campo === 'nome').map(riga).join('')}</ul>
+    <div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="png-tabella">${ico('piu')}Un altro popolo</button></div>
+    <h3 class="gruppo-azione">Per tutti i popoli</h3><ul class="lista">${tabelle.filter(t => t.campo !== 'nome').map(riga).join('')}</ul>
+    <label class="interruttore"><span>Tabelle di partenza</span><input type="checkbox" data-a="png-base" ${p.base ? 'checked' : ''}></label>
+    <p class="fioco piccolo">Riempiono quello che non hai ancora scritto. Sono inventate e uguali per tutti.</p></details>
+    <details class="aiuto png-regia" data-k="aiutante"${PNG_AL_VOLO.regia.aiutante ? ' open' : ''}><summary><span>Aiutante per i PNG <span class="fioco piccolo">${esc(p.aiutante || 'nessuno')}</span></span></summary>
+    <label class="campo"><span>Chi può generare PNG oltre a te</span><select data-a="png-aiutante"><option value="">Nessuno</option>${nomi.map(n => `<option value="${esc(n)}" ${n === p.aiutante ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <small>Usa solo le tabelle di partenza e quelle che gli apri. Quello che conferma è pubblico. Le tue tabelle segrete, i provvisori e i PNG segreti non gli arrivano.</small></label></details></section>`;
+}
+
+// Tutte le azioni png-*: tocchi, campi e moduli
+async function azionePng(a, el, form) {
+  const ruolo = ruoloPng(), master = ruolo === 'master', k = el && el.dataset.k;
+  if (!ruolo) { ridisegna(); return; }   // l'aiutante spento dal Master mentre aveva la scheda aperta
+  if (!Array.isArray(IMPOST.png)) IMPOST.png = [];
+  const b = bozzePng().find(x => x.id === PNG_AL_VOLO.aperto);
+  // ripesca i campi dati, meno quelli fermi. Se una tabella non c'è il campo resta com'è, e lo dico
+  const pesca = (x, campi, zitto) => {
+    const tabelle = tabellePng(), manca = [];
+    campi.filter(c => !(x.b || {})[c]).forEach(c => {
+      const r = pescaPng(x, c, tabelle);
+      if (r.testo) x[c] = r.testo; else manca.push(CAMPI_PNG[c].nome.toLowerCase() + ', ' + r.perche);
+    });
+    if (manca.length && !zitto) avviso('Non pescato: ' + manca.join('; '));
+  };
+  switch (a) {
+    case 'png-nuovo': {
+      if (bozzePng().length >= MAX_PROVVISORI) { avviso(`Hai già ${MAX_PROVVISORI} provvisori: confermane o scartane qualcuno`); return; }
+      const popoli = tabellePng().filter(t => t.campo === 'nome' && t.righe.length).map(t => t.popolo);
+      // lo stesso popolo dell'ultima volta: al tavolo si resta spesso nello stesso posto
+      const x = { id: 'pr-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), popolo: popoli.includes(IMPOST.pngPopolo) ? IMPOST.pngPopolo : popoli[0] || '', nome: '', aspetto: '', tratto: '', voce: '', b: {} };
+      if (master) x.m = 1;
+      pesca(x, Object.keys(CAMPI_PNG), true);
+      IMPOST.png.unshift(x);
+      Object.assign(PNG_AL_VOLO, { aperto: x.id, scartato: null });
+      break;
+    }
+    case 'png-apri': PNG_AL_VOLO.aperto = el.dataset.id; PNG_AL_VOLO.scartato = null; window.scrollTo(0, 0); break;
+    case 'png-popolo':
+      if (!b || !el.value) return;
+      b.popolo = IMPOST.pngPopolo = el.value;
+      pesca(b, ['nome']);   // il resto vale per tutti i popoli e non cambia
+      break;
+    // scritto a mano = fermo: un "Ripesca" dopo non deve cancellarlo. Svuotato, torna libero. Niente ridisegno mentre scrive
+    case 'png-scrivi': {
+      if (!b) return;
+      b[k] = el.value.slice(0, CAMPI_PNG[k].max);
+      b.b = Object.assign({}, b.b, { [k]: b[k].trim() ? 1 : 0 });
+      const box = el.closest('.png-campo'), t = box && box.querySelector('[data-a=png-ferma]');
+      if (t) {
+        box.classList.toggle('fermo', !!b.b[k]);
+        t.setAttribute('aria-pressed', String(!!b.b[k]));
+        t.innerHTML = ico(b.b[k] ? 'chiuso' : 'aperto');
+        box.querySelector('[data-a=png-pesca]').disabled = !!b.b[k];
+      }
+      salvaLocale('impost');
+      return;
+    }
+    case 'png-ferma': if (!b) return; b.b = Object.assign({}, b.b, { [k]: (b.b || {})[k] ? 0 : 1 }); break;
+    case 'png-pesca': if (!b) return; pesca(b, [k]); break;
+    case 'png-tutto': if (!b) return; pesca(b, Object.keys(CAMPI_PNG)); break;
+    // scartare toglie solo il provvisorio: non c'è una voce da cancellare e niente parte verso il foglio
+    case 'png-scarta':
+      if (!b) return;
+      IMPOST.png = IMPOST.png.filter(x => x !== b);
+      Object.assign(PNG_AL_VOLO, { aperto: '', scartato: b });
+      break;
+    case 'png-riprendi':
+      if (!PNG_AL_VOLO.scartato || !!PNG_AL_VOLO.scartato.m !== master) return;
+      IMPOST.png.unshift(PNG_AL_VOLO.scartato);
+      Object.assign(PNG_AL_VOLO, { aperto: PNG_AL_VOLO.scartato.id, scartato: null });
+      break;
+
+    // In scena va una riga con il solo nome, o con un alias: nessun legame con il wiki, che non cambia. Il Master sceglie
+    // ogni volta, perché dire il nome è già raccontare qualcosa; l'aiutante non ha niente da nascondere
+    case 'png-scena': {
+      const nome = b && b.nome.trim();
+      if (!nome) { avviso('Prima serve un nome'); return; }
+      const come = !master ? 'nome' : await scegli('Cosa vede il tavolo?', 'Sullo Schermo arriva solo questo. Aspetto, modo di fare e voce restano qui, e nel wiki non compare niente.',
+        [{ k: 'nome', l: 'Il nome: ' + nome, primario: true }].concat(ALIAS_NEUTRI.filter(x => !tradisce(x, { nome })).map(x => ({ k: x, l: x }))));
+      if (!come || !IMPOST.png.includes(b)) return;
+      b.scn = come === 'nome' ? entraInScena({ nome, tipo: 'png', icona: '' }, { testo: nome }) : entraInScena({ alias: come }, { testo: come, ignoto: 1 });
+      break;
+    }
+
+    // Qui e solo qui nasce una voce. Il provvisorio esce dall'elenco prima di tutto il resto: un doppio tocco non ne crea due
+    case 'png-conferma': {
+      const nome = b && b.nome.trim();
+      if (!nome) { avviso('Prima serve un nome'); return; }
+      const gia = elenco('voci').find(v => [v.nome].concat(v.alias || []).some(n => norm(n) === norm(nome)));
+      if (gia) { avviso(`«${gia.nome}» c'è già nel wiki: cambia il nome`); return; }
+      IMPOST.png = IMPOST.png.filter(x => x !== b);
+      const t = tabellePng().find(x => x.campo === 'nome' && x.popolo === b.popolo);
+      const righe = [t ? 'Popolo: ' + t.titolo : ''].concat(['aspetto', 'tratto', 'voce'].map(c => b[c].trim() ? CAMPI_PNG[c].nome + ': ' + b[c].trim() : '')).filter(Boolean);
+      // "previsto" porta il nome nel prompt dell'import del Master (5-importa.js) e fra i tasti rapidi di In scena
+      const v = salva('voci', Object.assign({ tipo: 'png', nome, descrizione: righe.join('\n') }, master ? { segreto: 1, previsto: 1 } : {}));
+      // era in scena con un alias: adesso dietro c'è una voce, e Rivela può funzionare
+      const fig = b.scn && master ? inScena(true).find(f => f.id === b.scn && f.ignota) : null;
+      if (fig) salva('config', { id: 'scs-' + fig.id.slice(4), valore: { v: v.id }, segreto: 1 });
+      IMPOST.pngFatti = [v.id].concat(Array.isArray(IMPOST.pngFatti) ? IMPOST.pngFatti : []).slice(0, 8);
+      Object.assign(PNG_AL_VOLO, { aperto: '', scartato: null });
+      avviso(master ? nome + ' è nel wiki, lo vedi solo tu' : nome + ' è nel wiki, per tutti');
+      break;
+    }
+
+    // --- le tabelle e le preferenze, in Regia ---
+    case 'png-base': case 'png-aiutante': {
+      if (!master) return;
+      const p = prefPng();
+      setCfg('png-tavolo', { aiutante: a === 'png-aiutante' ? el.value : p.aiutante, base: (a === 'png-base' ? el.checked : p.base) ? 1 : 0 });
+      break;
+    }
+    case 'png-tabella': {
+      if (!master) return;
+      const t = el.dataset.id ? tabellePng(false).find(x => x.id === el.dataset.id) : null, nomi = !t || t.campo === 'nome';
+      apriFoglio(`<div class="foglio-testa"><h2 class="t2">${esc(!t ? 'Un altro popolo' : nomi ? 'Nomi: ' + t.titolo : t.titolo)}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+        <form data-a="png-tabella-salva" data-id="${esc(t ? t.id : '')}">
+        ${t && t.pronta ? '' : `<label class="campo"><span>Popolo</span><input type="text" name="popolo" required maxlength="40" value="${esc(t ? t.titolo : '')}" placeholder="Es. Tabaxi" autocomplete="off"></label>`}
+        <label class="campo"><span>Righe</span><textarea name="testo" rows="10" spellcheck="false" data-a="png-conta" ${t && t.pronta ? '' : 'required'}>${esc(t ? t.testo : '')}</textarea>
+        <small>Una riga per risultato, anche incollate. Con i numeri davanti (<b>1-4 testo</b>) una riga esce più spesso; senza, hanno tutte la stessa probabilità.${t && t.pronta ? ' Svuotala per tornare a quella di partenza.' : ''}</small></label>
+        <p class="fioco piccolo" id="png-conta">${t ? t.righe.length : 0} righe</p>
+        <label class="interruttore"><span>Può usarla anche l'aiutante</span><input type="checkbox" name="aperta" ${t && t.propria && !t.segreta ? 'checked' : ''}></label>
+        <p class="fioco piccolo">Spento, la vedi solo tu. Acceso, le righe arrivano ai telefoni di tutti i giocatori.</p>
+        <div class="foglio-piede">${t && !t.pronta ? `<button type="button" class="btn btn--pericolo" data-a="png-tabella-togli" data-id="${esc(t.id)}">Elimina</button>` : '<button type="button" class="btn" data-a="chiudi">Annulla</button>'}<button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+      return;
+    }
+    case 'png-conta': { const n = righeDaTesto(el.value).righe.length, p = document.getElementById('png-conta'); if (p) p.textContent = n + (n === 1 ? ' riga' : ' righe'); return; }
+    case 'png-tabella-salva': {
+      if (!master) return;
+      const t = tabellePng(false).find(x => x.id === form.dataset.id), f = form.elements;
+      const testo = f.testo.value.replace(/\s+$/, ''), righe = righeDaTesto(testo).righe;
+      const popolo = f.popolo ? f.popolo.value.trim() : '', titolo = popolo || (t ? t.titolo : '');
+      if (!t && !popolo) { avviso('Scrivi il popolo'); return; }
+      // aperta e chiusa senza toccare niente: quella di partenza resta tale, e segue gli aggiornamenti dell'app
+      if (t && !t.propria && t.pronta && testo === t.testo && !f.aperta.checked) { chiudiFoglio(); return; }
+      salva('config', { id: t ? t.id : nuovoIdConfig('tab-pg-nome-x'), segreto: f.aperta.checked ? 0 : 1,
+        valore: Object.assign({ nome: (!t || t.campo === 'nome' ? 'Nomi: ' : 'PNG: ') + titolo, dado: 'd' + Math.max(1, ...righe.map(r => r[1])), testo }, popolo ? { popolo } : {}) });
+      chiudiFoglio();
+      avviso(f.aperta.checked ? 'Tabella salvata: può usarla anche l\'aiutante' : 'Tabella salvata: la vedi solo tu');
+      break;
+    }
+    case 'png-tabella-togli': {
+      const r = DB.config[el.dataset.id];
+      if (!master || !r || !await chiedi('Eliminare questa tabella?', 'I PNG già confermati restano nel wiki.', 'Elimina', true)) return;
+      // vuota anche dentro: nel foglio non restano le righe di una tabella tolta
+      salva('config', { id: r.id, valore: '', eliminato: 1 });
+      break;
+    }
+  }
+  salvaLocale('impost');
+  if (el && el.blur) el.blur();
+  const y = window.scrollY;
+  render();
+  if (a !== 'png-apri' && a !== 'png-nuovo') window.scrollTo(0, y);
+}
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.png-regia')) PNG_AL_VOLO.regia[e.target.dataset.k] = e.target.open; }, true);
+
+// =====================================================================
 // IN SCENA (1.11): chi parla adesso, sul PC del tavolo
 // ---------------------------------------------------------------------
 // Dal telefono si tocca una voce del wiki e dopo pochi secondi ritratto e nome compaiono sullo Schermo: nella pagina,
@@ -10557,7 +11630,7 @@ async function azioneDownload(a,el) {
 // suggerimenti nell'elenco: non partono mai da sole.
 // =====================================================================
 const POSTI_SCENA = 2;   // due figure insieme, per un dialogo: la terza prende il posto della più vecchia
-const TIPI_IN_SCENA = ['png', 'luogo', 'fazione', 'oggetto'];   // i compagni no: PG e battaglie restano su D&D Beyond
+const TIPI_IN_SCENA = ['png', 'luogo', 'fazione', 'oggetto', 'creatura'];   // i compagni no: PG e battaglie restano su D&D Beyond
 const SCENA_BASE = { pieno: 0, riduci: 60, secondi: 20 };
 const ALIAS_NEUTRI = ['Figura sconosciuta', 'Figura incappucciata', 'Voce nel buio', 'Ombra lontana'];
 // parole dei nomi che non dicono niente ("La strega del lago" → strega, lago)
@@ -10596,7 +11669,7 @@ function inScena(tutte) {
       Object.assign(f, { nome: w.nome, img: w.immagine || '', classe: classeDi(w),
         // se il ruolo dice già il luogo ("Oste di Bremen") non lo ripeto
         sotto: [ruolo, dove && !norm(ruolo).includes(norm(dove)) ? dove : ''].filter(Boolean).join(', '),
-        segno: ['luogo', 'oggetto', 'fazione'].includes(w.tipo) ? ico(iconaVoce(w)) : esc(iniziali(w.nome)) });
+        segno: ['luogo', 'oggetto', 'fazione', 'creatura'].includes(w.tipo) ? ico(iconaVoce(w)) : esc(iniziali(w.nome)) });
     }
     figure.push(f);
   });
@@ -10645,6 +11718,7 @@ function entraInScena(dati, comparso, prende, dietro) {
   if (IMPOST.master) Object.values(DB.config).filter(r => r.id.indexOf('scs-') === 0 && !r.eliminato && (DB.config['scn-' + r.id.slice(4)] || { eliminato: 1 }).eliminato).forEach(r => esceDiScena(r.id));
   clearTimeout(SYNC.timer); sincronizza();
   avviso(comparso.testo + (!IMPOST.url || navigator.onLine ? ' in scena' : ': arriva sullo Schermo quando torna la rete') + (minuto ? ' · minuto ' + minuto : ''));
+  return id;
 }
 // Toglie una figura: la riga resta come cancellata (così sparisce anche dagli altri) ma senza più niente dentro
 function esceDiScena(id) {
@@ -11003,7 +12077,7 @@ const PROVA_URL = {};            // i suoni di prova già generati (blob), per n
 
 // La pagina e la finestra sopra: la finestrella (pip), il battito dei 5 secondi e la finestra dove gira (timerWin),
 // il riquadro dei volumi aperto o chiuso (resta com'era quando la pagina si ridisegna)
-const SCHERMO = { pip: null, timer: 0, timerWin: null, volumi: false };
+const SCHERMO = { pip: null, timer: 0, timerWin: null, volumi: false, meteoAperto: false, meteo: null, prova: '' };
 // Il motore dei suoni. strati[s] = { gain, nome, voci: [voce], coda: [brani della scaletta], obiettivo }
 const SUONI = {
   ctx: null, generale: null, strati: {},
@@ -11759,6 +12833,9 @@ function vistaSchermo() {
       <div class="sc-cursori">${['generale'].concat(STRATI).map(k => `<label><span>${k === 'generale' ? 'Generale' : NOMI_STRATI[k]}</span>
         <input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-a="sch-volume" data-dove="tv" data-k="${k}"><b>${Math.round(v[k] * 100)}</b></label>`).join('')}</div>
       <p class="fioco piccolo">Sono gli stessi del pannello Suoni ("Sul PC / TV"): si spostano da qui o dai telefoni. Le regole li abbassano da sole quando serve (la bufera all'aperto porta l'ambiente al 40%, il combattimento a metà).</p></details>
+    <details class="aiuto sc-volumi"${SCHERMO.meteoAperto ? ' open' : ''}><summary data-a="sch-meteo-apri">Meteo sullo Schermo</summary>
+      <label class="campo"><span>Il velo di neve, aurora e polvere</span><select data-a="sch-meteo">${[['auto', 'Automatico: segue il tempo di Taverna'], ['off', 'Spento'], ['neve', 'Prova: neve leggera'], ['bufera', 'Prova: bufera'], ['aurora', 'Prova: aurora'], ['polvere', 'Prova: grotta']].map(([k, n]) => `<option value="${k}"${(SCHERMO.prova || IMPOST.meteoSchermo || 'auto') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <p class="fioco piccolo">Vale per questo PC. Le prove servono a vedere l'effetto prima della serata e finiscono se ricaricate la pagina.</p></details>
     ${pipOk ? `<details class="aiuto"><summary>Senza la finestra sopra: affiancare le finestre</summary><div class="lettura">${affianca}</div></details>` : ''}
   </div>`;
 }
@@ -11788,6 +12865,117 @@ async function apriFinestraSopra() {
   render();
 }
 
+// ---------------------------------------------------------------------
+// IL VELO METEO (1.13)
+// Un canvas a tutto schermo sopra lo Schermo (la pagina, oppure la finestra sopra quando c'è: è quella che si vede).
+// Legge gli stessi stati dei suoni (statoSonoro: luogo al chiuso o all'aperto, bufera, luce) ma non i volumi né le
+// scelte a mano del pannello, e non chiede i file: funziona anche a suoni spenti.
+//   all'aperto            neve leggera
+//   bufera all'aperto     neve fitta, di traverso (a strisce)
+//   bufera al chiuso      poche strisce: "fuori infuria"
+//   aurora (all'aperto)   bagliori verdi e viola in alto. Con la bufera niente aurora: luceA dà la bufera per prima,
+//                         come nei suoni
+//   grotta                polvere e bordi scuri (la Moria dell'Unico Anello)
+//   taverna, interno      niente
+// I cambi sfumano in 4 secondi, come i suoni. Il canvas sta nel <body> e non dentro #vista: render() lo ridisegna a ogni
+// tocco e il velo si bloccherebbe. Una sola funzione: crea il canvas, lo toglie e ne tiene il ciclo di disegno.
+// IMPOST.meteoSchermo: 'auto' (predefinito) o 'off', per PC. SCHERMO.prova: neve, bufera, aurora o polvere forzati,
+// solo per vedere l'effetto: non si ricorda, così una prova dimenticata non resta accesa la sera dopo.
+// ---------------------------------------------------------------------
+function aggiornaMeteo() {
+  const M = SCHERMO.meteo || (SCHERMO.meteo = { win: null, c: null, raf: 0, t: 0, modo: '', cur: {}, tgt: {}, fiocchi: [], polveri: [] });
+  const w = SCHERMO.pip || window, scelta = SCHERMO.prova || IMPOST.meteoSchermo || 'auto';
+  // fuori dallo Schermo, spento, o (in automatico) movimento ridotto nel sistema: niente velo. Anche se è cambiata la
+  // finestra (si apre o si chiude la finestra sopra) il velo si rifà dove si vede
+  const fermo = !schermoAperto() || scelta === 'off' || (scelta === 'auto' && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (M.win && (fermo || M.win !== w)) {
+    try { M.win.cancelAnimationFrame(M.raf); } catch (e) { /* la finestra sopra è già chiusa */ }
+    try { M.c.remove(); } catch (e) { /* idem */ }
+    M.win = M.c = null; M.raf = 0; M.modo = ''; M.cur = {}; M.tgt = {}; M.scuro = '';
+  }
+  if (fermo) return;
+  // lo stato di adesso. In automatico lo dicono i suoni; una prova lo forza
+  let modo = scelta;
+  if (scelta === 'auto') {
+    const s = statoSonoro(true);
+    modo = s.amb.nome === 'grotta' ? 'polvere' : s.bufera ? (s.aperto ? 'bufera' : 'attutita')
+      : !s.aperto ? '' : s.luce.causa === 'aurora' ? 'aurora' : 'neve';
+  }
+  M.modo = modo;
+  M.tgt = { neve: { neve: .35, vento: .1 }, bufera: { neve: 1, vento: 1, buio: .2 }, attutita: { neve: .22, vento: 1 },
+    aurora: { neve: .25, vento: .1, aurora: 1 }, polvere: { polvere: 1, buio: .5 } }[modo] || {};
+  if (M.win) return;   // il ciclo gira già: legge M.tgt a ogni fotogramma
+  // il canvas nasce una volta per finestra; i fiocchi sono un mazzo fisso, se ne disegnano tanti quanti dice la densità
+  const dpr = Math.min(2, w.devicePixelRatio || 1);
+  M.c = w.document.createElement('canvas'); M.c.className = 'meteo'; M.c.setAttribute('aria-hidden', 'true');
+  w.document.body.appendChild(M.c);
+  M.win = w; M.t = w.performance.now();
+  M.fiocchi = Array.from({ length: 360 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.9, v: 14 + Math.random() * 28, f: Math.random() * 6.28, a: .25 + Math.random() * .45 }));
+  M.polveri = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: .7 + Math.random() * 1.5, f: Math.random() * 6.28, a: .15 + Math.random() * .25 }));
+  const g = M.c.getContext('2d');
+  const passo = ora => {
+    const dt = Math.min(.05, (ora - M.t) / 1000); M.t = ora;
+    const W = M.c.clientWidth, H = M.c.clientHeight, u = clamp(H / 900, .8, 2);   // u: la TV a 4K non deve avere fiocchi minuscoli
+    if (M.c.width !== Math.round(W * dpr) || M.c.height !== Math.round(H * dpr)) { M.c.width = Math.round(W * dpr); M.c.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    // ogni elemento va verso il suo obiettivo al massimo di un quarto al secondo: da zero a tutto in quattro secondi
+    const cur = M.cur, tgt = M.tgt;
+    ['neve', 'vento', 'polvere', 'aurora', 'buio'].forEach(k => { cur[k] = (cur[k] || 0) + clamp((tgt[k] || 0) - (cur[k] || 0), -dt / 4, dt / 4); });
+    const t = ora / 1000;
+    if (cur.aurora > .01) {
+      // tre tende: una striscia ogni 18 px, con trasparenza e quota che ondeggiano piano. Verde dei luoghi e viola delle
+      // fazioni, gli stessi di DESIGN.md. Ogni tenda sfuma in alto e in basso; il massimo è basso per non coprire il testo
+      [[121, 205, 181, 0, .9], [185, 168, 226, 1.7, .65], [121, 205, 181, 3.1, .5]].forEach(([r, gr, b, fase, alt]) => {
+        const hh = H * .42 * alt, sfuma = g.createLinearGradient(0, 0, 0, hh);
+        sfuma.addColorStop(0, `rgba(${r},${gr},${b},0)`); sfuma.addColorStop(.3, `rgba(${r},${gr},${b},1)`); sfuma.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+        g.fillStyle = sfuma;
+        for (let x = 0; x < W; x += 18) {
+          const a = (.5 + .5 * Math.sin(x * .006 + t * .35 + fase)) * (.6 + .4 * Math.sin(x * .017 - t * .2 + fase * 2));
+          g.globalAlpha = cur.aurora * .2 * a;
+          g.setTransform(dpr, 0, 0, dpr, x * dpr, H * .04 * Math.sin(x * .004 + t * .2 + fase) * dpr);
+          g.fillRect(0, 0, 19, hh);
+        }
+      });
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    // bordi scuri, il centro (dove si legge) resta libero. È lo sfondo CSS del canvas e non un disegno: riempire tutto lo
+    // schermo a ogni fotogramma costa molto sulla TV a 4K, e cambia solo quando si cambia stato
+    const scuro = cur.buio > .01 ? (.6 * cur.buio).toFixed(2) : '';
+    if (M.scuro !== scuro) { M.scuro = scuro; M.c.style.background = scuro ? `radial-gradient(ellipse at center, rgba(8,12,17,0) 35%, rgba(8,12,17,${scuro}) 100%)` : ''; }
+    if (cur.polvere > .01) {
+      g.fillStyle = '#BFB8A7';   // avorio 2: granelli che galleggiano, senza cadere
+      M.polveri.slice(0, Math.round(M.polveri.length * cur.polvere)).forEach(p => {
+        p.f += dt * .3;
+        p.x = (p.x + (Math.sin(p.f) * 6 + 3) * dt * u / W + 1) % 1;
+        p.y = (p.y + (Math.cos(p.f * .7) * 4 - 2) * dt * u / H + 1) % 1;
+        g.globalAlpha = p.a * cur.polvere * (.6 + .4 * Math.sin(p.f * 2));
+        g.beginPath(); g.arc(p.x * W, p.y * H, p.r * u, 0, 6.2832); g.fill();
+      });
+    }
+    if (cur.neve > .01) {
+      // la bufera spinge di traverso: la velocità orizzontale cresce con il vento, e dove c'è molto vento il fiocco è
+      // una breve riga lungo la sua corsa. Il mazzo è lo stesso della neve leggera: cambia solo quanti se ne vedono
+      const n = Math.round(clamp(W * H / 5000, 40, 360) * cur.neve);
+      g.fillStyle = g.strokeStyle = '#EEF2F5'; g.lineCap = 'round';
+      M.fiocchi.slice(0, n).forEach(f => {
+        const vx = (Math.sin(f.f) * 8 + 10) * (1 - cur.vento) + cur.vento * (240 + f.v * 5), vy = f.v * (1 + f.r * .35) * (1 - .35 * cur.vento);
+        f.f += dt * .9;
+        f.x += vx * dt * u / W; f.y += vy * dt * u / H;
+        if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+        if (f.x > 1.02) { f.x = -.02; f.y = Math.random(); }
+        g.globalAlpha = f.a * (cur.vento > .35 ? .6 : 1);   // le strisce sono più lunghe dei fiocchi: più trasparenti, per non coprire il testo
+        if (cur.vento > .35) {
+          g.lineWidth = f.r * u * .9;
+          g.beginPath(); g.moveTo(f.x * W, f.y * H); g.lineTo(f.x * W - vx * u * .05 * cur.vento, f.y * H - vy * u * .05 * cur.vento); g.stroke();
+        } else { g.beginPath(); g.arc(f.x * W, f.y * H, f.r * u, 0, 6.2832); g.fill(); }
+      });
+    }
+    g.globalAlpha = 1;
+    M.raf = w.requestAnimationFrame(passo);
+  };
+  M.raf = w.requestAnimationFrame(passo);
+}
+
 // Scrive lo Schermo dove serve (pagina e finestra sopra), solo se è cambiato, e porta i suoni allo stato di adesso.
 // Chiamata dopo ogni disegno (dopoRender, anche fuori dallo Schermo) e dal battito. Tiene anche il timer dei 5 secondi:
 // gira nella finestra sopra quando c'è, perché Chrome rallenta i timer di una scheda che sta dietro (fino a uno al
@@ -11796,6 +12984,7 @@ async function apriFinestraSopra() {
 function aggiornaSchermo() {
   const S = SUONI;
   const aperto = schermoAperto();
+  aggiornaMeteo();   // il velo (1.13): nasce, cambia o si toglie con lo Schermo
   disegnaRapido();   // l'altoparlante e il pannello rapido su mappa e wiki (8-biblioteca.js)
   if (registratoreProtetto() && (S.acceso || S.ctx || S.attesa)) fermaRegistratoreAudio();
   battitoAudio();
@@ -11970,6 +13159,8 @@ function azioneSchermo(a, el) {
     case 'sch-auto': comandoAudio('automatico', true); ridisegnaSuoni(); break;
     case 'sch-pausa': comandoAudio('pausa', !rigaSuono().pausa); ridisegnaSuoni(); break;
     case 'sch-musica': comandoAudio('senzaMusica', !el.checked); el.blur(); ridisegna(); break;
+    // il velo meteo: automatico e spento si ricordano per questo PC, le prove no (SCHERMO.prova)
+    case 'sch-meteo': SCHERMO.prova = ['neve', 'bufera', 'aurora', 'polvere'].includes(el.value) ? el.value : ''; if (!SCHERMO.prova) { IMPOST.meteoSchermo = el.value; salvaLocale('impost'); } el.blur(); aggiornaSchermo(); break;
     case 'sch-finestra': apriFinestraSopra(); break;
     case 'sch-finestra-chiudi': if (SCHERMO.pip) SCHERMO.pip.close(); break;
     case 'sch-accendi': SUONI.provato = true; accendiSuoni(); break;
@@ -11977,6 +13168,7 @@ function azioneSchermo(a, el) {
     case 'sch-rileggi': caricaElencoSuoni(true).then(() => { avviso(SUONI.errore ? 'Elenco dei suoni: ' + SUONI.errore : 'Elenco riletto: ' + SUONI.elenco.file.length + ' file'); if (paginaSuoni()) ridisegna(); else aggiornaSchermo(); }); break;
     // il click arriva prima che il riquadro si apra o si chiuda: lo stato nuovo è il contrario di quello di adesso
     case 'sch-volumi': SCHERMO.volumi = !el.parentElement.open; break;
+    case 'sch-meteo-apri': SCHERMO.meteoAperto = !el.parentElement.open; break;
     // mentre si trascina: sul telefono vale e si salva subito; per la TV è un'anteprima, si scrive al rilascio
     case 'sch-volume': case 'sch-volume-fine': {
       const k = el.dataset.k, val = clamp(Number(el.value) / 100, 0, 1);
@@ -12032,6 +13224,8 @@ const SEZIONI_TAVOLO = {
   date: { nome: 'Date', ico: 'orologio' },
   dicerie: { nome: 'Dicerie', ico: 'diceria' },
   regia: { nome: 'Regia', ico: 'regia', master: true },
+  // il generatore (1.12, 8-png.js): solo per il Master e per l'aiutante che ha scelto
+  png: { nome: 'PNG', ico: 'png', se: () => !!ruoloPng() },
   scena: { nome: 'In scena', ico: 'scena' },
   suoni: { nome: 'Suoni', ico: 'suono' },
   turni: { nome: 'Turni', ico: 'arma', minore: true }
@@ -12184,12 +13378,12 @@ function bloccoAlTavolo() {
   return `<section class="al-tavolo"><h2 class="t3">Stasera</h2>
     <p class="fioco piccolo" style="margin:4px 0 0">${esc(sotto)}</p>${pillolaOra()}
     ${righe.join('')}
-    <nav class="tasti-tavolo">${Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => !s.minore && !s.master).map(([k, s]) => `<a href="#/stasera?sez=${k}">${ico(s.ico)}<span>${esc(s.nome)}</span></a>`).join('')}</nav></section>`;
+    <nav class="tasti-tavolo">${Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => !s.minore && !s.master && (!s.se || s.se())).map(([k, s]) => `<a href="#/stasera?sez=${k}">${ico(s.ico)}<span>${esc(s.nome)}</span></a>`).join('')}</nav></section>`;
 }
 
 function vistaTavolo(sez) {
   // la Regia solo con la chiave del Master: a chi non ce l'ha (anche senza foglio) l'indirizzo apre la valle
-  if (!SEZIONI_TAVOLO[sez] || (SEZIONI_TAVOLO[sez].master && !IMPOST.master)) sez = 'valle';
+  if (!SEZIONI_TAVOLO[sez] || (SEZIONI_TAVOLO[sez].master && !IMPOST.master) || (SEZIONI_TAVOLO[sez].se && !SEZIONI_TAVOLO[sez].se())) sez = 'valle';
   // la barra della serata (1.9) fra il titolo e le schede: Inizia, Pausa, Riprendi e Concludi sono la prima cosa di Stasera
   let h = testaSezione('stasera', sez, `<a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a>`, barraSerata('stasera'));
   switch (sez) {
@@ -12200,6 +13394,7 @@ function vistaTavolo(sez) {
     case 'date': h += sezioneDate(); break;
     case 'dicerie': h += sezioneDicerie(); break;
     case 'regia': h += sezioneRegia(); break;
+    case 'png': h += sezionePng(); break;   // un PNG al volo (1.12, 8-png.js)
     case 'scena': h += sezioneScena(); break;   // chi parla adesso, sul PC (1.11, 8-scena.js)
     case 'suoni': h += sezioneSuoni(); break;
   }
@@ -12405,6 +13600,7 @@ function sezioneTurni() {
       : `${ordine.length ? `<button class="btn btn--primario" data-a="tav-ini" data-op="inizia">${ico('arma')}Inizia il combattimento</button>` : ''}`}
       <button class="btn btn--piccolo" data-a="tav-ini" data-op="pg">${ico('pg')}Aggiungi i personaggi</button>
       <button class="btn btn--piccolo" data-a="tav-ini-nemico">${ico('piu')}Aggiungi nemici o alleati</button>
+      ${!ini.attiva && nemiciDeiTurni().length ? `<button class="btn btn--piccolo" data-a="bes-turni">${ico('creatura')}Segna nel Bestiario</button>` : ''}
       ${ordine.length && !ini.attiva ? '<button class="btn btn--testo btn--piccolo" data-a="tav-ini" data-op="svuota">Svuota</button>' : ''}</div>
       <p class="fioco piccolo">I giocatori vedono ordine, turno e condizioni; i punti ferita dei nemici li vedi solo tu.</p>`;
   }
@@ -13070,7 +14266,7 @@ function tabelleRegia() {
     }
     return Object.assign({ id: 'tab-' + k, k, nome: p.nome, dado: p.dado, testo: '', aiuto: p.aiuto }, v || {}, { vecchia });
   });
-  const proprie = righeConfig('tab-').filter(r => !TABELLE_PRONTE[r.id.slice(4)])
+  const proprie = righeConfig('tab-').filter(r => !TABELLE_PRONTE[r.id.slice(4)] && r.id.indexOf('tab-pg-') !== 0)   // quelle dei PNG stanno a parte (8-png.js)
     .map(r => Object.assign({ id: r.id, k: '', nome: 'Tabella', dado: 'd20', testo: '' }, r.valore))
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'it'));
   return pronte.concat(proprie).map(t => Object.assign(t, { testo: String(t.testo || '') }, righeDaTesto(t.testo)));
@@ -13117,6 +14313,8 @@ function sezioneRegia() {
     `<div class="azioni"><button class="btn btn--piccolo" data-a="tav-reg-tabella">${ico('piu')}Nuova tabella</button></div>
     <p class="fioco piccolo">Le righe le scrivi tu, una per risultato con i numeri davanti (<b>1-4 testo</b>), anche incollate. Il tiro lo vedi solo tu; a serata aperta "Rivela al tavolo" lo mette tra i segnalibri di tutti.</p></section>`;
 
+  h += bloccoTabellePng();   // il generatore di PNG: tabelle e aiutante (1.12, 8-png.js)
+
   // i promemoria segreti (1.11.1): tornano in vista all'arrivo, o quando il PNG va in scena. Solo sul telefono del Master
   const prm = promemoria().filter(p => p.segreto), aperti = prm.filter(p => !p.fatto);
   h += `<section class="sezione"><h2>${ico('nascosto')}Promemoria segreti <span class="conta">${aperti.length}</span></h2>${aperti.length ? righePromemoria(aperti, '', true) : ''}
@@ -13125,6 +14323,8 @@ function sezioneRegia() {
 
   // le dicerie preparate, come in Dicerie
   h += sezioneDicerie(true);
+  // le scoperte sulle creature, preparate e rivelate allo stesso modo (1.12.1, 8-bestiario.js)
+  h += sezioneBestiario(true);
 
   // le voci segrete: prima quelle previste stasera (il nome entra nel prompt dell'import come aiuto a scriverlo
   // giusto), poi le altre, chiuse. "Rivela" chiede conferma, come nella pagina della voce
@@ -13468,6 +14668,8 @@ async function azioneTavolo(a, el, form) {
       if (op === 'pg' || op === 'inizia') ini.ordine.sort((x, y) => (Number(y.init) || 0) - (Number(x.init) || 0) || (x.tipo === 'pg' ? -1 : 1));
       setCfg('iniziativa', ini);
       sincronizza();   // il cambio di turno deve arrivare subito agli altri telefoni
+      // finito lo scontro, i nemici si possono segnare nel Bestiario (1.12.1, 8-bestiario.js): il Master conferma o chiude
+      if (op === 'fine') { render(); azioneBestiario('bes-turni', el); return; }
       break;
     }
     case 'tav-ini-nemico':
@@ -14291,9 +15493,14 @@ document.addEventListener('click', async e => {
   if (a.indexOf('scn-') === 0) { azioneScena(a, el, null); return; }
   // arrivi e promemoria (1.11.1, 8-arrivi.js)
   if (a.indexOf('arr-') === 0) { azioneArrivi(a, el, null); return; }
+  // il generatore di PNG (1.12, 8-png.js)
+  if (a.indexOf('png-') === 0) { azionePng(a, el, null); return; }
+  // il Bestiario del gruppo (1.12.1, 8-bestiario.js)
+  if (a.indexOf('bes-') === 0) { azioneBestiario(a, el, null); return; }
   // la biblioteca dei suoni, i preferiti e il pannello rapido (1.10.3, 8-biblioteca.js)
   if (a.indexOf('bib-') === 0) { azioneBiblioteca(a, el); return; }
   switch (a) {
+    case 'ed-riprendi': case 'ed-scarta': await azioneBozzaEditor(a, el.dataset.id); break;
     case 'chiudi':
       // il "clic fantasma" che segue un tocco sulla mappa non deve richiudere il foglio appena aperto
       if (el.classList.contains('velo') && Date.now() - FOGLIO_APERTO_AL < 450) break;
@@ -14335,8 +15542,9 @@ document.addEventListener('click', async e => {
     case 'incontrato': salva('voci', { id: el.dataset.id, guida: 0 }); avviso('Segnato come incontrato'); render(); break;
     case 'rivela': {
       const v = DB.voci[el.dataset.id];
-      if (!v || !await chiedi('Rivelare "' + v.nome + '"?', 'Da adesso la vedono tutti, con la descrizione e la posizione sulla mappa. Se nella descrizione ci sono segreti, toglili prima.', 'Rivela')) break;
+      if (!v || !await chiedi('Rivelare "' + v.nome + '"?', 'Da adesso la vedono tutti, con la descrizione e la posizione sulla mappa. Se nella descrizione ci sono segreti, toglili prima.' + (v.tipo === 'creatura' ? ' Anche gli incontri già segnati diventano di tutti; le scoperte preparate restano tue finché non le riveli.' : ''), 'Rivela')) break;
       salva('voci', { id: v.id, segreto: 0, previsto: 0 });
+      if (v.tipo === 'creatura') rivelaIncontri(v.id);
       MAPPA.sporca = true;
       avviso(v.nome + ' adesso è visibile a tutti');
       render();
@@ -14368,6 +15576,7 @@ document.addEventListener('click', async e => {
       const form = el.closest('form');
       form.querySelector('[name="immagine"]').value = '';
       form.querySelector('#anteprima-img').innerHTML = ico('immagine');
+      scriviBozzaEditor(form);
       el.remove();
       break;
     }
@@ -14563,7 +15772,13 @@ document.addEventListener('click', async e => {
       if (await chiedi('Rimuovere i dati di esempio?', 'Tolgo le sessioni, le voci e la mappa di esempio. I vostri dati restano.', 'Rimuovi')) rimuoviDemo();
       break;
     case 'backup-esporta': {
-      const blob = new Blob([JSON.stringify({ app: 'taverna', versione: VERSIONE, creato: new Date().toISOString(), db: DB }, null, 1)], { type: 'application/json' });
+      const db = vuotoDB();
+      for (const tab of TABELLE) for (const r of Object.values(DB[tab])) {
+        if (segnapostoRiservato(r)) continue;
+        if (IMPOST.url && !IMPOST.master && (r.segreto || BASI[tab + '|' + r.id]?._riservata)) continue;
+        db[tab][r.id] = r;
+      }
+      const blob = new Blob([JSON.stringify({ app: 'taverna', versione: VERSIONE, creato: new Date().toISOString(), db }, null, 1)], { type: 'application/json' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = 'taverna-backup-' + oggiISO() + '.json';
@@ -14572,7 +15787,8 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'svuota':
-      if (await chiedi('Svuotare questo dispositivo?', 'Cancello tutti i dati salvati qui, comprese le modifiche non ancora inviate. Quello che è già sul foglio del gruppo torna alla prossima sincronizzazione.', 'Svuota', true)) {
+      if (await chiedi('Svuotare questo dispositivo?', 'Cancello tutti i dati salvati qui, comprese le bozze degli editor di tutti i profili e le modifiche non ancora inviate. Quello che è già sul foglio del gruppo torna alla prossima sincronizzazione.', 'Svuota', true)) {
+        for (const k of Object.keys(localStorage)) if (k.startsWith(PREFISSO_EDITOR)) localStorage.removeItem(k);
         DB = vuotoDB(); OUTBOX = {}; BASI = {}; CONFLITTI = []; IMPOST.ultimoSync = 0; IDX = null;
         salvaLocaleSubito();
         MAPPA.sporca = true; MAPPA.caricata = false; MAPPA.id = null;
@@ -14748,9 +15964,17 @@ document.addEventListener('click', async e => {
 document.addEventListener('submit', e => {
   const f = e.target;
   e.preventDefault();
-  if (f.classList.contains('editor')) { salvaEditor(f); return; }
+  if (f.classList.contains('editor')) {
+    if (!f.inSalvataggio) {
+      f.inSalvataggio = true;
+      salvaEditor(f).finally(() => { f.inSalvataggio = false; });
+    }
+    return;
+  }
   if ((f.dataset.a || '').indexOf('tav-') === 0) { azioneTavolo(f.dataset.a, f, f); return; }
   if ((f.dataset.a || '').indexOf('scn-') === 0) { azioneScena(f.dataset.a, f, f); return; }
+  if ((f.dataset.a || '').indexOf('bes-') === 0) { azioneBestiario(f.dataset.a, f, f); return; }
+  if (f.dataset.a === 'png-tabella-salva') { azionePng(f.dataset.a, f, f); return; }
   if (f.dataset.a === 'arr-salva') { azioneArrivi('arr-salva', f, f); return; }
   switch (f.dataset.a) {
     case 'tac-segna': {
@@ -14825,6 +16049,9 @@ document.addEventListener('change', async e => {
   // i campi di In scena; la ricerca e l'alias lavorano già mentre si scrive (input), qui non c'è altro da fare
   if ((el.dataset.a || '').indexOf('scn-') === 0) { if (!['scn-cerca', 'scn-scrivi'].includes(el.dataset.a)) azioneScena(el.dataset.a, el, el.form); return; }
   if ((el.dataset.a || '').indexOf('arr-') === 0) { azioneArrivi(el.dataset.a, el, el.form); return; }
+  if (el.dataset.a === 'bes-luogo') { azioneBestiario('bes-luogo', el, null); return; }
+  // i campi scritti a mano e il conto delle righe lavorano già mentre si scrive (input)
+  if ((el.dataset.a || '').indexOf('png-') === 0) { if (!['png-scrivi', 'png-conta'].includes(el.dataset.a)) azionePng(el.dataset.a, el, el.form); return; }
   switch (el.dataset.a) {
     case 'ed-tipo': editorCambiaTipo(el.form, el.value); break;
     case 'ed-sintonia': sintoniaEditor(el.form, el.name); break;
@@ -14867,7 +16094,9 @@ document.addEventListener('change', async e => {
       let url = canvas.toDataURL('image/jpeg', .82);
       for (const q of [.72, .62, .5]) { if (url.length <= 40000) break; url = canvas.toDataURL('image/jpeg', q); }
       const form = el.closest('form');
+      if (!form?.isConnected || !foglioAperto()) return;
       form.querySelector('[name="immagine"]').value = url;
+      scriviBozzaEditor(form);
       form.querySelector('#anteprima-img').innerHTML = `<img src="${url}" alt="">`;
       break;
     }
@@ -14888,7 +16117,7 @@ document.addEventListener('change', async e => {
     case 'mix-persona': case 'mix-associa': case 'mix-pubblico': case 'mix-livello': case 'mix-intensita':
       azioneMix(el.dataset.a,el); break;
     case 'sch-pc': case 'sch-aiutante': comandoAudio(el.dataset.a.slice(4), el.value); el.blur(); break;
-    case 'sch-musica': azioneSchermo('sch-musica', el); break;
+    case 'sch-musica': case 'sch-meteo': azioneSchermo(el.dataset.a, el); break;
     case 'bib-campagna': azioneBiblioteca('bib-campagna', el); break;
     case 'sch-volume': azioneSchermo('sch-volume-fine', el); break;
     case 'imp-neve': IMPOST.neve = el.checked; salvaLocale('impost'); break;
@@ -14904,11 +16133,18 @@ document.addEventListener('change', async e => {
         const modo = await scegli('Ripristinare il backup?', 'Posso aggiungere solo quello che qui manca (o che nel backup è più recente), oppure riportare tutto com\'era nel backup: in quel caso le modifiche fatte dopo, anche dagli altri, tornano indietro per tutti.',
           [{ k: 'mancanti', l: 'Aggiungi solo quello che manca', primario: true }, { k: 'tutto', l: 'Riporta tutto com\'era nel backup' }]);
         if (!modo) return;
+        if (IMPOST.url && !IMPOST.master && TABELLE.some(t => Object.values(j.db[t] || {}).some(r => r.segreto))) {
+          avviso('Backup con segreti. Ripristina dal dispositivo del Master.'); return;
+        }
         let n = 0;
         TABELLE.forEach(t => Object.values(j.db[t] || {}).forEach(r => {
+          if (segnapostoRiservato(r)) return;   // vecchie copie da giocatore
           const qui = DB[t][r.id];
           if (modo === 'mancanti' && qui && !qui.eliminato && String(qui.agg || '') >= String(r.agg || '')) return;
           const copia = normalizza(Object.assign({}, r));
+          // Le celle vuote mancano dal JSON. Se qui era rimasto il segno
+          // della cancellazione, una riga viva ripristinata deve tornare visibile.
+          if (qui?.eliminato && !copia.eliminato) copia.eliminato = 0;
           delete copia._ts; delete copia.agg; delete copia.autore;   // la firma la rimette salva()
           salva(t, copia, r.demo ? { locale: true } : {});
           n++;
@@ -15003,6 +16239,7 @@ document.addEventListener('input', e => {
       break;
     case 'bib-cerca': azioneBiblioteca('bib-cerca', el); break;
     case 'scn-cerca': case 'scn-scrivi': azioneScena(el.dataset.a, el, el.form); break;
+    case 'png-scrivi': case 'png-conta': azionePng(el.dataset.a, el, el.form); break;
     case 'scn-riduci': el.nextElementSibling.textContent = el.value + '%'; break;
     // la tabella della Regia mentre il Master la scrive: quante righe e cosa non torna (8-tavolo.js)
     case 'reg-anteprima': { const f = el.form, box = document.getElementById('anteprima-tabella'); if (f && box) box.innerHTML = anteprimaTabella(f.querySelector('[name="dado"]').value, f.querySelector('[name="testo"]').value); break; }
@@ -15024,6 +16261,7 @@ document.addEventListener('input', e => {
       break;
     case 'rev-sessione': IMPORT.proposte.sessione[el.dataset.k] = el.value; salvaBozzaRevisione(); break;
     case 'rev-citazione': IMPORT.proposte.sessione.citazioni[Number(el.dataset.i)][el.dataset.k] = el.value; salvaBozzaRevisione(); break;
+    case 'rev-scoperta': IMPORT.proposte.scoperte[Number(el.dataset.i)][el.dataset.k] = el.value; salvaBozzaRevisione(); break;   // 1.12.1
     case 'rev-sospesi': {
       const P = IMPORT.proposte, prima = P.sessione.sospesi, dopo = el.value.split('\n').map(x => x.trim()).filter(Boolean);
       // correggere una riga già spuntata come promemoria non toglie la spunta (1.11.1)
@@ -15063,7 +16301,13 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const sugg = document.getElementById('suggerimenti');
   if (!sugg.hidden) { sugg.hidden = true; return; }
-  if (foglioAperto()) { chiudiFoglio(); return; }
+  if (foglioAperto()) {
+    const f = document.querySelector('.foglio');
+    const annulla = f.querySelector('[data-risposta=no], [data-scelta-k=""]');
+    if (annulla) annulla.click();
+    else if (!f.querySelector('[data-scelta-k]')) chiudiFoglio();
+    return;
+  }
   if (BIBLIO.rapido) { BIBLIO.rapido = false; aggiornaSchermo(); document.getElementById('apri-rapido').focus(); return; }
   if (rotta().vista === 'mappa' && MAPPA.sel) mappaSeleziona(null);
 });
@@ -15072,12 +16316,21 @@ window.addEventListener('scroll', () => { const s = document.getElementById('sug
 // Salvo l'indirizzo della web app, provo il collegamento e scarico i dati del gruppo
 async function collega(f) {
   const esito = document.getElementById('esito-collegamento');
+  const eraMaster = IMPOST.master;
   resetAudioTavolo();
   IMPOST.url = f.querySelector('[name="url"]').value.trim();
   IMPOST.chiave = f.querySelector('[name="chiave"]').value.trim();
   IMPOST.chiaveMaster = f.querySelector('[name="chiaveMaster"]').value.trim();
   IMPOST.ultimoSync = 0;  // al primo giro ricevo tutto
   IMPOST.master = false;
+  if (eraMaster) {
+    // Evito che restino nel DOM titoli e campi del profilo precedente,
+    // anche se la verifica della nuova chiave non riesce.
+    document.querySelectorAll('.bozze-editor').forEach(x => x.remove());
+    document.querySelector('.foglio').replaceChildren();
+    document.getElementById('suggerimenti').replaceChildren();
+    IDX = null;
+  }
   salvaLocale('impost');
   esito.className = 'fioco piccolo';
   if (!IMPOST.url) {
@@ -15100,6 +16353,7 @@ async function collega(f) {
     esito.textContent = r.master ? 'Collegato come Master. Scarico i dati del gruppo…' : 'Collegato. Scarico i dati del gruppo…';
     esito.className = 'successo piccolo';
     await sincronizza(true);
+    if (IMPOST.master || eraMaster) ridisegna();
     esito.textContent = SYNC.stato === 'errore' ? SYNC.errore : (IMPOST.master ? 'Collegato come Master: tutto in pari.' : 'Collegato al foglio del gruppo: tutto in pari.');
   } catch (err) {
     esito.textContent = err.message;
@@ -15125,7 +16379,7 @@ function avvia() {
   riprendiBozzaRevisione();   // la revisione corretta a metà, se la risposta è ancora quella (1.7)
   costruisciShell();
   window.addEventListener('hashchange', () => {
-    if (foglioAperto()) { document.querySelector('.foglio').classList.remove('aperto'); document.querySelector('.velo').classList.remove('aperto'); }
+    if (foglioAperto()) chiudiFoglio();
     render();
   });
   if (!location.hash || location.hash === '#') history.replaceState(null, '', '#/home');
