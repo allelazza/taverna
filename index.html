@@ -1767,6 +1767,33 @@ body.finestra-sopra.scena-piena .schermo { display: none; }
 body.con-cassa #vista { padding-bottom:calc(var(--nav-h) + 110px); }
 @media (min-width:900px) { #cassa { bottom:16px; } }
 
+/* ---------- 1.13.5 · Suoni dei personaggi: si cerca scrivendo, si salva con il suo tasto ---------- */
+.mix .per-nuovo { width:100%; justify-content:center; text-align:center; margin:10px 0 6px; }
+.per-parte { padding:4px 0 14px; margin-bottom:12px; border-bottom:1px solid rgba(236,230,214,.1); scroll-margin-top:4px; }
+.per-parte h3 { margin:8px 0; font-size:17px; } .per-parte .cerca { margin:8px 0 0; }
+.per-parte .interruttore { border-bottom:0; padding:10px 0 4px; }
+.per-esiti { list-style:none; margin:4px 0 0; padding:0 10px; max-height:44vh; overflow-y:auto; overscroll-behavior:contain; border-radius:12px; background:var(--notte); }
+.per-esiti li + li { border-top:1px solid rgba(236,230,214,.07); }
+.per-esiti .bib-suona { width:100%; min-height:54px; } .per-esiti .bib-testo { min-width:0; overflow-wrap:anywhere; }
+.per-esiti .vuoto,.per-nota { padding:12px 2px; margin:0; }
+.per-scelto { padding:2px 0 6px; } .per-scelto + .per-scelto { border-top:1px solid rgba(236,230,214,.07); }
+.per-riga { display:flex; align-items:center; gap:11px; min-height:52px; }
+.per-riga .bib-testo { flex:1; min-width:0; overflow-wrap:anywhere; } .per-riga .btn-icona { flex:0 0 44px; height:44px; }
+.per-elimina { margin-right:auto; }
+
+/* 1.13.6 · Diagnostica facoltativa e varianti nell'editor dei personaggi */
+#diag-righe { max-height:44vh; overflow:auto; padding:0; list-style:none; user-select:text; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#diag-righe summary { min-height:44px; cursor:pointer; padding:10px 0; }
+#diag-righe li { padding:0 0 4px; line-height:1.55; }
+#diag-righe li + li { border-top:1px solid rgba(236,230,214,.12); }
+#diag-righe b { color:var(--lanterna); }
+.per-gruppo summary { display:flex; align-items:center; gap:10px; min-height:54px; cursor:pointer; padding:5px 0; list-style:none; }
+.per-gruppo summary::-webkit-details-marker { display:none; }
+.per-gruppo summary::after { content:'⌄'; margin-left:auto; padding:0 6px; color:var(--lanterna); font-size:22px; }
+.per-gruppo[open] summary::after { transform:rotate(180deg); }
+.per-gruppo ul { list-style:none; margin:0 0 8px 12px; padding:0 0 0 10px; border-left:2px solid rgba(232,163,61,.55); }
+.per-gruppo .bib-suona { min-height:48px; }
+
 </style>
 </head>
 <body>
@@ -1808,7 +1835,8 @@ body.con-cassa #vista { padding-bottom:calc(var(--nav-h) + 110px); }
      7-schede.js   schede dei personaggi (capacità, risorse, riposi)
      8-commercio.js compagnia commerciale (slitte, conducenti, tratte, spedizioni)
      8-audio.js    audio condiviso, ricevute e protezione del registratore (1.10.2)
-     8-ambiente.js    mixer, preset e associazioni a PG e PNG (1.10.4)
+     8-ambiente.js    mixer e preset (1.10.4)
+     8-personaggi.js  musica, effetti e ambiente di ogni personaggio: editor, ricerca, cosa parte in scena (1.13.5)
      8-offline.js     download espliciti e spazio sul dispositivo (1.10.4)
      8-biblioteca.js  l'indice dei suoni (v1 e v2), la biblioteca, i preferiti e il pannello rapido (1.10.3)
      8-scena.js    chi è in scena sullo Schermo: mostra, sconosciuto, rivela, temi e suoni bassi (1.11)
@@ -1822,7 +1850,7 @@ body.con-cassa #vista { padding-bottom:calc(var(--nav-h) + 110px); }
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.13.4.1';
+const VERSIONE = '1.13.6';
 const VERSIONE_SCRIPT = 2;   // versione minima di Code.gs che serve a questa app
 const SCRIPT_CONSIGLIATO = 5; // mixer remoto, colpi compatibili dalla versione 4
 const TABELLE = ['sessioni', 'voci', 'missioni', 'rapporti', 'mappe', 'config', 'commercio'];
@@ -2285,7 +2313,9 @@ async function sincronizza(manuale) {
   try {
     // 1) ricevo
     const partenza = Date.now(), generazione = TAVOLO_AUDIO.generazione;
-    const audio = schermoAperto() || pannelloAudio() ? datiAudio() : undefined;
+    // Il riproduttore v8 riceve su un canale dedicato. Il pull continua
+    // con lo stesso ritmo e gli stessi dati della partita, senza un secondo battito.
+    const audio = (schermoAperto() || pannelloAudio()) && !pcRapido() ? datiAudio() : undefined;
     const collegamento = () => JSON.stringify([IMPOST.url, IMPOST.chiave, IMPOST.chiaveMaster]);
     const partitoDa = collegamento();
     const r = await chiamaServer({ azione: 'pull', audio, dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
@@ -2323,6 +2353,7 @@ async function sincronizza(manuale) {
     IMPOST.versioneScript = Number(r.versione) || 1;
     IMPOST.ultimoSync = r.ora;
     if (!TAVOLO_AUDIO.stato) SYNC.scarto = r.ora - Math.round((partenza + Date.now()) / 2);
+    if (!audio && generazione === TAVOLO_AUDIO.generazione && schermoAperto()) programmaPC();
     if (audio && generazione === TAVOLO_AUDIO.generazione) {
       if (r.audio) riceviAudio(r.audio, partenza);
       else {
@@ -2919,7 +2950,7 @@ function apriFoglio(html) {
   f.scrollTop = 0;
   f.classList.add('aperto');
   document.querySelector('.velo').classList.add('aperto');
-  const primo = f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea');
+  const primo = f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([data-a=per-cerca]), textarea');
   if (primo && window.matchMedia('(min-width: 900px)').matches) setTimeout(() => primo.focus(), 250);
 }
 function chiudiFoglio() {
@@ -8929,7 +8960,7 @@ function rigaImpulso(n) {
 
 // AMBIENTE · 1.10.4. Un elemento {s, r, v} indica strato, gruppo o variante,
 // livello relativo. L'ordine serve alla lista, mai a identificare un comando.
-const MIX = { aperto: false, personaggi: false, persona: '', editor: null };
+const MIX = { aperto: false, personaggi: false, editor: null };
 const STRATI_MIX = ['ambiente','tempo','notte','tensione'];
 const stessoRumore = (x,y) => x.s === y.s && x.r === y.r;
 function descriviBlocchi(m) {
@@ -9002,6 +9033,14 @@ function scegliTema(n) {
 function scegliRumore(s,n) {
   const m = remotoAudio() ? rigaSuono() : SUONI.locale;
   const x = { s,r:idNelCatalogo(s,n),v:1 };
+  // Mentre suona l'ambiente di chi è in scena parto da quello: il rumore toccato si aggiunge, o si toglie se c'è già
+  const scena = remotoAudio() && ambienteScena();
+  if (scena) {
+    const suoi = scena.amb.mix, gia = suoi.some(y => stessoRumore(x,y));
+    if (!gia && suoi.length >= 8) avviso('Puoi sovrapporre 8 rumori. Togli prima un suono.');
+    else inviaMix('mix',gia ? suoi.filter(y => !stessoRumore(x,y)) : [...suoi,x],{ intensita:scena.amb.intensita });
+    return;
+  }
   if (m.mix?.some(y => stessoRumore(x,y))) x.v = null;
   else if (m.mix?.length >= 8) { avviso('Puoi sovrapporre 8 rumori. Togli prima un suono.'); return; }
   if (m.ambienteFisso && !m.mix && m.ambiente) {
@@ -9010,7 +9049,8 @@ function scegliRumore(s,n) {
   } else inviaMix('rumore',x);
 }
 function mixAttuale(tv) {
-  const m = tv ? rigaSuono() : SUONI.locale;
+  const m = tv ? rigaSuono() : SUONI.locale, scena = tv && ambienteScena();
+  if (scena) return scena.amb.mix;   // l'ambiente di chi è in scena (8-personaggi.js)
   if (m.mix || !tv) return m.mix || [];
   const stato = statoSonoro(true);
   return STRATI_MIX.filter(s => stato.strati[s]).map(s => ({
@@ -9028,83 +9068,6 @@ function presetMix() {
     .map(x => ({ ...x.valore,id:x.id,condiviso:true }));
   return [...miei,...gruppo].filter(p => p && typeof p.nome === 'string' && Array.isArray(p.mix) &&
     (!p.tema || (typeof p.tema === 'string' && /^[a-z0-9_-]{1,90}$/i.test(p.tema))) && p.mix.length <= 8 && p.mix.every(validoMix) && Number.isFinite(p.intensita) && p.intensita >= 0 && p.intensita <= 1);
-}
-// ---------------------------------------------------------------------
-// TEMI ED EFFETTI DEI PERSONAGGI (1.13.4)
-// Una riga config per personaggio, di tutto il gruppo: tem-<id della voce> = { tipo, musica, colpi, autoMusica, autoColpi }
-//   musica, colpi          il tema e l'effetto (gruppoId o id di una variante), '' se non c'è
-//   autoMusica, autoColpi  1 = parte da solo quando il personaggio entra in scena. All'inizio sempre spento
-// Solo per voci pubbliche: di una voce segreta non si scrive né si legge niente, e "Figura sconosciuta" non usa mai
-// questi temi, perché un motivo che il tavolo conosce direbbe subito chi c'è dietro (8-scena.js).
-// Le vecchie associazioni di un telefono solo (legami, 1.10.4) restano dove sono e si possono ancora suonare o togliere.
-// ---------------------------------------------------------------------
-function personeMix() {
-  return elenco('voci',x => !x.segreto && ['pg','png','creatura'].includes(x.tipo)).sort((a,b) => a.nome.localeCompare(b.nome,'it'));
-}
-function temiDi(id) {
-  const r = DB.config['tem-' + id], v = DB.voci[id], x = r && r.valore;
-  if (!v || v.eliminato || v.segreto || r?.eliminato || r?.segreto || !x || typeof x !== 'object') return {};
-  if (x.tipo !== (SUONI.elenco?.natura || 'reale')) return {};
-  const t = {};
-  for (const [s,auto] of [['musica','autoMusica'],['colpi','autoColpi']]) {
-    if (typeof x[s] === 'string' && /^[a-z0-9_-]{1,90}$/i.test(x[s])) { t[s] = x[s]; t[auto] = x[auto] ? 1 : 0; }
-  }
-  return t;
-}
-function salvaTemi(id,cambia) {
-  const v = DB.voci[id];
-  if (!v || v.eliminato || v.segreto) return;
-  const t = {...temiDi(id),...cambia,tipo:SUONI.elenco?.natura || 'reale'};
-  if (!t.musica) { delete t.musica; delete t.autoMusica; }
-  if (!t.colpi) { delete t.colpi; delete t.autoColpi; }
-  if (t.musica || t.colpi) setCfg('tem-' + id,t);
-  else if (DB.config['tem-' + id] && !DB.config['tem-' + id].eliminato) elimina('config','tem-' + id);
-}
-// Cosa parte da solo quando entra in scena: { tema, effetto }. Un PC rimasto alla versione di prima conosce solo "tema"
-function temiScena(id) {
-  if (!prefScena().temi) return {};
-  const t = temiDi(id), x = [];
-  if (t.autoMusica) x.push({s:'musica',r:t.musica});
-  if (t.autoColpi) x.push({s:'colpi',r:t.colpi});
-  return {...(x[0] ? {tema:x[0]} : {}),...(x[1] ? {effetto:x[1]} : {})};
-}
-function legamiMix() {
-  if (!personeMix().some(x => x.id === MIX.persona)) return [];
-  return (scelteSuoni().legami || []).filter(x => x.id === MIX.persona && ['musica','colpi'].includes(x.s) && typeof x.r === 'string');
-}
-function suoniPersonaggio() {
-  const persone = personeMix();
-  if (!persone.length) return '<p class="fioco piccolo">Aggiungi un PG o un PNG pubblico nel wiki.</p>';
-  const pronti = persone.map(v => [v,temiDi(v.id)]).filter(([,t]) => t.musica || t.colpi);
-  const titolo = (s,r) => trovaFile(s,r).length ? titoloSuono(s,r) : 'non disponibile';
-  let h = `<p class="fioco piccolo">Un tema e un effetto per ogni personaggio, uguali per tutto il gruppo. Possono partire da soli quando entra in scena.</p>` +
-    pronti.map(([v,t]) => `<div class="mix-riga"><button class="tema-di${v.id === MIX.persona ? ' on' : ''}" data-a="mix-scegli" data-id="${esc(v.id)}"><b>${esc(v.nome)}</b>
-      <small>${['musica','colpi'].filter(s => t[s]).map(s => esc(titolo(s,t[s])) + (t[s === 'musica' ? 'autoMusica' : 'autoColpi'] ? ' · <span class="lanterna">automatico</span>' : '')).join('<br>')}</small></button>
-      ${['musica','colpi'].filter(s => t[s]).map(s => `<button class="btn-icona" data-a="mix-prova" data-id="${esc(v.id)}" data-s="${s}" aria-label="Prova ${s === 'musica' ? 'il tema' : 'l’effetto'} di ${esc(v.nome)}" ${trovaFile(s,t[s]).length ? '' : 'disabled'}>${ico(s === 'musica' ? 'suono' : 'riprendi')}</button>`).join('')}</div>`).join('');
-  const opzioni = persone.map(x => `<option value="${esc(x.id)}" ${x.id === MIX.persona ? 'selected' : ''}>${esc((TIPI_VOCE[x.tipo] || TIPI_VOCE.png).nome)} · ${esc(x.nome)}</option>`).join('');
-  h += `<label class="campo"><span>Personaggio</span><select data-a="mix-persona"><option value="">Scegli dal wiki</option>${opzioni}</select></label>`;
-  const v = persone.find(x => x.id === MIX.persona);
-  if (!v) return h;
-  const t = temiDi(v.id), inScenaPuo = TIPI_IN_SCENA.includes(v.tipo);
-  const gruppi = [...(SUONI.elenco?.gruppi.values() || [])].sort((a,b) => a.titolo.localeCompare(b.titolo,'it'));
-  for (const [s,nome,auto] of [['musica','Tema musicale','autoMusica'],['colpi','Effetto','autoColpi']]) {
-    let voci = `<option value="">Nessuno</option>`, trovato = !t[s];
-    const op = (n,testo) => { const r = idNelCatalogo(s,n), on = r === t[s]; trovato = trovato || on; return `<option value="${esc(r)}" ${on ? 'selected' : ''}>${esc(testo)}</option>`; };
-    for (const g of gruppi.filter(g => g.strato === s)) {
-      voci += op(g.rif,g.titolo);
-      if (g.file.length > 1) for (const f of g.file) voci += op(f.rif,g.titolo + ' · ' + f.variante);
-    }
-    if (!trovato) voci += `<option value="${esc(t[s])}" selected>Non disponibile</option>`;
-    h += `<label class="campo"><span>${nome}</span><select data-a="mix-associa" data-s="${s}">${voci}</select></label>`;
-    if (t[s] && inScenaPuo) h += `<label class="interruttore"><span>Parte da solo entrando in scena</span><input type="checkbox" data-a="mix-auto" data-k="${auto}" ${t[auto] ? 'checked' : ''}></label>`;
-  }
-  h += `<p class="fioco piccolo">${inScenaPuo ? 'Il tema suona una volta sul PC, poi torna la musica di prima. Dopo uno Stop della musica o degli effetti non parte, finché non premi Automatico.' : 'I compagni non vanno in scena: il loro tema si fa partire da qui.'}</p>`;
-  const miei = legamiMix();
-  return h + (miei.length ? '<p class="etichetta">Salvati solo su questo telefono</p>' : '') + miei.map((x,i) => {
-    const ok = trovaFile(x.s,x.r).length;
-    return `<div class="mix-riga"><button class="btn btn--piccolo" data-a="mix-suona" data-i="${i}" ${ok ? '' : 'disabled'}>${ico('riprendi')}${x.s === 'musica' ? 'Tema' : 'Effetto'} · ${ok ? esc(titoloSuono(x.s,x.r)) : 'Non disponibile'}</button>
-      <button class="btn-icona" aria-label="Rimuovi associazione" data-a="mix-slega" data-i="${i}">${ico('chiudi')}</button></div>`;
-  }).join('');
 }
 function nomeRumore(x) {
   return (fileSuoni(x.s,x.r).length ? '' : 'Non disponibile · ') + titoloSuono(x.s,x.r);
@@ -9132,17 +9095,17 @@ function barraMixer(tv,protetto,pausa,chip) {
   </div>`;
 }
 function pannelloMix(tv) {
-  const m = tv ? rigaSuono() : SUONI.locale, mix = mixAttuale(tv), n = mix.length;
+  const m = tv ? rigaSuono() : SUONI.locale, mix = mixAttuale(tv), n = mix.length, scena = tv && ambienteScena();
   const cursore = (a,v,dati,titolo) => `<label class="mix-livello"><span>${esc(titolo)}</span><input type="range" min="0" max="100" step="5" data-a="${a}" ${dati} value="${Math.round(v*100)}"><b>${Math.round(v*100)}%</b></label>`;
   const tema = tv ? statoSonoro().strati.musica : m.musica;
   const stop = (k,label) => `<button class="btn btn--piccolo stop-audio" data-a="sch-stop" data-n="${k}">${label}</button>`;
   return `<section class="mix banco">
     <div class="mix-riga"><strong>Effetti singoli</strong>${stop('effetti','Stop effetti')}</div>
     <div class="mix-riga"><strong>Ambiente · ${n}/8</strong>${stop('ambiente','Stop ambiente')}</div>
-    ${tv && !m.ambienteFisso ? '<p class="piccolo fioco">Automatico. Il primo rumore dalla Biblioteca sostituisce questi suoni.</p>' : ''}
-    ${mix.map(x => `<div class="mix-riga">${m.mix ? cursore('mix-livello',x.v,`data-s="${x.s}" data-r="${esc(x.r)}"`,nomeRumore(x)) : `<span>${esc(nomeRumore(x))}</span>`}
+    ${scena ? `<p class="piccolo fioco">È l'ambiente di ${esc(scena.nome)}, finché resta in scena. Un rumore scelto a mano prende il suo posto.</p>` : tv && !m.ambienteFisso ? '<p class="piccolo fioco">Automatico. Il primo rumore dalla Biblioteca sostituisce questi suoni.</p>' : ''}
+    ${mix.map(x => `<div class="mix-riga">${m.mix && !scena ? cursore('mix-livello',x.v,`data-s="${x.s}" data-r="${esc(x.r)}"`,nomeRumore(x)) : `<span>${esc(nomeRumore(x))}</span>`}
       <button class="btn btn--piccolo stop-audio" aria-label="Ferma ${esc(nomeRumore(x))}" data-a="mix-togli" data-s="${x.s}" data-r="${esc(x.r)}">Stop</button></div>`).join('')}
-    ${n ? cursore('mix-intensita',m.intensita ?? 1,'','Intensità ambiente') : ''}
+    ${n && !scena ? cursore('mix-intensita',m.intensita ?? 1,'','Intensità ambiente') : ''}
     <div class="azioni"><button class="btn btn--piccolo" data-a="mix-aggiungi">+ Aggiungi rumore</button>
     ${tv ? `<button class="btn btn--piccolo" data-a="mix-amb">${m.ambienteFisso ? 'Ambiente automatico' : 'Blocca ambiente'}</button>` : ''}</div>
     <div class="mix-riga"><strong>${tema ? esc(titoloSuono('musica',tema)) : 'Musica spenta'}</strong>${stop('musica','Stop musica')}</div>
@@ -9210,27 +9173,18 @@ async function azioneMix(a,el) {
   if (a === 'mix-apri' || a === 'mix-aggiungi') {
     MIX.aperto = a === 'mix-apri' && !MIX.aperto;
     if (a === 'mix-aggiungi') {
-      if (tv && !m.ambienteFisso && mixAttuale(tv).length) inviaMix('mix',mixAttuale(tv));
+      if (tv && !m.ambienteFisso && !ambienteScena() && mixAttuale(tv).length) inviaMix('mix',mixAttuale(tv));
       Object.assign(BIBLIO,{scheda:'ambiente',q:'',strato:'',categoria:null,famiglia:null,tag:[],soloPreferiti:false});
     }
     ridisegnaSuoni();
     document.querySelector('.console-suoni')?.scrollIntoView({block:'start'}); return;
   }
   if (a === 'mix-pg') { MIX.personaggi = !el.parentElement.open; }
-  if (a === 'mix-persona') MIX.persona = el.value;
-  if (a === 'mix-scegli') MIX.persona = MIX.persona === d.id ? '' : d.id;
-  if (a === 'mix-associa') salvaTemi(MIX.persona,{[d.s]:el.value});
-  if (a === 'mix-auto') salvaTemi(MIX.persona,{[d.k]:el.checked ? 1 : 0});
-  if (a === 'mix-prova') {
-    const r = temiDi(d.id)[d.s];
-    if (r && trovaFile(d.s,r).length) azioneSchermo(d.s === 'colpi' ? 'sch-colpo' : 'sch-mus',{dataset:{n:r}});
-    return;
-  }
   if (a === 'mix-stella') scelteSuoni(c => { c.stelle = c.stelle.includes(d.id) ? c.stelle.filter(x => x !== d.id) : c.stelle.concat(d.id); });
   if (a === 'mix-suona' || a === 'mix-slega') {
-    const y = legamiMix()[Number(d.i)];
+    const y = legamiMix(d.id)[Number(d.i)];   // le vecchie associazioni, dall'editor dei personaggi
     if (!y) return;
-    if (a === 'mix-slega') scelteSuoni(c => { c.legami = c.legami.filter(z => z.id !== y.id || !stessoRumore(y,z)); });
+    if (a === 'mix-slega') scelteSuoni(c => { c.legami = c.legami.filter(z => z.id !== y.id || !stessoRumore(y,z)); }), foglioPersonaggio();
     else if (trovaFile(y.s,y.r).length) {
       azioneSchermo(y.s === 'colpi' ? 'sch-colpo' : 'sch-mus',{dataset:{n:y.r}});
       return;
@@ -9238,14 +9192,15 @@ async function azioneMix(a,el) {
   }
   if (a === 'mix-amb') {
     if (m.ambienteFisso) inviaMix('autoAmbiente',true);
-    else inviaMix('mix',mixAttuale(true));
+    else inviaMix('mix',mixAttuale(true),ambienteScena() ? { intensita:ambienteScena().amb.intensita } : undefined);
   }
   if (a === 'mix-mus') {
     if (m.musicaFissa || m.senzaMusica) inviaMix('autoMusica',true);
     else inviaMix('musica',idNelCatalogo('musica',statoSonoro().musica));
   }
   if (a === 'mix-togli') {
-    if (tv && !m.mix) inviaMix('mix',mixAttuale(true).filter(y => !stessoRumore(x,y)));
+    const scena = tv && ambienteScena();
+    if (tv && (scena || !m.mix)) inviaMix('mix',mixAttuale(true).filter(y => !stessoRumore(x,y)),scena ? { intensita:scena.amb.intensita } : undefined);
     else inviaMix('rumore',{...x,v:null});
   }
   if (a === 'mix-livello') inviaMix('livello',x);
@@ -9660,11 +9615,12 @@ function azioneArrivi(a, el, form) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) controllaArrivi(); });
 
 // =====================================================================
-// AUDIO CONDIVISO (1.10.2) • Code.gs 7
+// AUDIO CONDIVISO (1.13.6) • Code.gs 8
 // I comandi durano al massimo 30 s. Non entrano in OUTBOX né nei backup:
 // dopo un riavvio nessun vecchio tocco deve ripartire su un'altra serata.
-// Il PC batte ogni 5 s con il pull dello Schermo. Sul pannello basta una
-// lettura audio leggera. Tocchi e ricevute partono subito, in ordine.
+// Lo Schermo aggiorna il gioco ogni 5 s. Solo il PC scelto interroga
+// direttamente il canale audio, senza aspettare il pull della campagna.
+const PC_OGNI = 1500;
 // =====================================================================
 const BLOCCO_AUDIO = 'taverna.registratore';
 function idAudio() {
@@ -9677,6 +9633,7 @@ const TAVOLO_AUDIO = {
   coda: [], conferme: [], ricevuti: new Set(), visti: new Map(), storico: [],
   invio: false, ancora: false, libera: false, riprova: 0,
   pronto: false, rilascia: null, attesaLock: false, timer: 0, scadenza: 0,
+  veloce: 0, prossimo: 0, ultimoInvio: 0, ultimoComando: 0, erroriRete: 0,
   protetto: false, voci: new Set(), tentativo: 0
 };
 // Dove vivono i comandi audio: la scheda Suoni oppure, dalla 1.10.3, il pannello rapido aperto su mappa e wiki
@@ -9786,7 +9743,7 @@ function lasciaPostoAudio() {
   const t = TAVOLO_AUDIO;
   if (t.rilascia) { t.rilascia(); t.rilascia = null; }
   if (!t.pronto) return;
-  t.pronto = false;
+  t.pronto = false; programmaPC();
   if (t.stato) t.stato.attivo = false;
   if (IMPOST.url) { t.libera = true; inviaAudio(); }
 }
@@ -9794,6 +9751,8 @@ function resetAudioTavolo() {
   const t = TAVOLO_AUDIO;
   silenzioAudio(); lasciaPostoAudio();
   t.rimozione = null; t.stopQui = false; t.stopApplicati = null; t.ultimoStop = null; clearTimeout(t.timerMixer);
+  t.ultimoInvio = t.prossimo = t.erroriRete = t.ultimoComando = 0;
+  t.orologio = null; azzeraDiagnosi(true);
   t.generazione++; t.coda = []; t.conferme = []; t.ricevuti.clear(); t.storico = [];
   t.stato = null; t.errore = ''; t.libera = false; t.ancora = false;
   clearTimeout(t.riprova);
@@ -9818,7 +9777,7 @@ function comandoAudio(campo, valore, extra) {
   const t = TAVOLO_AUDIO, a = t.stato;
   if (!IMPOST.url || !IMPOST.chiave) { avviso('Collega il foglio del gruppo per i comandi remoti'); return; }
   if (!a || a.serata !== serataAudio()) {
-    avviso(IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 7' : 'Sincronizzo la serata. Riprova fra poco.');
+    avviso(IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 8' : 'Sincronizzo la serata. Riprova fra poco.');
     sincronizza(); return;
   }
   if (campo === 'colpo' && !a.pc) { avviso('Nessun PC selezionato. Apri lo Schermo e accendi i suoni sul PC.'); return; }
@@ -9834,6 +9793,8 @@ function comandoAudio(campo, valore, extra) {
         if (x.campo !== 'colpo') return true;
         const h = t.storico.find(h => h.id === x.id);
         if (h) h.errore = 'Annullato dallo Stop';
+        const campione = DIAGNOSI.righe.find(r => r.id === x.id);
+        if (campione) campione.esito = 'Annullato dallo Stop';
         return false;
       });
     }
@@ -9841,19 +9802,53 @@ function comandoAudio(campo, valore, extra) {
   if (t.coda.length >= 40 && campo !== 'stop') { avviso('Coda piena. Attendi il collegamento al foglio.'); return; }
   if (campo === 'stop' && valore === 'tutto') t.coda = t.coda.filter(x => ['volume','aiutante','pc'].includes(x.campo));
   if (campo === 'rumore' && valore.v === null) t.rimozione = c;
+  t.ultimoComando = Date.now();
   t.coda.push(c);
   if (campo === 'colpo') {
+    nuovoCampione(c);
     t.storico.unshift({ id: c.id, nome: valore, quando: c.quando, scade: c.quando + COLPO_FRESCO });
     t.storico.length = Math.min(t.storico.length, 6);
   }
-  aggiornaStatoAudio();
   inviaAudio();
+  aggiornaStatoAudio();
 }
 function fineColpo(e, esito) {
   const t = TAVOLO_AUDIO;
   if (e.scade <= oraServer() || e.serata !== t.stato?.serata) return;
-  t.conferme.push({ id: e.id, esito, ora: oraServer(), scade: e.scade });
-  inviaAudio();
+  const x = { id: e.id, esito, ora: oraServer(), scade: e.scade };
+  if (e._misura) {
+    x.dettaglio = e._misura;
+    x.dettaglio.lettore = Math.round(performance.now() - e._ricezione);
+    // L'istante locale serve solo per la differenza, non viaggia in JSON.
+    Object.defineProperty(x,'_fine',{value:performance.now()});
+  }
+  t.conferme.push(x);
+  // Con v8 il prossimo controllo porta anche gli esiti. Nessun viaggio
+  // supplementare per ogni singolo effetto di una raffica.
+  if (!pcRapido()) inviaAudio();
+}
+
+function pcRapido() {
+  const t = TAVOLO_AUDIO;
+  return !!(IMPOST.url && IMPOST.chiave && IMPOST.versioneScript >= 8 &&
+    t.pronto && t.stato?.attivo && t.stato.pc === t.dispositivo && schermoAperto() &&
+    SUONI.acceso && !SUONI.inPausa && SUONI.ctx?.state === 'running' && !registratoreProtetto());
+}
+// Scadenza assoluta fra due partenze. Una risposta lenta salta i giri già
+// trascorsi. Un solo timer e la sveglia in background controllano la stessa data.
+function programmaPC() {
+  const t = TAVOLO_AUDIO;
+  clearTimeout(t.veloce); t.veloce = 0;
+  if (!pcRapido()) { t.prossimo = 0; return; }
+  if (t.invio) return;
+  if (!t.prossimo) t.prossimo = Date.now() + PC_OGNI;
+  t.veloce = setTimeout(controllaPC, Math.max(0, t.prossimo - Date.now()));
+}
+function controllaPC() {
+  const t = TAVOLO_AUDIO;
+  if (t.invio || !t.prossimo || !pcRapido()) return;
+  if (Date.now() >= t.prossimo) inviaAudio();
+  else if (!document.hidden) programmaPC();
 }
 
 // Una richiesta alla volta per questa scheda. Se cade la risposta, ritento con
@@ -9862,36 +9857,49 @@ async function inviaAudio() {
   const t = TAVOLO_AUDIO;
   if (!IMPOST.url || !IMPOST.chiave || (IMPOST.versioneScript && IMPOST.versioneScript < 4)) return;
   if (t.invio) { t.ancora = true; return; }
-  clearTimeout(t.riprova);
+  clearTimeout(t.riprova); clearTimeout(t.veloce); t.prossimo = 0;
   const adesso = oraServer();
   t.coda = t.coda.filter(c => c.quando + COLPO_FRESCO > adesso);
   t.conferme = t.conferme.filter(c => c.scade > adesso);
   for (const id of t.ricevuti) if (!t.stato?.eventi.some(e => e.id === id && e.scade > adesso)) t.ricevuti.delete(id);
   const q = Object.assign(datiAudio(), { comandi: t.coda.slice(0,40), ricevuti: [...t.ricevuti], conferme: t.conferme.slice(0,40) });
+  if (q.pronto && IMPOST.versioneScript >= 8 && suoniDisponibili() && !t.stopQui) q.ritira = serataAudio();
   const generazione = t.generazione, inizio = Date.now();
+  t.ultimoInvio = inizio;
+  segnaInvio(q);
   t.invio = true; t.ancora = false;
   try {
     if (!navigator.onLine) throw new Error('Senza rete');
     // Il canale audio non invia la chiave del Master, neppure dal suo PC.
     const r = await chiamaServer({ azione: 'audio', audio: q, chiaveMaster: '' }, 8500);
     if (generazione !== t.generazione) return;
-    if (!r.audio) throw new Error('Aggiorna Code.gs alla versione 7');
-    if (q.libera || q.pronto) t.libera = false;
+    if (!r.audio) throw new Error('Aggiorna Code.gs alla versione 8');
+    if (q.libera || (q.pronto && t.pronto)) t.libera = false;
+    t.erroriRete = 0;
+    segnaRisposta(q,r.audio,inizio);
     t.coda = t.coda.filter(c => !q.comandi.includes(c));
     t.conferme = t.conferme.filter(c => !q.conferme.includes(c));
     q.ricevuti.forEach(id => t.ricevuti.delete(id));
     t.errore = '';
     riceviAudio(r.audio, inizio);
-    if (t.coda.length || t.conferme.length) t.ancora = true;
+    if (t.coda.length || (t.conferme.length && !pcRapido())) t.ancora = true;
   } catch (e) {
     if (generazione !== t.generazione) return;
     t.errore = 'Connessione audio assente. Riprovo entro la scadenza.';
     aggiornaStatoAudio();
-    t.ancora = false;
-    if (t.coda.length || t.ricevuti.size || t.conferme.length) t.riprova = setTimeout(inviaAudio, SCHERMO_OGNI);
+    t.erroriRete++;
+    // Un comando appena arrivato non aspetta la ripetizione del precedente.
+    t.ancora = t.coda.some(c => !q.comandi.includes(c));
+    if (!pcRapido() && (t.coda.length || t.ricevuti.size || t.conferme.length || t.libera))
+      t.riprova = setTimeout(inviaAudio, t.erroriRete === 1 ? PC_OGNI : SCHERMO_OGNI);
   } finally {
     t.invio = false;
     if (t.ancora) queueMicrotask(inviaAudio);
+    else if (pcRapido()) {
+      t.prossimo = t.erroriRete ? Date.now() + (t.erroriRete === 1 ? PC_OGNI : 3000)
+        : Math.max(inizio + PC_OGNI, Date.now() + 100);
+      programmaPC();
+    }
   }
 }
 
@@ -9899,13 +9907,20 @@ function riceviAudio(r, partenza) {
   const t = TAVOLO_AUDIO, prima = t.stato;
   // Stima fra invio e risposta. Le letture vecchie non annullano una scelta nuova.
   if (!prima || r.revisione > prima.revisione || (r.revisione === prima.revisione && r.ora >= prima.ora)) {
-    SYNC.scarto = r.ora - Math.round((partenza + Date.now()) / 2);
+    // Escludo il lavoro del server dal viaggio stimato. Nei 60 s tengo
+    // il campione meno disturbato dalla rete, anche a orologi diversi.
+    const fine = Date.now(), m = r.tempi, viaggio = Math.max(0, fine - partenza - (m ? m.fine - m.ingresso : 0));
+    const scarto = Math.round((m ? (m.ingresso + m.fine) / 2 : r.ora) - (partenza + fine) / 2);
+    if (!t.orologio || fine - t.orologio.ora > 60000 || viaggio <= t.orologio.viaggio ||
+        Math.abs(scarto - SYNC.scarto) > viaggio + 3000) {
+      t.orologio = { ora:fine, viaggio }; SYNC.scarto = scarto;
+    }
     t.stato = r;
     if (t.pronto || !SUONI.acceso) t.errore = '';
     if (prima && prima.serata !== r.serata) {
       t.stopQui = false; t.rimozione = null;
       if (!SYNC.inCorso && serataAudio() !== r.serata) sincronizza();
-      t.storico = []; t.ricevuti.clear(); t.conferme = [];
+      azzeraDiagnosi(); t.storico = []; t.ricevuti.clear(); t.conferme = [];
       t.coda = t.coda.filter(c => c.serata === r.serata);
     }
     clearTimeout(t.scadenza);
@@ -9914,6 +9929,8 @@ function riceviAudio(r, partenza) {
     }, Math.max(0, r.ora + 15050 - oraServer()));
   }
   const a = t.stato, ora = oraServer();
+  programmaPC();
+  aggiornaCampioni(a,r);
   for (const x of r.esiti) if (x.errore) {
     const h = t.storico.find(e => e.id === x.id);
     if (h) h.errore = x.errore;
@@ -9930,13 +9947,14 @@ function riceviAudio(r, partenza) {
     applicaSuoni(); confermaMixer();
     for (const e of a.eventi) {
       if (e.pc !== t.dispositivo || e.serata !== a.serata || e.scade <= ora || e.esito || t.visti.has(e.id)) continue;
-      if (r.riservati.includes(e.id)) {
+      if (r.riservati.includes(e.id) && r.attivo && r.serata === a.serata) {
+        if (e.misura && r.tempi) misuraRicezione(e,r,partenza);
         t.visti.set(e.id,e.scade);
         if (!audioPermesso()) fineColpo(e,'interrotto');
         else if (rigaSuono().pausa) fineColpo(e,'pausa');
         else if (!volumiSuoni().generale || !volumiSuoni().colpi) fineColpo(e,'muto');
         else if (!suonaColpo(e.nome, e)) fineColpo(e,'manca');
-      } else if (!e.ricevuto && !t.ricevuti.has(e.id)) {
+      } else if (IMPOST.versioneScript < 8 && !e.ricevuto && !t.ricevuti.has(e.id)) {
         t.ricevuti.add(e.id);
       }
     }
@@ -9978,8 +9996,8 @@ function aggiornaStatoAudio() {
   if (el) {
     const mio = schermoAperto() && t.pronto ? 'Questo PC · ' + t.dispositivo.slice(-4) + ' · ' : '';
     const msg = !IMPOST.url ? 'Senza foglio del gruppo. Comandi remoti disattivati.'
-      : IMPOST.versioneScript && IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 7.'
-      : IMPOST.versioneScript < SCRIPT_CONSIGLIATO ? 'Per il mixer sul PC aggiorna Code.gs alla versione 7.'
+      : IMPOST.versioneScript && IMPOST.versioneScript < 4 ? 'Per l’audio condiviso aggiorna Code.gs alla versione 8.'
+      : IMPOST.versioneScript < SCRIPT_CONSIGLIATO ? 'Per il mixer sul PC aggiorna Code.gs alla versione 8.'
       : t.errore || (!a ? 'Controllo il collegamento…'
       : !pc ? (a.pc ? 'PC scollegato. I colpi scadono dopo 30 s.' : 'Apri lo Schermo sul PC e accendi i suoni. Non serve una TV.')
       : schermoAperto() && SUONI.acceso && !uscitaPC() ? 'In attesa. Suona ' + pc.nome + ' · ' + pc.id.slice(-4)
@@ -9989,12 +10007,14 @@ function aggiornaStatoAudio() {
   }
   const mixer = document.getElementById('mix-esito');
   if (mixer) mixer.textContent = esitoMixer(pc);
+  mostraDiagnosi();
   const esiti = document.getElementById('audio-esiti'), ultimo = document.getElementById('audio-ultimo');
   if (esiti || ultimo) {
     const stati = { pausa: 'in pausa', muto: 'volume a zero', errore: 'avvio fallito', manca: 'file assente', cambio: 'PC cambiato', interrotto: 'interrotto' };
     t.storico = t.storico.filter(e => ora < e.scade + 30000);
     const html = t.storico.map(e => {
-      const testo = e.errore || (e.esito === 'avviato' ? 'Riproduzione avviata · ' + ((e.avvio - e.quando) / 1000).toFixed(1).replace('.', ',') + ' s'
+      const ms = DIAGNOSI.righe.find(x => x.id === e.id)?.totale ?? (e.avvio - e.quando);
+      const testo = e.errore || (e.esito === 'avviato' ? 'Riproduzione avviata · ' + (ms / 1000).toFixed(1).replace('.', ',') + ' s'
         : e.esito ? (e.ricevuto ? 'Ricevuto' : 'Inviato') + ' · ' + stati[e.esito]
         : e.scade <= ora ? 'Scaduto · ' + (e.ricevuto ? 'avvio non confermato' : 'ricezione non confermata')
         : e.ricevuto ? 'Ricevuto dal PC' : e.inviato ? 'Inviato · attendo il PC' : 'In attesa di invio');
@@ -10015,7 +10035,10 @@ function battitoAudio() {
   if (attivo && !t.timer) {
     t.timer = setInterval(() => {
       aggiornaStatoAudio();
-      if (!document.hidden && !t.invio) inviaAudio();
+      // I tocchi partono sempre subito. Il pannello lasciato aperto a
+      // riposo può saltare un giro, continuando a controllare la presenza.
+      const riposo = IMPOST.versioneScript >= 8 && Date.now() - t.ultimoComando > 45000 && !t.coda.length;
+      if (!document.hidden && !t.invio && (!riposo || Date.now() - t.ultimoInvio >= 9500)) inviaAudio();
     }, SCHERMO_OGNI);
     if (!SYNC.inCorso && !t.invio) inviaAudio();
   }
@@ -11567,6 +11590,126 @@ function salvaConducente(f) {
   render();
 }
 
+// 1.13.6 · Solo effetti remoti avviati da questa scheda. Nessun dato su
+// disco, nessun invio separato. Gli estremi del percorso usano durate
+// locali, il tempo fra registrazione e presa usa un solo orologio server.
+const DIAGNOSI = { attiva:false, aperta:false, righe:[], clic:0 };
+function azzeraDiagnosi(spegni) {
+  DIAGNOSI.righe = [];
+  if (spegni) DIAGNOSI.attiva = DIAGNOSI.aperta = false;
+  mostraDiagnosi();
+}
+function nuovoCampione(c) {
+  if (!DIAGNOSI.attiva) return;
+  c.misura = true;
+  DIAGNOSI.righe.unshift({ id:c.id, nome:titoloSuono('colpi',c.valore),
+    t:DIAGNOSI.clic || performance.now(), ora:Date.now(), esito:'in coda', tentativi:0 });
+  if (DIAGNOSI.righe.length > 15) DIAGNOSI.righe.pop();
+}
+function segnaInvio(q) {
+  for (const x of q.conferme) if (x.dettaglio) {
+    x.dettaglio.invio = Math.round(performance.now() - x._fine);
+  }
+  for (const c of q.comandi) if (c.misura) {
+    const h = DIAGNOSI.righe.find(x => x.id === c.id);
+    if (!h) continue;
+    h.tentativi++;
+    if (h.tentativi === 1) h.coda = Math.round(performance.now() - h.t);
+    h.esito = 'invio';
+  }
+}
+function segnaRisposta(q,r,inizio) {
+  for (const c of q.comandi) if (c.misura) {
+    const h = DIAGNOSI.righe.find(x => x.id === c.id);
+    if (!h) continue;
+    h.rete = Date.now() - inizio;
+    const m = r.tempi, e = r.eventi.find(x => x.id === c.id);
+    if (!m || !e || h.tentativi !== 1) continue;
+    h.blocco = m.blocco;
+    h.registra = e.inviato - m.ingresso;
+    h.salva = m.fine - e.inviato;
+    h.andata = Math.round(Math.max(0,h.rete - (m.fine - m.ingresso)) / 2);
+  }
+}
+function misuraRicezione(e,r,partenza) {
+  e._ricezione = performance.now();
+  const m = r.tempi, rete = Date.now() - partenza, server = m.fine - m.ingresso;
+  e._misura = { rete, blocco:m.blocco, server,
+    ritorno: Math.round(m.fine - e.ricevuto + Math.max(0,rete - server) / 2) };
+}
+function aggiornaCampioni(a,r) {
+  for (const h of DIAGNOSI.righe) {
+    const e = a.eventi.find(x => x.id === h.id);
+    const errore = r.esiti.find(x => x.id === h.id)?.errore;
+    if (errore) h.esito = errore;
+    if (!e) continue;
+    h.esito = e.esito || (e.ricevuto ? 'prenotato' : 'registrato');
+    if (e.ricevuto) h.attesa = e.ricevuto - e.inviato;
+    if (e.esito && h.conferma == null) h.conferma = Math.round(performance.now() - h.t);
+    if (e.dettaglio) {
+      h.pc = e.dettaglio;
+      if (h.andata != null && h.attesa != null && h.pc.ritorno != null) {
+        h.ricezione = h.coda + h.andata + h.registra + h.attesa + h.pc.ritorno;
+        if (e.esito === 'avviato' && h.pc.lettore != null) h.totale = h.ricezione + h.pc.lettore;
+      }
+    }
+  }
+}
+function testoCampione(h) {
+  const d = h.pc || {}, ms = n => Number.isFinite(n) ? n + ' ms' : '—';
+  const stato = ['in coda','invio','prenotato','registrato'].includes(h.esito) &&
+    Date.now() - h.ora >= COLPO_FRESCO ? 'scaduto senza conferma' : h.esito;
+  const esito = stato === 'avviato' ? 'playing' : stato;
+  const titolo = new Date(h.ora).toLocaleTimeString('it-IT') + ' · ' + h.nome + ' · ' + esito;
+  const fonte = d.fonte === 'ripiego' ? 'online dopo copia assente' : d.fonte || '—';
+  const righe = [titolo + ' · ' + fonte + (h.totale == null ? '' : ' · ≈ ' + (h.totale/1000).toFixed(2).replace('.',',') + ' s'),
+    'Coda ' + ms(h.coda) + ' · richiesta ' + ms(h.rete) + ' · tentativi ' + h.tentativi,
+    'Server fino alla registrazione ' + ms(h.registra) + ' (lock ' + ms(h.blocco) + ') · salvataggio e risposta ' + ms(h.salva),
+    'Attesa lettura ' + ms(h.attesa) + ' · ricezione PC ≈ ' + ms(h.ricezione),
+    'Richiesta PC ' + ms(d.rete) + ' (server ' + ms(d.server) + ', lock ' + ms(d.blocco) + ')',
+    'Preparazione ' + ms(d.prepara) + ' · primi dati ' + ms(d.dati) + ' · dal PC all’esito ' + ms(d.lettore),
+    'Invio conferma dopo ' + ms(d.invio) + ' · esito sul telefono dal tocco ' + ms(h.conferma)];
+  return righe;
+}
+function rapportoDiagnosi() {
+  return ['Taverna ' + VERSIONE + ' · script ' + Number(IMPOST.versioneScript || 0) +
+    ' · effetti remoti · tempi stimati fino a playing, uscita acustica non misurata',
+    ...DIAGNOSI.righe.map(h => testoCampione(h).join('\n'))].join('\n\n');
+}
+function mostraDiagnosi() {
+  const el = document.getElementById('diag-righe');
+  if (!el || !DIAGNOSI.aperta) return;
+  const html = DIAGNOSI.righe.map(h => {
+    const [titolo,...dati] = testoCampione(h);
+    const aperto = el.querySelector('details[data-campione="' + h.id + '"]')?.open;
+    return `<li><details data-campione="${h.id}" ${aperto ? 'open' : ''}><summary><b>${esc(titolo)}</b></summary>
+      ${dati.map(esc).join('<br>')}</details></li>`;
+  }).join('') || '<li class="fioco">' + (DIAGNOSI.attiva ? 'Invia un effetto al PC da qui.' : 'Diagnostica disattivata.') + '</li>';
+  if (el._html !== html) el.innerHTML = el._html = html;
+}
+function pannelloDiagnosi() {
+  return `<details class="aiuto" ${DIAGNOSI.aperta ? 'open' : ''}><summary data-a="diag-apri">Diagnostica audio${DIAGNOSI.attiva ? ' · attiva' : ''}</summary>
+    <p class="piccolo">Ultimi 15 effetti inviati da qui al PC. I tempi stimati arrivano all’avvio del lettore (playing). La conferma può arrivare dopo. L’uscita dalle casse non è misurata.</p>
+    <p class="fioco piccolo">Gli orologi possono differire. Il calcolo divide il viaggio di rete a metà. Tocca un risultato per i dettagli. Alcuni tempi si sovrappongono. La disattivazione cancella la lista.</p>
+    ${IMPOST.url && IMPOST.versioneScript < 8 ? '<p class="avviso-carico piccolo">Aggiorna lo script e il PC per avere tutti i tempi.</p>' : ''}
+    <div class="azioni"><button class="btn btn--piccolo" data-a="diag-attiva" aria-pressed="${DIAGNOSI.attiva}">${DIAGNOSI.attiva ? 'Disattiva' : 'Attiva'}</button>
+    ${DIAGNOSI.attiva ? '<button class="btn btn--piccolo" data-a="diag-copia">Copia riepilogo</button><button class="btn btn--testo btn--piccolo" data-a="diag-pulisci">Svuota</button>' : ''}</div>
+    <ol class="piccolo" id="diag-righe"></ol></details>`;
+}
+async function azioneDiagnosi(a,el) {
+  if (a === 'diag-apri') { DIAGNOSI.aperta = !el.parentElement.open; mostraDiagnosi(); }
+  if (a === 'diag-attiva') {
+    DIAGNOSI.attiva = !DIAGNOSI.attiva;
+    azzeraDiagnosi();
+    el.closest('details').outerHTML = pannelloDiagnosi(); mostraDiagnosi();
+  }
+  if (a === 'diag-pulisci') azzeraDiagnosi();
+  if (a === 'diag-copia') {
+    try { await navigator.clipboard.writeText(rapportoDiagnosi()); avviso('Riepilogo copiato'); }
+    catch (e) { avviso('Copia non disponibile. Seleziona il testo dei risultati.'); }
+  }
+}
+
 // 1.13.2 · Comandi persistenti nel solo protocollo audio. Nessun titolo di scena nella ricevuta.
 function tipoVoce(v) {
   return v.strato === 'colpi' ? 'effetti' : v.strato === 'musica' ? 'musica' : 'ambiente';
@@ -11644,7 +11787,7 @@ function confermaMixer() {
   clearTimeout(t.timerMixer);
   t.timerMixer = setTimeout(() => {
     const stato = statoMixerPC();
-    if (stato && !uguali(stato,t.stato?.riscontro)) inviaAudio();
+    if (!pcRapido() && stato && !uguali(stato,t.stato?.riscontro)) inviaAudio();
   },180);
 }
 function esitoMixer(pc) {
@@ -11848,7 +11991,7 @@ function simboloTag(t) { const k = iconeNelTesto(t)[0]; return k ? simboloSuono(
 // Download espliciti. Le chiavi contengono i metadati per contare i byte
 // senza aprire gli Ogg. Le copie restano separate dalla cache della PWA.
 const OFFLINE = {
-  aperto:false, gestisci:false, file:[], firme:new Set(), libero:null, lavoro:false, ferma:false, messaggio:'',
+  aperto:false, gestisci:false, file:[], firme:new Map(), libero:null, lavoro:false, ferma:false, messaggio:'',
   base:new URL('./audio-salvato/',location.href).href
 };
 const byteAudio = n => n >= 1e9 ? (n/1e9).toLocaleString('it-IT',{maximumFractionDigits:1}) + ' GB' : (n/1e6).toLocaleString('it-IT',{maximumFractionDigits:n < 1e7 ? 2 : 0}) + ' MB';
@@ -11865,15 +12008,16 @@ async function leggiDownload() {
       const q = new URL(r.url).searchParams;
       return {url:r.url, firma:q.get('f'), byte:Number(q.get('b')), nome:q.get('n')};
     });
-    OFFLINE.firme = new Set(OFFLINE.file.map(x => x.firma));
+    // Una sola ricerca per effetto anche con la biblioteca completa.
+    OFFLINE.firme = new Map(OFFLINE.file.map(x => [x.firma,x.url]));
     const quota = await navigator.storage?.estimate?.();
     if (quota?.quota) OFFLINE.libero = Math.max(0,quota.quota - quota.usage);
   } catch (e) { OFFLINE.messaggio = 'Memoria offline non disponibile su questo browser.'; }
 }
 function urlAudio(f) {
   const firma = firmaAudio(f,indirizzoSuoni());
-  const copia = navigator.serviceWorker?.controller && OFFLINE.file.find(x => x.firma === firma);
-  return copia ? copia.url : new URL(f.file,indirizzoSuoni()).href;
+  const copia = navigator.serviceWorker?.controller && OFFLINE.firme.get(firma);
+  return copia || new URL(f.file,indirizzoSuoni()).href;
 }
 // Quanto pesa circa un elenco di file. Il catalogo dice solo la durata: uso il rapporto misurato sulla libreria del gruppo
 // (Ogg a circa 144 kbit/s per la musica, 96 per il resto), quindi è una stima da leggere con "circa"
@@ -11888,7 +12032,11 @@ function lottoAudio(id) {
   };
   if (!id) scelteSuoni().preferiti.forEach(x => { const y = suonoScelto(x); aggiungi(y && (y.f ? [y.f] : y.g.file)); });
   else if (id === '*') aggiungi(SUONI.elenco.file);
-  else if (id === '#temi') personeMix().map(v => temiDi(v.id)).forEach(t => ['musica','colpi'].filter(s => t[s]).forEach(s => aggiungi(trovaFile(s,t[s]))));
+  else if (id === '#temi') personeMix().map(v => temiDi(v.id)).forEach(t => {
+    ['musica','colpi'].filter(s => t[s]).forEach(s => aggiungi(trovaFile(s,t[s])));
+    (t.altri || []).forEach(r => aggiungi(trovaFile('colpi',r)));
+    (t.amb || []).forEach(x => aggiungi(trovaFile(x.s,x.r)));
+  });
   else {
     const p = presetMix().find(p => p.id === id);
     p?.mix.forEach(x => aggiungi(trovaFile(x.s,x.r)));
@@ -11902,7 +12050,7 @@ function pannelloDownload() {
   if (!o.aperto) return apri + '</details>';
   const bottone = (id,nome) => {
     const {file,assenti} = lottoAudio(id);
-    const nuovi = file.filter(f => !o.file.some(x => x.firma === firmaAudio(f,indirizzoSuoni()))).length;
+    const nuovi = file.filter(f => !o.firme.has(firmaAudio(f,indirizzoSuoni()))).length;
     return `<div class="mix-riga"><span>${esc(nome)} <small class="fioco">${file.length - nuovi} di ${file.length} file${nuovi ? ', mancano circa ' + byteAudio(Math.max(100000,stimaAudio(file.filter(f => !o.firme.has(firmaAudio(f,indirizzoSuoni())))))) : ''}${assenti ? ', ' + assenti + ' non disponibili' : ''}</small></span>
       <button class="btn btn--piccolo" data-a="off-scarica" data-id="${esc(id)}" ${o.lavoro || !nuovi ? 'disabled' : ''}>Scarica${nuovi ? ' ' + nuovi : ''}</button></div>`;
   };
@@ -11912,7 +12060,7 @@ function pannelloDownload() {
     <p class="fioco piccolo">${o.file.length} file salvati${o.libero !== null ? ' · spazio stimato disponibile ' + byteAudio(o.libero) : ''}</p>
     <p id="off-stato" role="status" class="piccolo lanterna">${esc(o.messaggio)}</p>
     ${o.lavoro ? `<button class="btn btn--piccolo" data-a="off-ferma">${ico('chiudi')}Interrompi</button>` : ''}
-    ${pronto ? bottone('','Suoni preferiti') + (temi ? bottone('#temi','Temi dei personaggi') : '') + presetMix().map(p => bottone(p.id,p.nome)).join('') + bottone('*','Tutta la biblioteca') :
+    ${pronto ? bottone('','Suoni preferiti') + (temi ? bottone('#temi','Suoni dei personaggi') : '') + presetMix().map(p => bottone(p.id,p.nome)).join('') + bottone('*','Tutta la biblioteca') :
       '<p class="piccolo">Apri la PWA con il catalogo reale su HTTPS e ricarica dopo la prima apertura.</p>'}
     ${o.file.length ? `<details class="off-elenco"${o.gestisci ? ' open' : ''}><summary data-a="off-gestisci">File salvati <span class="conta">${o.file.length}</span></summary>${o.file.map(x => `<div class="mix-riga"><span>${esc(x.nome)} · ${byteAudio(x.byte)}</span>
       <button class="btn btn--piccolo" data-a="off-rimuovi" data-url="${esc(x.url)}" ${o.lavoro ? 'disabled' : ''}>Rimuovi</button></div>`).join('')}
@@ -11942,7 +12090,7 @@ async function azioneDownload(a,el) {
       o.messaggio = 'Copie rimosse da questo dispositivo.';
     } else {
       const base = indirizzoSuoni(), lotto = lottoAudio(el.dataset.id);
-      const file = lotto.file.filter(f => !o.file.some(x => x.firma === firmaAudio(f,base)));
+      const file = lotto.file.filter(f => !o.firme.has(firmaAudio(f,base)));
       let ok = 0, errori = lotto.assenti;
       for (const [i,f] of file.entries()) {
         if (o.ferma) break;
@@ -11969,6 +12117,344 @@ async function azioneDownload(a,el) {
   } catch (e) { o.messaggio = 'Memoria offline non disponibile.'; }
   finally { await leggiDownload(); o.lavoro = false; ridisegnaSuoni(); }
 }
+
+// =====================================================================
+// I SUONI DEI PERSONAGGI (1.13.5)
+// ---------------------------------------------------------------------
+// A ogni PG, PNG o creatura pubblica il gruppo può associare una musica, fino a tre effetti e fino a quattro ambienti
+// insieme (oppure un preset intero). Si scelgono scrivendo, non da un elenco a discesa, e restano solo quando si tocca Salva.
+//
+// COME FUNZIONA, IN ORDINE
+//   1. In Stasera → Suoni → Suoni dei personaggi c'è l'elenco di chi ha già dei suoni (suoniPersonaggio). Un nome apre
+//      l'editor; "Associa suoni a un personaggio" lo apre vuoto. Lo stesso editor si apre dalla voce del wiki e da In scena.
+//   2. L'editor (foglioPersonaggio) lavora su una bozza, PERS.bozza. Finché non si tocca Salva il foglio del gruppo non
+//      cambia. Chiuso per sbaglio, riaprendolo si ritrova la bozza; con Annulla si butta.
+//   3. Salva scrive una riga config per personaggio, tem-<id della voce> (salvaTemi).
+//   4. Quando il personaggio va in scena, temiScena mette nella riga della figura i suoni con "da solo" acceso, e il PC
+//      li suona (8-scena.js): la musica una volta, gli effetti uno dopo l'altro, l'ambiente finché resta in scena.
+//
+// LA RIGA tem-<id> = { tipo, musica, autoMusica, colpi, altri, autoColpi, amb, intensita, preset, nomePreset, autoAmb }
+//   musica         gruppoId o id di una variante
+//   colpi, altri   il primo effetto e quelli dopo. Il primo ha ancora il suo campo: un telefono alla 1.13.4 suona almeno quello
+//   amb            i rumori { s: strato, r: suono, v: livello 0-1 }, come nel mixer
+//   preset         l'id del preset da cui vengono i rumori. Se è del gruppo si segue quello di adesso, con le modifiche
+//                  fatte dopo; se è di un telefono solo, o è stato cancellato, vale la copia in amb
+//   auto…          1 = parte da solo quando il personaggio entra in scena
+// Solo per voci pubbliche: di una voce segreta non si scrive né si legge niente, e "Figura sconosciuta" non usa mai questi
+// suoni, perché un motivo che il tavolo conosce direbbe subito chi c'è dietro (8-scena.js).
+// Le vecchie associazioni di un telefono solo (legami, 1.10.4) restano dove sono: si suonano o si tolgono dall'editor.
+// =====================================================================
+const MAX_EFFETTI = 3, MAX_AMBIENTI = 4;
+const PERS = {
+  bozza: null,   // il personaggio aperto nell'editor: { id, esiste, sporca, musica, colpi: [], amb: [], preset, auto… }
+  giro: 0        // aumenta a ogni prova: gli effetti ancora in fila di una prova vecchia si fermano
+};
+
+function personeMix() {
+  return elenco('voci',x => !x.segreto && ['pg','png','creatura'].includes(x.tipo)).sort((a,b) => a.nome.localeCompare(b.nome,'it'));
+}
+// I suoni di un personaggio, già controllati: una cella rovinata nel foglio non deve arrivare al motore. {} se non ne ha
+function temiDi(id) {
+  const r = DB.config['tem-' + id], v = DB.voci[id], x = r && r.valore;
+  const codice = y => typeof y === 'string' && /^[a-z0-9_-]{1,90}$/i.test(y);
+  if (!v || v.eliminato || v.segreto || r?.eliminato || r?.segreto || !x || typeof x !== 'object') return {};
+  if (x.tipo !== (SUONI.elenco?.natura || 'reale')) return {};
+  const t = {};
+  for (const [s,auto] of [['musica','autoMusica'],['colpi','autoColpi']]) if (codice(x[s])) { t[s] = x[s]; t[auto] = x[auto] ? 1 : 0; }
+  const altri = t.colpi && Array.isArray(x.altri) ? x.altri.filter(codice).slice(0,MAX_EFFETTI - 1) : [];
+  if (altri.length) t.altri = altri;
+  const p = codice(x.preset) ? presetMix().find(y => y.condiviso && y.id === x.preset) : null;
+  const amb = (p ? p.mix : Array.isArray(x.amb) ? x.amb : []).filter(validoMix).filter((y,i,tutti) => tutti.findIndex(z => stessoRumore(y,z)) === i).slice(0,8);
+  if (amb.length) {
+    const i = p ? p.intensita : x.intensita;
+    Object.assign(t,{ amb,intensita:Number.isFinite(i) ? clamp(i,0,1) : 1,autoAmb:x.autoAmb ? 1 : 0 });
+    if (codice(x.preset)) Object.assign(t,{ preset:x.preset,nomePreset:p ? p.nome : String(x.nomePreset || 'Preset').slice(0,48) });
+  }
+  return t;
+}
+// Cambia solo i campi passati. Senza più nessun suono la riga si cancella
+function salvaTemi(id,cambia) {
+  const v = DB.voci[id];
+  if (!v || v.eliminato || v.segreto) return;
+  const t = {...temiDi(id),...cambia,tipo:SUONI.elenco?.natura || 'reale'};
+  const togli = (...campi) => campi.forEach(k => delete t[k]);
+  if (!t.musica) togli('musica','autoMusica');
+  if (!t.colpi) togli('colpi','altri','autoColpi');
+  if (!t.altri?.length) togli('altri');
+  if (!t.amb?.length) togli('amb','intensita','autoAmb','preset','nomePreset');
+  if (!t.preset) togli('preset','nomePreset');
+  if (t.musica || t.colpi || t.amb) setCfg('tem-' + id,t);
+  else if (DB.config['tem-' + id] && !DB.config['tem-' + id].eliminato) elimina('config','tem-' + id);
+}
+// Cosa parte da solo quando entra in scena: { tema, effetto, effetti, amb }. Un PC rimasto a una versione di prima
+// conosce solo tema (fino alla 1.13.2) o tema ed effetto (1.13.4), quindi i primi due campi restano com'erano
+function temiScena(id) {
+  if (!prefScena().temi) return {};
+  const t = temiDi(id), colpi = t.autoColpi ? [t.colpi,...(t.altri || [])] : [], x = [];
+  if (t.autoMusica) x.push({s:'musica',r:t.musica});
+  if (colpi.length) x.push({s:'colpi',r:colpi[0]});
+  return {...(x[0] ? {tema:x[0]} : {}),...(x[1] ? {effetto:x[1]} : {}),...(colpi.length > 1 ? {effetti:colpi.slice(1)} : {}),
+    ...(t.autoAmb ? {amb:{mix:t.amb,intensita:t.intensita}} : {})};
+}
+// Quanto aspettare prima dell'effetto dopo, in ms: la sua durata, ma mai più di sei secondi
+function attesaColpo(r) { return clamp(trovaFile('colpi',r)[0]?.durata || 2,.5,6) * 1000 + 200; }
+function legamiMix(id) {
+  return (scelteSuoni().legami || []).filter(x => x.id === id && ['musica','colpi'].includes(x.s) && typeof x.r === 'string');
+}
+
+// L'AMBIENTE DI CHI È IN SCENA: la figura con un ambiente arrivata per ultima, null se non ce n'è o se qualcuno ha deciso
+// dopo di lei. Vince sempre l'ultimo gesto: uno Stop, un rumore o un preset scelto a mano dopo l'ingresso lo mettono da
+// parte; una scelta fatta prima torna quando la figura esce. Non si ricorda niente: esce dallo stato di adesso, così
+// telefoni e PC vedono la stessa cosa e una ricarica della pagina non lo perde
+function ambienteScena() {
+  const f = inScena().filter(x => x.amb).sort((a,b) => b.quando - a.quando)[0], t = TAVOLO_AUDIO, a = t.stato;
+  if (!f) return null;
+  const scelte = a && a.serata === serataAudio() ? a.scelte || {} : {};
+  // lo script scrive solo la scadenza di una scelta, dodici ore dopo: da lì ricavo quando è stata fatta
+  let dopo = a?.stop?.ambiente?.ora || 0;
+  ['mix','ambiente'].forEach(k => { if (scelte[k]) dopo = Math.max(dopo,scelte[k].fino - SUONO_SCADE); });
+  // sui telefoni contano anche i tocchi che stanno ancora partendo
+  if (!schermoAperto()) t.coda.forEach(c => {
+    if (['mix','rumore','ambiente'].includes(c.campo) || (c.campo === 'stop' && c.valore !== 'musica' && c.valore !== 'effetti')) dopo = Math.max(dopo,c.quando);
+  });
+  return f.quando > dopo ? f : null;
+}
+
+// Il riquadro "Suoni dei personaggi" in fondo alla scheda Suoni
+function suoniPersonaggio() {
+  const persone = personeMix();
+  if (!persone.length) return '<p class="fioco piccolo">Aggiungi un PG o un PNG pubblico nel wiki.</p>';
+  const titolo = (s,r) => trovaFile(s,r).length ? titoloSuono(s,r) : 'non disponibile';
+  const pronti = persone.map(v => [v,temiDi(v.id)]).filter(([,t]) => t.musica || t.colpi || t.amb);
+  return `<p class="fioco piccolo">Musica, effetti e ambiente di ogni personaggio, uguali per tutto il gruppo. Partono quando entra in scena.</p>
+    <button class="btn btn--primario per-nuovo" data-a="per-nuovo">${ico('piu')}Associa suoni a un personaggio</button>` +
+    pronti.map(([v,t]) => {
+      const puo = TIPI_IN_SCENA.includes(v.tipo), mano = auto => puo && !auto ? ' · <span class="lanterna">a mano</span>' : '';
+      const righe = [t.musica && 'Musica: ' + esc(titolo('musica',t.musica)) + mano(t.autoMusica),
+        t.colpi && 'Effetti: ' + esc([t.colpi,...(t.altri || [])].map(r => titolo('colpi',r)).join(', ')) + mano(t.autoColpi),
+        t.amb && 'Ambiente: ' + esc(t.preset ? t.nomePreset : t.amb.map(nomeRumore).join(' + ')) + mano(t.autoAmb)].filter(Boolean);
+      return `<div class="mix-riga"><button class="tema-di" data-a="per-apri" data-id="${esc(v.id)}"><b>${esc(v.nome)}</b><small>${righe.join('<br>')}</small></button>
+        <button class="btn-icona" data-a="per-suona" data-id="${esc(v.id)}" aria-label="Fai sentire i suoni di ${esc(v.nome)}" title="Fai sentire">${ico('riprendi')}</button>
+        <button class="btn-icona" data-a="per-apri" data-id="${esc(v.id)}" aria-label="Modifica i suoni di ${esc(v.nome)}" title="Modifica">${ico('modifica')}</button></div>`;
+    }).join('');
+}
+
+// Le righe sotto una casella di ricerca. k dice cosa si cerca:
+//   chi      un personaggio del wiki            musica, colpi   musiche, effetti singoli
+//   amb      i preset e i rumori dei quattro strati ambientali
+//   tema     musiche ed effetti insieme, per il foglio di In scena (8-scena.js). Per uno sconosciuto mancano quelli che
+//            nel titolo, nel file o nelle parole chiave hanno il nome vero (suonoTradisce)
+// Le parole si cercano come nella biblioteca, dall'inizio; se così non esce niente vanno bene anche in mezzo.
+function esitiPersonaggio(k,testo) {
+  const parole = norm(testo).split(' ').filter(Boolean), b = PERS.bozza, MOSTRA = 40;
+  const trova = (lista,dove) => {
+    if (!parole.length) return lista;
+    const inizio = lista.filter(x => dove(x).some(t => parole.every(p => (' ' + t).includes(' ' + p))));
+    return inizio.length ? inizio : lista.filter(x => dove(x).some(t => parole.every(p => t.includes(p))));
+  };
+  const riga = (dati,figura,nome,sotto) => `<li><button type="button" class="bib-suona" data-a="per-scegli" data-k="${k}" ${dati}>${figura}<span class="bib-testo"><b>${esc(nome)}</b><small>${esc(sotto)}</small></span></button></li>`;
+  const resto = n => n > MOSTRA ? `<li class="fioco piccolo per-nota">Altri ${n - MOSTRA}: scrivi qualche lettera per restringere.</li>` : '';
+  if (k === 'chi') {
+    const chi = trova(personeMix(),v => [norm([v.nome,v.ruolo,(v.alias || []).join(' ')].join(' '))]);
+    return chi.slice(0,MOSTRA).map(v => { const t = temiDi(v.id);
+      return riga(`data-id="${esc(v.id)}"`,sigillo(v,'sigillo--piccolo'),v.nome,(TIPI_VOCE[v.tipo] || TIPI_VOCE.png).nome + (t.musica || t.colpi || t.amb ? ' · ha già dei suoni' : ''));
+    }).join('') + resto(chi.length) || '<li class="vuoto">Nessun personaggio pubblico con questo nome.</li>';
+  }
+  if (!suoniDisponibili()) return '<li class="vuoto">Elenco dei suoni non disponibile.</li>';
+  const F = k === 'tema' ? SCENA.foglio : null, ignoto = F && F.come === 'sconosciuto' && F.v ? DB.voci[F.v] : null;
+  const strati = k === 'amb' ? STRATI_MIX : k === 'tema' ? ['musica','colpi'] : [k];
+  const va = g => strati.includes(g.strato) && (!ignoto || !suonoTradisce(g,ignoto));
+  const gia = (s,r) => F ? F.tema === JSON.stringify({s,r}) : k === 'colpi' ? b.colpi.includes(r) : k === 'amb' && !b.preset && b.amb.some(x => stessoRumore(x,{s,r}));
+  const suono = (g,f,sotto) => {
+    const s = g.strato, r = idNelCatalogo(s,f ? f.rif : g.rif);
+    return gia(s,r) ? '' : riga(`data-s="${s}" data-r="${esc(r)}"`,tesseraSuono(g),g.titolo + (f ? ' · variante ' + f.variante : ''),sotto);
+  };
+  const cheCosa = g => (k === 'amb' || k === 'tema' ? (g.strato === 'colpi' ? 'Effetto' : NOMI_STRATI[g.strato]) + ' · ' : '') +
+    (g.file.length > 1 ? g.file.length + ' varianti, una a caso' : g.file[0].tags.slice(0,4).join(', ') || nomeSuono(g.file[0].categoria || g.nome));
+  let h = '';
+  // senza niente di scritto, in cima quelli che di solito si cercano: i suoi, e quelli segnati su questo telefono
+  if (F && F.v && !parole.length) {
+    const suoi = ignoto ? {} : temiDi(F.v), visti = [];
+    const prima = ['musica','colpi'].filter(s => suoi[s]).map(s => ({ s,r:suoi[s],n:'Del personaggio' }))
+      .concat(legamiMix(F.v).map(x => ({ ...x,n:'Associato su questo telefono' })));
+    prima.forEach(x => {
+      const f = trovaFile(x.s,x.r)[0], g = f && SUONI.elenco.gruppi.get(f.gruppoId), chiave = x.s + x.r;
+      if (!g || !va(g) || visti.includes(chiave)) return;
+      visti.push(chiave); h += suono(g,x.r === f.id && g.file.length > 1 ? f : null,x.n);
+    });
+  }
+  if (k === 'amb') h += trova(presetMix(),p => [norm([p.nome,...p.mix.map(nomeRumore)].join(' '))]).filter(p => p.id !== b.preset)
+    .map(p => riga(`data-id="${esc(p.id)}"`,`<span class="fig fig--luogo">${ico('livelli')}</span>`,p.nome,'Preset · ' + p.mix.map(nomeRumore).join(' + ') + (p.tema ? ' · con musica' : ''))).join('');
+  // prima i titoli che cominciano con quello che ho scritto, poi quelli che lo contengono, in fondo chi lo ha solo fra
+  // le parole chiave ("folla": Folla esterna, Brusio folla, e dopo Battaglia)
+  const q = norm(testo), posto = g => { const t = norm(g.titolo); return t.startsWith(q) ? 0 : t.includes(q) ? 1 : 2; }, gruppi = trova([...SUONI.elenco.gruppi.values()].filter(va),g => g.file.map(f => f.cerca))
+    .sort((x,y) => parole.length && posto(x) - posto(y) || x.titolo.localeCompare(y.titolo,'it'));
+  // Anche con una ricerca vuota o molti risultati, ogni gruppo si apre
+  // indipendentemente. Il gruppo conserva il suo ID, le varianti il proprio.
+  h += gruppi.slice(0,MOSTRA).map(g => {
+    if (g.file.length < 2) return suono(g,null,cheCosa(g));
+    const s = g.strato;
+    const opzione = (r,nome,nota) => gia(s,r) ? '' :
+      riga(`data-s="${s}" data-r="${esc(r)}"`,'',nome,nota);
+    const casuale = opzione(idNelCatalogo(s,g.rif),'Variante casuale',g.titolo);
+    const varianti = g.file.map(f => {
+      const durata = f.durata ? f.durata.toLocaleString('it-IT',{maximumFractionDigits:2}) + ' s' : 'Durata sconosciuta';
+      return opzione(idNelCatalogo(s,f.rif),g.titolo + ' ' + f.variante,
+        (f.titolo && f.titolo !== g.titolo ? f.titolo + ' · ' : '') + durata);
+    }).join('');
+    return !casuale && !varianti ? '' : `<li><details class="per-gruppo"><summary>${tesseraSuono(g)}
+      <span class="bib-testo"><b>${esc(g.titolo)}</b><small>${esc(cheCosa(g).replace(', una a caso',''))}</small></span></summary>
+      <ul>${casuale}${varianti}</ul></details></li>`;
+  }).join('') + resto(gruppi.length);
+  return h || '<li class="vuoto">Nessun suono con queste parole.</li>';
+}
+// Una casella di ricerca con il suo elenco. aperta = l'elenco si vede subito, senza toccare la casella
+function cercaPersonaggio(k,suggerimento,aperta) {
+  return `<div class="cerca">${ico('cerca')}<input type="search" data-a="per-cerca" data-k="${k}" placeholder="${esc(suggerimento)}" aria-label="${esc(suggerimento)}" autocomplete="off" enterkeyhint="search"></div>
+    <ul class="per-esiti" data-k="${k}"${aperta ? '' : ' hidden'}>${aperta ? esitiPersonaggio(k,'') : ''}</ul>`;
+}
+// Un suono già scelto: simbolo, nome, ascolto e ×
+function sceltoPersonaggio(k,s,r,extra) {
+  const f = trovaFile(s,r)[0], g = f && SUONI.elenco.gruppi.get(f.gruppoId), dati = `data-k="${k}" data-s="${s}" data-r="${esc(r)}"`;
+  const ascolta = g && k !== 'amb' && (remotoAudio() || pannelloAudio());
+  return `<div class="per-scelto"><div class="per-riga">${g ? tesseraSuono(g) : ''}<span class="bib-testo"><b>${esc(g ? titoloSuono(s,r) : 'Non disponibile')}</b>${k === 'amb' ? `<small>${NOMI_STRATI[s]}</small>` : ''}</span>
+    ${ascolta ? `<button type="button" class="btn-icona" data-a="per-ascolta" ${dati} aria-label="Fai sentire ${esc(titoloSuono(s,r))}">${ico('riprendi')}</button>` : ''}
+    <button type="button" class="btn-icona" data-a="per-via" ${dati} aria-label="Togli ${esc(g ? titoloSuono(s,r) : 'il suono')}">${ico('chiudi')}</button></div>${extra || ''}</div>`;
+}
+
+// L'EDITOR. Con un id (o '' per un personaggio da scegliere) prepara la bozza, senza niente ridisegna quella aperta.
+// Prima si sceglie chi, poi compaiono le tre parti: musica, effetti, ambiente. Ognuna ha i suoni scelti, la casella per
+// cercarne un altro finché c'è posto, e "parte da solo", acceso in partenza per chi può andare in scena.
+function foglioPersonaggio(id) {
+  let b = PERS.bozza;
+  if (id !== undefined && !(b && b.sporca && b.id === id)) {
+    const t = id ? temiDi(id) : {};
+    b = PERS.bozza = { id,esiste:!!(t.musica || t.colpi || t.amb),sporca:false,musica:t.musica || '',colpi:t.colpi ? [t.colpi,...(t.altri || [])] : [],
+      amb:(t.amb || []).map(x => ({...x})),intensita:t.intensita ?? 1,preset:t.preset || '',nomePreset:t.nomePreset || '',
+      autoMusica:t.musica ? t.autoMusica : 1,autoColpi:t.colpi ? t.autoColpi : 1,autoAmb:t.amb ? t.autoAmb : 1 };
+  }
+  // dal wiki o da In scena l'elenco dei suoni può non essere ancora stato letto
+  if (!suoniDisponibili() && !SUONI.errore) caricaElencoSuoni().then(() => { if (PERS.bozza === b && foglioAperto() && document.querySelector('.foglio .per-testa')) foglioPersonaggio(b.sporca ? undefined : b.id); });
+  const v = DB.voci[b.id], puo = v && TIPI_IN_SCENA.includes(v.tipo), foglio = document.querySelector('.foglio'), y = foglioAperto() ? foglio.scrollTop : 0;
+  const testa = `<div class="foglio-testa per-testa"><h2 class="t2">${v ? 'Suoni di ' + esc(v.nome) : 'Suoni di un personaggio'}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
+  if (!v) {
+    apriFoglio(`${testa}<p class="fioco piccolo">Di chi sono? Scrivi due o tre lettere del nome.</p>${cercaPersonaggio('chi','Cerca nel wiki',true)}`);
+    return;
+  }
+  const auto = (k,testo) => puo ? `<label class="interruttore"><span>${testo}</span><input type="checkbox" data-a="per-auto" data-k="${k}" ${b[k] ? 'checked' : ''}></label>` : '';
+  const parte = (titolo,conto,dentro) => `<section class="per-parte"><h3>${titolo}${conto ? ` <span class="conta">${conto}</span>` : ''}</h3>${dentro}</section>`;
+  const livello = x => `<label class="mix-livello"><input type="range" min="0" max="100" step="5" data-a="per-livello" data-s="${x.s}" data-r="${esc(x.r)}" value="${Math.round(x.v * 100)}" aria-label="Volume di ${esc(nomeRumore(x))}"><b>${Math.round(x.v * 100)}%</b></label>`;
+  const ambiente = b.preset ? `<div class="per-scelto"><div class="per-riga"><span class="bib-testo"><b>${esc(b.nomePreset)}</b><small>Preset · ${esc(b.amb.map(nomeRumore).join(' + '))}</small></span>
+      <button type="button" class="btn-icona" data-a="per-via" data-k="preset" aria-label="Togli il preset">${ico('chiudi')}</button></div></div>`
+    : b.amb.map(x => sceltoPersonaggio('amb',x.s,x.r,livello(x))).join('');
+  const legami = legamiMix(b.id);
+  apriFoglio(`${testa}${suoniDisponibili() ? parte('Musica','',(b.musica ? sceltoPersonaggio('musica','musica',b.musica) + auto('autoMusica','Parte da sola quando entra in scena') : cercaPersonaggio('musica','Cerca una musica'))) +
+    parte('Effetti',b.colpi.length + ' di ' + MAX_EFFETTI,b.colpi.map(r => sceltoPersonaggio('colpi','colpi',r)).join('') +
+      (b.colpi.length < MAX_EFFETTI ? cercaPersonaggio('colpi',b.colpi.length ? 'Aggiungi un altro effetto' : 'Cerca un effetto: corno, porta, lupi…') : '') +
+      (b.colpi.length ? auto('autoColpi',b.colpi.length > 1 ? 'Partono da soli, uno dopo l\'altro' : 'Parte da solo quando entra in scena') : '')) +
+    parte('Ambiente',b.preset ? '' : b.amb.length + ' di ' + MAX_AMBIENTI,ambiente +
+      (b.preset || b.amb.length < MAX_AMBIENTI ? cercaPersonaggio('amb',b.preset ? 'Cambia preset o scegli i rumori' : b.amb.length ? 'Aggiungi un altro rumore' : 'Cerca un ambiente o un preset: folla…') : '') +
+      (b.amb.length ? auto('autoAmb','Parte da solo quando entra in scena') : '') +
+      (b.amb.length && (remotoAudio() || pannelloAudio()) ? `<button type="button" class="btn btn--piccolo" data-a="per-ascolta" data-k="amb">${ico('riprendi')}Fai sentire l'ambiente</button>` : ''))
+    : `<p class="avviso-carico piccolo">${SUONI.errore ? 'Non trovo i suoni: ' + esc(SUONI.errore) + '.' : 'Leggo l\'elenco dei suoni…'}</p>`}
+    <p class="fioco piccolo">${puo ? 'La musica suona una volta, poi torna quella di prima. L\'ambiente prende il posto dei rumori di adesso finché resta in scena.'
+      : 'I compagni non vanno in scena: i loro suoni si fanno partire dall\'elenco, con il tasto accanto al nome.'}</p>
+    ${legami.length ? '<p class="etichetta">Salvati solo su questo telefono</p>' + legami.map((x,i) => { const ok = trovaFile(x.s,x.r).length;
+      return `<div class="mix-riga"><button type="button" class="btn btn--piccolo" data-a="mix-suona" data-id="${esc(b.id)}" data-i="${i}" ${ok ? '' : 'disabled'}>${ico('riprendi')}${x.s === 'musica' ? 'Tema' : 'Effetto'} · ${ok ? esc(titoloSuono(x.s,x.r)) : 'Non disponibile'}</button>
+        <button type="button" class="btn-icona" aria-label="Rimuovi associazione" data-a="mix-slega" data-id="${esc(b.id)}" data-i="${i}">${ico('chiudi')}</button></div>`; }).join('') : ''}
+    <div class="foglio-piede">${b.esiste ? '<button type="button" class="btn btn--testo per-elimina" data-a="per-elimina">Togli tutti</button>' : ''}<button type="button" class="btn" data-a="per-annulla">Annulla</button>
+      <button type="button" class="btn btn--primario" data-a="per-salva">${ico('check')}Salva</button></div>`);
+  foglio.scrollTop = y;
+}
+
+// Tutte le azioni per-*: tocchi, caselle di ricerca, cursori e interruttori
+async function azionePersonaggio(a,el) {
+  const d = el.dataset, b = PERS.bozza, tv = remotoAudio();
+  const cambiata = () => { b.sporca = true; foglioPersonaggio(); };
+  switch (a) {
+    case 'per-nuovo': foglioPersonaggio(b && b.sporca && !b.esiste ? b.id : ''); return;   // una bozza chiusa per sbaglio si riprende
+    case 'per-apri': if (DB.voci[d.id] && !DB.voci[d.id].segreto) foglioPersonaggio(d.id); return;
+    // si scrive, o si tocca la casella: si aggiorna solo il suo elenco, la casella non perde il cursore
+    case 'per-cerca': {
+      const foglio = el.closest('.foglio');
+      foglio.querySelectorAll('.per-esiti').forEach(x => { x.hidden = x.dataset.k !== d.k && x.dataset.k !== 'chi'; });
+      foglio.querySelector(`.per-esiti[data-k="${d.k}"]`).innerHTML = esitiPersonaggio(d.k,el.value);
+      return;
+    }
+    case 'per-scegli': {
+      if (d.k === 'tema') { Object.assign(SCENA.foglio,{ tema:JSON.stringify({s:d.s,r:d.r}),auto:false }); foglioScena(); return; }
+      if (d.k === 'chi') { foglioPersonaggio(d.id); document.querySelector('.foglio').scrollTop = 0; return; }
+      if (d.k === 'musica') b.musica = d.r;
+      if (d.k === 'colpi' && b.colpi.length < MAX_EFFETTI) b.colpi.push(d.r);
+      if (d.k === 'amb') {
+        // un preset alla volta, oppure i rumori uno a uno: scegliere da una parte lascia l'altra
+        const p = d.id && presetMix().find(x => x.id === d.id);
+        if (p) {
+          Object.assign(b,{ preset:p.id,nomePreset:p.nome,amb:p.mix.map(x => ({...x})),intensita:p.intensita });
+          if (p.tema && !b.musica) { b.musica = p.tema; avviso('Aggiunta anche la musica del preset'); }
+        } else if (b.preset) Object.assign(b,{ preset:'',nomePreset:'',amb:[{ s:d.s,r:d.r,v:1 }],intensita:1 });
+        else if (b.amb.length < MAX_AMBIENTI) b.amb.push({ s:d.s,r:d.r,v:1 });
+      }
+      cambiata(); return;
+    }
+    case 'per-via':
+      if (d.k === 'tema') { SCENA.foglio.tema = ''; foglioScena(); return; }
+      if (d.k === 'musica') b.musica = '';
+      if (d.k === 'colpi') b.colpi = b.colpi.filter(r => r !== d.r);
+      if (d.k === 'amb') b.amb = b.amb.filter(x => !stessoRumore(x,d));
+      if (d.k === 'preset') Object.assign(b,{ preset:'',nomePreset:'',amb:[],intensita:1 });
+      cambiata(); return;
+    case 'per-auto': b[d.k] = el.checked ? 1 : 0; b.sporca = true; return;
+    case 'per-livello': { const x = b.amb.find(y => stessoRumore(y,d)); if (x) x.v = Number(el.value) / 100; el.nextElementSibling.textContent = el.value + '%'; b.sporca = true; return; }
+    case 'per-annulla': PERS.bozza = null; chiudiFoglio(); return;
+    case 'per-salva': {
+      const v = DB.voci[b.id];
+      if (!v || v.eliminato || v.segreto) { avviso('Questa voce non è più pubblica: non salvo i suoi suoni'); return; }
+      if (!b.musica && !b.colpi.length && !b.amb.length && !b.esiste) { avviso('Scegli almeno una musica, un effetto o un ambiente'); return; }
+      salvaTemi(b.id,{ musica:b.musica,autoMusica:b.autoMusica,colpi:b.colpi[0] || '',altri:b.colpi.slice(1),autoColpi:b.autoColpi,
+        amb:b.amb,intensita:b.intensita,preset:b.preset,nomePreset:b.nomePreset,autoAmb:b.autoAmb });
+      PERS.bozza = null; chiudiFoglio();
+      // subito, senza i secondi d'attesa degli altri salvataggi: di solito il personaggio si prova in scena appena dopo
+      clearTimeout(SYNC.timer); sincronizza();
+      avviso('Suoni di ' + v.nome + ' salvati'); ridisegnaSuoni(); return;
+    }
+    case 'per-elimina': {
+      const v = DB.voci[b.id], id = b.id;
+      // la domanda usa lo stesso foglio: con Annulla si torna all'editor
+      if (!await chiedi('Togliere tutti i suoni di ' + (v?.nome || 'questo personaggio') + '?','Vale per tutto il gruppo. I suoni restano nella biblioteca.','Togli',true)) { foglioPersonaggio(); return; }
+      salvaTemi(id,{ musica:'',colpi:'',amb:[] }); PERS.bozza = null;
+      clearTimeout(SYNC.timer); sincronizza(); ridisegnaSuoni(); return;
+    }
+    // Far sentire: una cosa sola dall'editor, oppure tutti i suoni di un personaggio dall'elenco. Musica e ambiente provati
+    // restano come scelte a mano, quindi sul PC si torna a prima con Automatico
+    case 'per-ascolta': case 'per-suona': {
+      const t = a === 'per-suona' ? temiDi(d.id) : d.k === 'amb' ? { amb:b.amb,intensita:b.intensita } : { [d.k]:d.r };
+      const colpi = t.colpi ? [t.colpi,...(t.altri || [])].filter(r => trovaFile('colpi',r).length) : [];
+      const musica = t.musica && trovaFile('musica',t.musica).length ? t.musica : '', giro = ++PERS.giro, stop = TAVOLO_AUDIO.ultimoStop;
+      const passo = i => {
+        // uno Stop, un'altra prova o la pagina chiusa fermano gli effetti ancora in fila
+        if (giro !== PERS.giro || stop !== TAVOLO_AUDIO.ultimoStop || (i && !tv && SUONI.modo !== 'locale')) return;
+        azioneSchermo('sch-colpo',{dataset:{n:colpi[i]}});
+        if (i + 1 < colpi.length) setTimeout(() => passo(i + 1),attesaColpo(colpi[i]));
+      };
+      if (colpi.length) passo(0);
+      if (t.amb) inviaMix('mix',t.amb,{ intensita:t.intensita,...(musica ? { tema:musica } : {}) });
+      else if (musica) inviaMix('musica',musica);
+      if (!colpi.length && !t.amb && !musica) avviso('Questi suoni non sono nella biblioteca di adesso');
+      else if (tv && (t.amb || musica)) avviso('Suona sul PC finché non premi Automatico');
+      if (a === 'per-suona') ridisegnaSuoni();
+    }
+  }
+}
+// Toccata la casella l'elenco si apre, anche senza scrivere. Sul telefono la parte sale in cima: sotto c'è la tastiera
+document.addEventListener('focusin',e => {
+  if (e.target.dataset?.a !== 'per-cerca') return;
+  azionePersonaggio('per-cerca',e.target);
+  const parte = e.target.closest('.per-parte');
+  if (parte && !conMouse()) setTimeout(() => parte.scrollIntoView({ block:'start' }),250);
+});
+// Invio in una casella di ricerca chiude la tastiera. Nel foglio di In scena, se no, manderebbe subito in scena
+document.addEventListener('keydown',e => { if (e.key === 'Enter' && e.target.dataset?.a === 'per-cerca') { e.preventDefault(); e.target.blur(); } });
 
 // =====================================================================
 // PNG AL VOLO (1.12): un nome e una faccia quando i giocatori parlano con qualcuno che non era previsto
@@ -12300,7 +12786,7 @@ document.addEventListener('toggle', e => { if (e.target.matches && e.target.matc
 //
 // I DATI: righe config, come il resto. Code.gs non cambia.
 //   scn-<x>  una figura in scena. Non si modifica mai: si crea e si cancella. Con una riga sola per tutta la scena due
-//            telefoni che toccano insieme si sovrascriverebbero. { da, quando, chi, seg?, tema?, effetto? } e poi una di queste:
+//            telefoni che toccano insieme si sovrascriverebbero. { da, quando, chi, seg?, tema?, effetto?, effetti?, amb? } e poi una di queste:
 //              v                        una voce pubblica
 //              alias, img?              uno sconosciuto
 //              nome, tipo, icona, img?  una voce segreta rivelata solo sullo Schermo: né id né ruolo
@@ -12311,9 +12797,12 @@ document.addEventListener('toggle', e => { if (e.target.matches && e.target.matc
 // Una riga tolta perde anche il contenuto: nel foglio non resta l'immagine di una serata passata.
 //
 // I SUONI (scenaSuoni) li fa solo il PC, dentro il motore di 8-schermo.js: un tema una volta sola, se qualcuno lo ha
-// scelto, e gli altri suoni più bassi per un po'. Dalla 1.13.4 tema ed effetto di un personaggio pubblico possono partire
-// da soli (temiScena in 8-ambiente.js): li mette nella riga il telefono che lo mostra, il PC li tratta come quelli scelti
-// a mano. Le associazioni private di un telefono restano suggerimenti nell'elenco: non partono mai da sole.
+// scelto, e gli altri suoni più bassi per un po'. Dalla 1.13.4 i suoni di un personaggio pubblico possono partire da soli
+// (temiScena in 8-personaggi.js): li mette nella riga il telefono che lo mostra, il PC li tratta come quelli scelti a
+// mano. L'ambiente (amb, 1.13.5) non passa di qui: dura finché la figura è in scena (ambienteScena, statoSonoro).
+// Le associazioni private di un telefono restano suggerimenti nell'elenco: non partono mai da sole.
+// VINCE L'ULTIMO GESTO (1.13.5). Uno Stop zittisce quello che suona in quel momento; chi entra in scena dopo si sente.
+// Fino alla 1.13.4.1 dopo uno Stop restava muto fino ad Automatico, mentre i tasti della biblioteca funzionavano.
 // =====================================================================
 const POSTI_SCENA = 2;   // due figure insieme, per un dialogo: la terza prende il posto della più vecchia
 const TIPI_IN_SCENA = ['png', 'luogo', 'fazione', 'oggetto', 'creatura'];   // i compagni no: PG e battaglie restano su D&D Beyond
@@ -12346,7 +12835,11 @@ function inScena(tutte) {
     const img = /^data:image\/(jpeg|png|webp);base64,/.test(x.img || '') ? x.img : '';
     const f = { id: r.id, v: x.v || '', da: Number(x.da), quando: Number(x.quando) || Number(x.da), chi: x.chi || '', seg: x.seg || '',
       tema: x.tema && ['musica', 'colpi'].includes(x.tema.s) && x.tema.r ? x.tema : null,
-      effetto: x.effetto && x.effetto.s === 'colpi' && x.effetto.r ? x.effetto : null, ignota: !x.v && !x.nome };
+      effetto: x.effetto && x.effetto.s === 'colpi' && x.effetto.r ? x.effetto : null, ignota: !x.v && !x.nome,
+      effetti: x.v && Array.isArray(x.effetti) ? x.effetti.filter(r => typeof r === 'string').slice(0, MAX_EFFETTI) : [],
+      // l'ambiente solo di una voce pubblica, e solo se i suoi rumori sono scritti bene
+      amb: x.v && x.amb && Array.isArray(x.amb.mix) && x.amb.mix.length && x.amb.mix.length <= 8 && x.amb.mix.every(validoMix)
+        ? { mix: x.amb.mix, intensita: Number.isFinite(x.amb.intensita) ? clamp(x.amb.intensita, 0, 1) : 1 } : null };
     if (f.ignota) Object.assign(f, { nome: x.alias, sotto: '', img, segno: '?', classe: 'ignota' });
     else {
       // una voce del wiki, oppure nome e ritratto rivelati senza aprire la voce
@@ -12378,6 +12871,11 @@ function tradisce(testo, v) {
     .find(p => p.length > 2 && !PAROLE_VUOTE.includes(p) && t.includes(p.length > 4 ? p : ' ' + p + ' ')) || '';
 }
 
+// Vero se un gruppo di suoni dice chi è la voce: nel titolo, nel nome del file, nella categoria o nelle parole chiave
+function suonoTradisce(g, v) {
+  return g.file.some(f => tradisce([g.id, f.id, f.file, f.nome, f.titolo, f.categoria, f.famiglia, f.tags.join(' ')].join(' '), v));
+}
+
 // Mette in scena una figura: la sua riga, il comparso con il minuto dell'audio, fuori chi non ci sta più. Parte subito,
 // senza i 2,5 secondi d'attesa degli altri salvataggi: al tavolo contano.
 //   dati      i campi della figura (v, oppure alias e img…, e il tema)
@@ -12404,7 +12902,21 @@ function entraInScena(dati, comparso, prende, dietro) {
   // se una figura l'ha tolta un giocatore il suo legame segreto è rimasto: lui non lo vede, lo pulisce il Master
   if (IMPOST.master) Object.values(DB.config).filter(r => r.id.indexOf('scs-') === 0 && !r.eliminato && (DB.config['scn-' + r.id.slice(4)] || { eliminato: 1 }).eliminato).forEach(r => esceDiScena(r.id));
   clearTimeout(SYNC.timer); sincronizza();
-  avviso(comparso.testo + (!IMPOST.url || navigator.onLine ? ' in scena' + (dati.tema ? ' con il suo tema' : '') : ': arriva sullo Schermo quando torna la rete') + (minuto ? ' · minuto ' + minuto : ''));
+  const suoni = dati.tema || dati.effetto || dati.amb, inRete = !IMPOST.url || navigator.onLine;
+  avviso(comparso.testo + (inRete ? ' in scena' + (suoni ? ' con i suoi suoni' : '') : ': arriva sullo Schermo quando torna la rete') + (minuto ? ' · minuto ' + minuto : ''));
+  // "con i suoi suoni" deve essere vero: chiedo allo script chi suona, e se nessuno può dico perché
+  if (suoni && IMPOST.url && inRete && IMPOST.versioneScript >= 4) (async () => {
+    const t = TAVOLO_AUDIO, da = Date.now();
+    t.giroScena = da;
+    inviaAudio();
+    while ((t.invio || SYNC.inCorso) && Date.now() - da < 12000) await new Promise(ok => setTimeout(ok, 200));
+    const a = t.stato, mano = a && rigaSuono();
+    // niente risposta fresca: non so com'è il PC, e non lo invento
+    if (t.giroScena !== da || !a || a.ora < oraServer() - 13000) return;
+    const perche = !a.posti.some(x => x.id === a.pc && x.ultimo + 15000 > oraServer()) ? 'nessun PC ha i suoni accesi'
+      : mano.pausa ? 'i suoni del PC sono in pausa' : dati.tema && dati.tema.s === 'musica' && !dati.effetto && !dati.amb && musicaSpenta() ? 'la musica sul PC è spenta' : '';
+    if (perche) avviso(comparso.testo + ' è in scena ma non si sente: ' + perche);
+  })();
   return id;
 }
 // Toglie una figura: la riga resta come cancellata (così sparisce anche dagli altri) ma senza più niente dentro
@@ -12460,50 +12972,77 @@ function disegnaScena(doc, id) {
   doc.body.classList.toggle('scena-piena', !!figure.length && prefScena().pieno);
 }
 
+// La musica del PC spenta apposta con l'interruttore "Musica sul PC". Anche uno Stop scrive senzaMusica, ma nello stesso
+// istante dell'arresto: quello non conta, perché vale solo per la musica che suonava
+function musicaSpenta() {
+  const a = TAVOLO_AUDIO.stato, s = a && a.scelte && a.scelte.senzaMusica;
+  return rigaSuono().senzaMusica && !(s && a.stop?.musica && s.fino - SUONO_SCADE === a.stop.musica.ora);
+}
+
 // La scena dentro i suoni del PC. Chiamata da applicaSuoni (8-schermo.js) prima di toccare gli strati: cambia solo lo
 // stato di questo giro, non le scelte del tavolo, quindi finita la scena tutto torna com'era. Sui telefoni non passa di qui.
 //   IL TEMA       usa il canale della musica (una sola musica alla volta) o quello dei colpi. Una volta: chiave in
 //                 primaVolta, così non riparte se lo Schermo si ricarica; niente dopo 30 secondi, in pausa, o con la musica
-//                 del PC spenta. Finisce con il brano (avviaVoce) o quando la figura esce, e torna la musica di prima.
-//   PIÙ BASSI     gli altri strati scendono per "secondi" dall'ultimo arrivo, e comunque finché suona il tema. I colpi no.
+//                 del PC spenta. Finisce con il brano (avviaVoce), quando la figura esce o quando qualcuno sceglie
+//                 un'altra musica, e torna quella di prima.
+//   GLI EFFETTI   uno dopo l'altro, con la stessa chiave: o la fila intera o niente.
+//   PIÙ BASSI     gli altri strati scendono per "secondi" dall'ultimo arrivo, e comunque finché suona il tema. I colpi no,
+//                 e nemmeno i suoni di chi è appena arrivato: il suo ambiente, o la sua musica se era già quella.
 function scenaSuoni(stato) {
-  const ora = oraServer(), figure = inScena(), p = prefScena(), muta = rigaSuono().senzaMusica;
+  const ora = oraServer(), figure = inScena(), p = prefScena(), muta = musicaSpenta(), audio = TAVOLO_AUDIO.stato;
+  // quando è stato dato l'ultimo ordine che toglie la parola a una figura: uno Stop, o una musica scelta a mano
+  const ordine = canale => Math.max(audio?.stop?.[canale]?.ora || 0,
+    canale === 'musica' && audio?.serata === serataAudio() && audio.scelte?.musica?.valore ? audio.scelte.musica.fino - SUONO_SCADE : 0);
   const puo = !!SUONI.ctx && audioPermesso() && suoniDisponibili();
   clearTimeout(SCENA.timer);
   if (puo && !stato.pausa) figure.filter(f => ora - f.quando < EVENTO_FRESCO && f.quando < ora + 3000).sort((a, b) => a.quando - b.quando)
-    .flatMap(f => [[f, f.tema, f.id], [f, f.effetto, f.id + '-effetto']]).filter(x => x[1]).forEach(([f, t, chiave]) => {
-    const s = t.s, nome = s === 'musica' ? rifMotore(s, t.r) : t.r;
-    const canale = s === 'musica' ? 'musica' : 'effetti', a = TAVOLO_AUDIO.stato;
-    if (a?.fermi?.[canale] || f.quando <= (a?.stop?.[canale]?.ora || 0)) { primaVolta(chiave); return; }
-    if (!fileSuoni(s, nome).length || (s === 'musica' && muta) || !primaVolta(chiave)) return;
-    // di un effetto resta scritto "l'ultimo" in Suona adesso: senza il titolo, come per la musica
-    if (s === 'colpi') { if (suonaColpo(nome)) SUONI.ultimoColpo.tema = true; }
-    // se è la musica che sta già suonando non c'è niente da cambiare
-    else SCENA.tema = stato.strati.musica === nome ? null : { da: f.da, nome };
+    .forEach(f => {
+    if (f.tema && f.tema.s === 'musica') {
+      const nome = rifMotore('musica', f.tema.r);
+      if (f.quando <= ordine('musica')) primaVolta(f.id);
+      // se è la musica che sta già suonando non c'è niente da cambiare
+      else if (fileSuoni('musica', nome).length && !muta && primaVolta(f.id)) SCENA.tema = stato.strati.musica === nome ? null : { da: f.da, nome };
+    }
+    const colpi = [...new Set([f.tema && f.tema.s === 'colpi' ? f.tema.r : '', f.effetto ? f.effetto.r : '', ...f.effetti])].filter(r => r && fileSuoni('colpi', r).length);
+    if (!colpi.length) return;
+    if (f.quando <= ordine('effetti')) { primaVolta(f.id + '-effetto'); return; }
+    if (!primaVolta(f.id + '-effetto')) return;
+    const passo = i => {
+      // nel frattempo può essere arrivato uno Stop o una pausa, o la figura è già uscita
+      if (i && (!audioPermesso() || rigaSuono().pausa || !inScena().some(x => x.da === f.da) ||
+        f.quando <= (TAVOLO_AUDIO.stato?.stop?.effetti?.ora || 0))) return;
+      // di un effetto resta scritto "l'ultimo" in Suona adesso: senza il titolo, come per la musica
+      if (suonaColpo(colpi[i])) SUONI.ultimoColpo.tema = true;
+      if (i + 1 < colpi.length) setTimeout(() => passo(i + 1), attesaColpo(colpi[i]));
+    };
+    passo(0);
   });
   // un file che manca, la figura tolta, l'audio spento: il tema è finito. La figura la riconosco dall'arrivo (da), che
   // resta lo stesso quando viene rivelata: il nome compare e il suo tema va avanti
-  if (SCENA.tema && (!puo || muta || !figure.some(f => f.da === SCENA.tema.da) || !fileSuoni('musica', SCENA.tema.nome).length)) SCENA.tema = null;
+  if (SCENA.tema && (!puo || muta || !figure.some(f => f.da === SCENA.tema.da && f.quando > ordine('musica')) || !fileSuoni('musica', SCENA.tema.nome).length)) SCENA.tema = null;
   stato.tema = !!SCENA.tema;
   if (SCENA.tema) stato.strati.musica = SCENA.tema.nome;
-  const fino = Math.max(0, ...figure.map(f => f.quando)) + p.secondi * 1000;
+  const ultima = Math.max(0, ...figure.map(f => f.quando)), fino = ultima + p.secondi * 1000;
+  const suaMusica = stato.tema || figure.some(f => f.tema && f.tema.s === 'musica' && rifMotore('musica', f.tema.r) === stato.strati.musica);
+  const suoAmbiente = !!stato.scenaAmb && stato.scenaAmb.quando === ultima;
   stato.piuBassi = !!p.riduci && (stato.tema || ora < fino);
   if (stato.piuBassi) Object.keys(stato.strati).forEach(s => {
-    if (s !== 'musica' || !stato.tema) stato.fattori[s] = (stato.fattori[s] === undefined ? 1 : stato.fattori[s]) * (1 - p.riduci / 100);
+    if (s === 'musica' ? !suaMusica : !suoAmbiente) stato.fattori[s] = (stato.fattori[s] === undefined ? 1 : stato.fattori[s]) * (1 - p.riduci / 100);
   });
   if (puo && ora < fino) SCENA.timer = setTimeout(() => { if (audioPermesso()) applicaSuoni(); }, fino - ora + 50);
 }
 
 // I tasti nella pagina di una voce del wiki: mostra e togli per tutti, sconosciuto e rivela per il Master
 function tastiScena(v) {
-  if (!TIPI_IN_SCENA.includes(v.tipo)) return '';
-  const id = esc(v.id), figure = inScena();
+  const id = esc(v.id), suoi = !v.segreto && ['pg', 'png', 'creatura'].includes(v.tipo) ? `<button class="btn btn--testo btn--piccolo" data-a="per-apri" data-id="${id}">${ico('suono')}Suoni</button>` : '';
+  if (!TIPI_IN_SCENA.includes(v.tipo)) return suoi ? `<div class="azioni">${suoi}</div>` : '';
+  const figure = inScena();
   const qui = v.segreto ? null : figure.find(f => f.v === v.id), coperta = figure.find(f => f.ignota && dietroScena(f.id) === v);
   if (coperta) return `<div class="azioni azioni--master"><button class="btn btn--primario btn--piccolo" data-a="scn-rivela" data-id="${esc(coperta.id)}">${ico('occhio')}Rivela in scena</button>
     <button class="btn btn--piccolo" data-a="scn-togli" data-id="${esc(coperta.id)}">${ico('chiudi')}Togli «${esc(coperta.nome)}»</button></div>`;
   if (v.segreto) return IMPOST.master ? `<div class="azioni azioni--master"><button class="btn btn--piccolo" data-a="scn-ignoto" data-id="${id}">${ico('scena')}In scena come sconosciuto</button></div>` : '';
   return `<div class="azioni">${qui ? `<button class="btn btn--piccolo attivo" data-a="scn-togli" data-id="${esc(qui.id)}">${ico('chiudi')}Togli dalla scena</button>`
-    : `<button class="btn btn--piccolo" data-a="scn-mostra" data-id="${id}">${ico('scena')}Mostra in scena</button><button class="btn btn--testo btn--piccolo" data-a="scn-scelte" data-id="${id}">${IMPOST.master ? 'Altre scelte' : 'Con un tema'}</button>`}</div>`;
+    : `<button class="btn btn--piccolo" data-a="scn-mostra" data-id="${id}">${ico('scena')}Mostra in scena</button><button class="btn btn--testo btn--piccolo" data-a="scn-scelte" data-id="${id}">${IMPOST.master ? 'Altre scelte' : 'Con un tema'}</button>`}${suoi}</div>`;
 }
 
 // L'elenco sotto la ricerca: con del testo le voci trovate, senza testo i recenti. Una voce pubblica va in scena con un
@@ -12522,12 +13061,14 @@ function vociScena() {
       .concat(Array.isArray(IMPOST.scena) ? IMPOST.scena : [], tutte.filter(v => ult(v) && v.tipo === 'png').sort((a, b) => ult(b) - ult(a) || alfabeto(a, b)).map(v => v.id));
     voci = [...new Set(ids)].map(id => DB.voci[id]).filter(v => v && !v.segreto && tutte.includes(v)).slice(0, 8);
   }
+  // chi ha dei suoni, e se partono con il tocco oppure no
+  const suoni = id => { const x = temiScena(id), t = temiDi(id); return x.tema || x.amb ? 'con i suoi suoni' : t.musica || t.colpi || t.amb ? 'suoni spenti' : ''; };
   if (!voci.length) return `<p class="vuoto">${q ? 'Nessuna voce con questo nome. Le voci nuove si aggiungono dal Wiki.' : 'Cerca un nome: i recenti compaiono qui.'}</p>`;
   return `${q ? '' : '<p class="fioco piccolo scn-recenti">Recenti</p>'}<ul class="lista">${voci.map(v => {
     const su = sulPalco.includes(v.id), dove = v.tipo !== 'luogo' && v.luogo ? nomeDi(v.luogo) : '';
     const sub = [v.ruolo, dove && !norm(v.ruolo).includes(norm(dove)) ? dove : ''].filter(Boolean).join(', ') || (TIPI_VOCE[v.tipo] || TIPI_VOCE.png).nome;
     return `<li class="scn-voce${v.segreto ? ' scn-segreta' : ''}"><button class="riga riga-btn" data-a="${v.segreto ? 'scn-ignoto' : 'scn-mostra'}" data-id="${esc(v.id)}">${sigillo(v, 'sigillo--piccolo')}
-      <span class="corpo"><span class="tit tronca">${esc(v.nome)}</span><span class="sub tronca">${v.segreto ? ico('nascosto') + 'Segreta, va come sconosciuto' : esc(sub) + (temiScena(v.id).tema ? ' · <span class="lanterna">con tema</span>' : '')}</span></span>${su ? '<span class="chip chip--mini">in scena</span>' : ''}</button>
+      <span class="corpo"><span class="tit tronca">${esc(v.nome)}</span><span class="sub tronca">${v.segreto ? ico('nascosto') + 'Segreta, va come sconosciuto' : esc(sub) + (suoni(v.id) ? ' · <span class="lanterna">' + suoni(v.id) + '</span>' : '')}</span></span>${su ? '<span class="chip chip--mini">in scena</span>' : ''}</button>
       ${v.segreto ? '' : `<button class="btn-icona" data-a="scn-scelte" data-id="${esc(v.id)}" aria-label="Scelte per ${esc(v.nome)}">${ico('impostazioni')}</button>`}</li>`;
   }).join('')}</ul>`;
 }
@@ -12559,8 +13100,8 @@ function sezioneScena() {
     <div id="scn-voci">${vociScena()}</div></section>`;
   h += `<details class="aiuto scn-pc"><summary>Come appare sul PC</summary>
     <label class="interruttore"><span>Ritratti a tutto schermo</span><input type="checkbox" data-a="scn-pieno" ${p.pieno ? 'checked' : ''}></label>
-    <label class="interruttore"><span>Temi automatici dei personaggi</span><input type="checkbox" data-a="scn-temi" ${p.temi ? 'checked' : ''}></label>
-    <p class="piccolo">Valgono per chi ha un tema con "Parte da solo". Si scelgono in <a href="#/stasera?sez=suoni">Suoni</a>, Temi dei personaggi.</p>
+    <label class="interruttore"><span>Suoni automatici dei personaggi</span><input type="checkbox" data-a="scn-temi" ${p.temi ? 'checked' : ''}></label>
+    <p class="piccolo">Valgono per chi ha musica, effetti o ambiente con "parte da solo". Si scelgono in <a href="#/stasera?sez=suoni">Suoni</a>, Suoni dei personaggi.</p>
     <p class="piccolo">Quando compare qualcuno ambiente e musica scendono, poi tornano su da soli. Vale per tutto il tavolo.</p>
     <label class="mix-livello"><span>Suoni più bassi</span><input type="range" min="0" max="100" step="5" data-a="scn-riduci" value="${p.riduci}"><b>${p.riduci}%</b></label>
     <label class="campo"><span>Per quanto</span><select data-a="scn-secondi">${[...new Set([5, 10, 20, 30, 45, 60, p.secondi])].sort((a, b) => a - b).map(s => `<option value="${s}" ${s === p.secondi ? 'selected' : ''}>${s} secondi</option>`).join('')}</select></label></details>
@@ -12576,32 +13117,29 @@ function testoComparso(n) { return (n.testo || '') + (n.ignoto ? ' (sconosciuto)
 // Il foglio con le scelte, ridisegnato da SCENA.foglio a ogni cambio: il tema per una voce pubblica; alias, immagine e
 // tema per uno sconosciuto, con l'anteprima di quello che vedono tutti.
 function foglioScena() {
-  const F = SCENA.foglio, ignoto = F.come === 'sconosciuto', v = F.v ? DB.voci[F.v] : null, e = SUONI.elenco;
-  // i temi: prima quelli associati alla voce su questo telefono, poi tutti. Per uno sconosciuto mancano quelli che nel
-  // titolo, nel file o nelle parole chiave hanno il nome vero. Verso il foglio parte l'id del catalogo, non il nome
-  let temi = '<option value="">Nessun tema</option>', scelto = false;
-  if (suoniDisponibili()) {
-    const va = g => g && ['musica', 'colpi'].includes(g.strato) && (!ignoto || !g.file.some(f => tradisce([g.id, f.id, f.file, f.nome, f.titolo, f.categoria, f.famiglia, f.tags.join(' ')].join(' '), v)));
-    const opzione = (s, rif) => {
-      const x = JSON.stringify({ s, r: idNelCatalogo(s, rif) }), on = !scelto && x === F.tema;
-      if (on) scelto = true;
-      return `<option value="${esc(x)}" ${on ? 'selected' : ''}>${esc(titoloSuono(s, rif))}</option>`;
-    };
-    const fila = (nome, x) => x.length ? `<optgroup label="${esc(nome)}">${x.join('')}</optgroup>` : '';
-    const gruppi = [...e.gruppi.values()].filter(va).sort((a, b) => a.titolo.localeCompare(b.titolo, 'it'));
-    const miei = v ? (scelteSuoni().legami || []).filter(x => x.id === v.id && va(e.gruppi.get((trovaFile(x.s, x.r)[0] || {}).gruppoId))) : [];
-    const suoi = v && !ignoto ? temiDi(v.id) : {};
-    temi += fila('Del personaggio', ['musica', 'colpi'].filter(s => suoi[s] && trovaFile(s, suoi[s]).length).map(s => opzione(s, suoi[s]))) +
-      fila('Associati su questo telefono', miei.map(x => opzione(x.s, x.r))) +
-      ['musica', 'colpi'].map(s => fila(s === 'musica' ? 'Musica' : 'Effetti', gruppi.filter(g => g.strato === s).map(g => opzione(s, g.rif)))).join('');
-  } else temi = '<option value="">Nessun suono disponibile</option>';
-  const tema = `<label class="campo"><span>Tema</span><select name="tema">${temi}</select><small>Suona una volta sul PC, poi torna la musica di prima. ${ignoto ? 'Il titolo non si legge da nessuna parte.' : ''}</small></label>`;
+  const F = SCENA.foglio, ignoto = F.come === 'sconosciuto', v = F.v ? DB.voci[F.v] : null;
+  // il tema si cerca scrivendo (esitiPersonaggio in 8-personaggi.js): prima quelli della voce, poi tutti. Per uno
+  // sconosciuto mancano quelli che nel titolo, nel file o nelle parole chiave hanno il nome vero. Verso il foglio parte
+  // l'id del catalogo, non il nome
+  if (!suoniDisponibili() && !SUONI.errore) caricaElencoSuoni().then(() => { if (SCENA.foglio === F && foglioAperto() && document.querySelector('.foglio form[data-a=scn-invia]')) foglioScena(); });
+  let scelto = null;
+  try { scelto = F.tema ? JSON.parse(F.tema) : null; } catch (x) { F.tema = ''; }
+  // cambiato "Chi è davvero", il suono già scelto può essere diventato una spia: lo tolgo
+  const gs = scelto && ignoto && v && suoniDisponibili() && SUONI.elenco.gruppi.get((trovaFile(scelto.s, scelto.r)[0] || {}).gruppoId);
+  if (gs && suonoTradisce(gs, v)) { scelto = null; F.tema = ''; }
+  const tema = `<div class="campo"><span class="etichetta">Musica o effetto per questa volta</span><input type="hidden" name="tema" value="${esc(F.tema)}">
+    ${!suoniDisponibili() ? '<p class="fioco piccolo">Nessun suono disponibile.</p>' : scelto ? sceltoPersonaggio('tema', scelto.s, scelto.r) : cercaPersonaggio('tema', 'Cerca una musica o un effetto')}
+    <small>Suona una volta sul PC, poi torna la musica di prima. ${ignoto ? 'Il titolo non si legge da nessuna parte.' : ''}</small></div>`;
+  // gli altri suoni del personaggio, da portare in scena insieme al tema
+  const t = v && !ignoto ? temiDi(v.id) : {}, altri = [...(t.colpi ? [t.colpi, ...(t.altri || [])].map(r => titoloSuono('colpi', r)) : []), ...(t.amb ? [t.preset ? t.nomePreset : t.amb.map(nomeRumore).join(' + ')] : [])];
   // ridisegnato a ogni scelta, ma senza saltare in cima
   const foglio = document.querySelector('.foglio'), y = foglioAperto() ? foglio.scrollTop : 0;
   const testa = t => `<div class="foglio-testa"><h2 class="t2">${esc(t)}</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
   if (!ignoto) {
     apriFoglio(`${testa(v.nome + ' in scena')}<form data-a="scn-invia">${tema}
-      ${suoniDisponibili() ? `<label class="interruttore"><span>D'ora in poi parte da solo quando ${esc(v.nome)} entra in scena</span><input type="checkbox" name="auto" ${F.auto ? 'checked' : ''}></label>` : ''}
+      ${scelto ? `<label class="interruttore"><span>D'ora in poi parte da solo quando ${esc(v.nome)} entra in scena</span><input type="checkbox" name="auto" ${F.auto ? 'checked' : ''}></label>` : ''}
+      ${altri.length ? `<label class="interruttore"><span>Anche ${esc(altri.join(', '))}</span><input type="checkbox" name="resto" ${F.resto ? 'checked' : ''}></label>` : ''}
+      ${['png', 'creatura'].includes(v.tipo) ? `<button type="button" class="btn btn--testo btn--piccolo" data-a="per-apri" data-id="${esc(v.id)}">${ico('suono')}Scegli i suoni di ${esc(v.nome)}</button>` : ''}
       ${IMPOST.master ? `<button type="button" class="btn btn--testo btn--piccolo" data-a="scn-ignoto" data-id="${esc(v.id)}">${ico('nascosto')}Mostra come sconosciuto</button>` : ''}
       <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('scena')}Mostra</button></div></form>`);
     return;
@@ -12630,7 +13168,7 @@ async function azioneScena(a, el, form) {
   // nel foglio aperto: tengo quello che è già scritto, poi lo ridisegno
   const F = SCENA.foglio;
   form = form || (el && el.closest ? el.closest('form') : null);
-  if (form && F) ['alias', 'tema', 'v'].forEach(k => { if (form.elements[k]) F[k] = form.elements[k].value; });
+  if (form && F) { ['alias', 'tema', 'v'].forEach(k => { if (form.elements[k]) F[k] = form.elements[k].value; }); ['auto', 'resto'].forEach(k => { if (form.elements[k]) F[k] = form.elements[k].checked; }); }
   switch (a) {
     case 'scn-cerca': { SCENA.q = el.value; const box = document.getElementById('scn-voci'); if (box) box.innerHTML = vociScena(); return; }
     case 'scn-mostra': case 'scn-scelte': {
@@ -12638,8 +13176,8 @@ async function azioneScena(a, el, form) {
       if (!v || v.eliminato || v.segreto) { avviso('Questa voce non è pubblica'); break; }
       if (a === 'scn-scelte') { 
         // parto dal suo tema, se ne ha uno
-        const t = temiDi(id), s = t.musica ? 'musica' : t.colpi ? 'colpi' : '';
-        SCENA.foglio = { come: 'mostra', v: id, tema: s ? JSON.stringify({ s, r: t[s] }) : '', auto: !!t[s === 'musica' ? 'autoMusica' : 'autoColpi'] };
+        const t = temiDi(id);
+        SCENA.foglio = { come: 'mostra', v: id, tema: t.musica ? JSON.stringify({ s: 'musica', r: t.musica }) : '', auto: !!t.autoMusica, resto: !!(t.autoColpi || t.autoAmb) };
         foglioScena(); return;
       }
       if (inScena().some(f => f.v === id)) { avviso(v.nome + ' è già in scena'); break; }
@@ -12677,9 +13215,12 @@ async function azioneScena(a, el, form) {
         if (tema.tema && form.elements.auto) {
           const { s, r } = tema.tema, k = s === 'musica' ? 'autoMusica' : 'autoColpi', prima = temiDi(v.id);
           if (form.elements.auto.checked ? prima[s] !== r || !prima[k] : prima[s] === r && prima[k]) salvaTemi(v.id, { [s]: r, [k]: form.elements.auto.checked ? 1 : 0 });
-          // con il tema musicale può entrare anche il suo effetto automatico
-          const anche = temiScena(v.id);
-          if (s === 'musica') [anche.tema, anche.effetto].filter(x => x && x.s === 'colpi').forEach(x => { tema.effetto = x; });
+        }
+        // i suoi effetti e il suo ambiente, se la spunta è rimasta
+        if (F.resto) {
+          const t = temiDi(v.id);
+          if (t.colpi) Object.assign(tema, { effetto: { s: 'colpi', r: t.colpi } }, t.altri ? { effetti: t.altri } : {});
+          if (t.amb) tema.amb = { mix: t.amb, intensita: t.intensita };
         }
         // già in scena: il nuovo gesto (il tema) prende il posto di quello di prima
         entraInScena(Object.assign({ v: v.id }, tema), { testo: v.nome, v: v.id }, inScena().find(f => f.v === v.id));
@@ -13025,6 +13566,7 @@ function ambienteDiLuogo(id) {
 //   scelta a mano     (pannello Suoni, "Sul PC / TV") suonano solo l'ambiente e la musica scelti: niente vento,
 //                     aurora né lupi finché non si tocca "Torna automatico". La musica di combattimento porta
 //                     con sé i tamburi della tensione. I colpi e gli eventi suonano lo stesso.
+//   chi è in scena    con un suo ambiente: suonano solo i suoi rumori, finché esce o qualcuno ne sceglie altri (8-personaggi.js)
 function statoSonoro(senzaIntensita = false) {
   const qui = posizioneGruppo();
   const amb = qui ? ambienteDiLuogo(qui) : { nome: 'tundra', da: null, come: 'base' };
@@ -13042,7 +13584,9 @@ function statoSonoro(senzaIntensita = false) {
   strati.musica = lotta ? 'combattimento' : bufera && aperto ? 'malinconia' : amb.nome === 'grotta' ? 'mistero'
     : amb.nome === 'taverna' ? 'taverna' : amb.nome === 'citta' || amb.nome === 'interno' ? 'citta' : 'esplorazione';
   let lupi = aperto && notte && !bufera && !lotta;
-  const mano = rigaSuono();
+  // chi è in scena con il suo ambiente (1.13.5) lo porta con sé finché resta: vale come una scelta a mano dei soli rumori
+  const mano = rigaSuono(), scenaAmb = ambienteScena(), aMano = mano.ambienteFisso;
+  if (scenaAmb) Object.assign(mano, { ambienteFisso: true, ambiente: '', mix: scenaAmb.amb.mix, intensita: scenaAmb.amb.intensita });
   if (senzaIntensita === true) mano.intensita = 1;
   if (mano.musicaFissa) strati.musica = mano.musica;
   const temaLotta = nomeDiRif('musica', strati.musica) === 'combattimento';
@@ -13057,8 +13601,8 @@ function statoSonoro(senzaIntensita = false) {
   }
   const musica = strati.musica;   // quella che suonerebbe: serve al pannello anche con la musica spenta
   if (mano.senzaMusica) strati.musica = '';
-  return conMix({ luogo: qui, amb, aperto, bufera, lotta, luce, strati, fattori, lupi, musica,
-    ambienteFisso: mano.ambienteFisso, musicaFissa: mano.musicaFissa, manuale: mano.blocco, pausa: mano.pausa }, mano);
+  return conMix({ luogo: qui, amb, aperto, bufera, lotta, luce, strati, fattori, lupi, musica, scenaAmb,
+    ambienteFisso: aMano, musicaFissa: mano.musicaFissa, manuale: mano.blocco, pausa: mano.pausa }, mano);
 }
 
 // ---------------------------------------------------------------------
@@ -13199,7 +13743,8 @@ function avviaVoce(strato, f, entra, pronto, evento) {
     g.gain.linearRampToValueAtTime(1, ctx.currentTime + Math.max(0.03, Math.min(entra, f.durata ? f.durata / 3 : entra)));
   }, { once: true });
   src.connect(g); g.connect(st.gain);
-  const voce = { el, src, g, f, strato, nome: st.nome, prossima: null, finita: false, ferma: false };
+  // scena: è l'ambiente di chi è in scena. Quando esce sfuma, non si interrompe di colpo (applicaSuoni)
+  const voce = { el, src, g, f, strato, nome: st.nome, prossima: null, finita: false, ferma: false, scena: S.modo !== 'locale' && !!S.ultimoStato?.scenaAmb };
   st.voci.push(voce);
   TAVOLO_AUDIO.voci.add(voce);
   // il tema di chi è entrato in scena (1.11) è un brano solo. Se la rete non lo porta in tempo ci rinuncio: meglio la
@@ -13211,6 +13756,14 @@ function avviaVoce(strato, f, entra, pronto, evento) {
   // play() può essere rifiutato, o restare in attesa del file. Solo playing
   // con contesto attivo conferma l'avvio. Un caricamento lento viene annullato.
   if (evento) {
+    if (evento._misura) {
+      const d = evento._misura;
+      d.fonte = f.prova ? 'prova' : el.src.startsWith(OFFLINE.base) ? 'locale' : 'online';
+      d.prepara = Math.round(performance.now() - evento._ricezione);
+      el.addEventListener('loadeddata', () => {
+        if (!voce.ferma) d.dati = Math.round(performance.now() - evento._ricezione) - d.prepara;
+      }, {once:true});
+    }
     let attesa = true;
     const scadenza = setTimeout(() => {
       if (!attesa) return;
@@ -13233,6 +13786,7 @@ function avviaVoce(strato, f, entra, pronto, evento) {
   const errore = () => {
     if (voce.ferma) return;
     if (el.src.startsWith(OFFLINE.base) && navigator.onLine && audioPermesso()) {
+      if (evento?._misura) evento._misura.fonte = 'ripiego';
       OFFLINE.firme.delete(firmaAudio(f,indirizzoSuoni()));
       OFFLINE.file = OFFLINE.file.filter(x => x.url !== el.src);
       el.src = new URL(f.file,indirizzoSuoni()).href;
@@ -13285,13 +13839,18 @@ function avviaVoce(strato, f, entra, pronto, evento) {
     el.addEventListener('timeupdate', voce.controlla);
     el.addEventListener('ended', voce.controlla);
   }
-  el.addEventListener('error', errore);
-  if (el.error) { errore(); return null; }
+  // Un solo guasto può generare sia error sia il rifiuto della promessa di
+  // play(). Dopo il passaggio da cache a rete ignoro la vecchia sorgente.
+  const origineIniziale = el.src;
+  el.addEventListener('error', () => { if (el.error) errore(); });
+  if (el.error) { errore(); return voce.ferma ? null : voce; }
   const rifiuto = e => {
-    if (voce.ferma) return;
-    if (voce.esito) voce.esito('errore');
+    if (voce.ferma || el.src !== origineIniziale) return;
     if (e && e.name === 'NotSupportedError') errore();
-    else fermaVoce(voce, 0);
+    else {
+      if (voce.esito) voce.esito('errore');
+      fermaVoce(voce, 0);
+    }
   };
   if (!audioPermesso()) { fermaVoce(voce, 0); return null; }
   try {
@@ -13374,9 +13933,10 @@ function applicaSuoni() {
   const richiesti = { ...stato.strati }, livelli = { ...stato.fattori };
   // Il tasto Stop di una riga deve raggiungere anche le voci già in
   // dissolvenza. Gli altri lettori dello stesso strato mantengono la posizione.
-  if (locale || stato.ambienteFisso) {
+  // Chi entra o esce di scena con il suo ambiente invece sfuma: lì non c'è un tasto Stop.
+  if (locale || (stato.ambienteFisso && !stato.scenaAmb)) {
     for (const voce of [...TAVOLO_AUDIO.voci]) {
-      if (tipoVoce(voce) !== 'ambiente') continue;
+      if (tipoVoce(voce) !== 'ambiente' || voce.scena) continue;
       const tipo = voce.strato.split('/')[0];
       if (!Object.entries(richiesti).some(([k,n]) => k.split('/')[0] === tipo && n === voce.nome)) arrestaVoceSubito(voce);
     }
@@ -13509,7 +14069,7 @@ function pannelloSuona(stato) {
   const S = SUONI;
   const vLuogo = stato.amb.da && DB.voci[stato.amb.da];
   const daLuogo = vLuogo && !vLuogo.segreto && !vLuogo.eliminato ? vLuogo.nome : 'il luogo del gruppo';
-  const origine = stato.ambienteFisso ? 'scelto a mano' : stato.amb.come === 'campo' ? 'campo Ambiente di ' + daLuogo : stato.amb.come === 'simbolo' ? 'simbolo di ' + daLuogo + ' sulla mappa' : 'nessun luogo dice altro: la valle';
+  const origine = stato.scenaAmb ? 'di ' + stato.scenaAmb.nome + ', finché è in scena' : stato.ambienteFisso ? 'scelto a mano' : stato.amb.come === 'campo' ? 'campo Ambiente di ' + daLuogo : stato.amb.come === 'simbolo' ? 'simbolo di ' + daLuogo + ' sulla mappa' : 'nessun luogo dice altro: la valle';
   const audio = registratoreProtetto() ? 'bloccati' : !S.acceso ? 'spenti' : S.inPausa ? 'in pausa' : !uscitaPC() ? 'in attesa del PC' : 'accesi';
   const conElenco = !!S.elenco && S.elencoDa === fonteSuoni();
   const riga = canale => {
@@ -13745,9 +14305,13 @@ function aggiornaSchermo() {
   // Con la scheda nascosta dietro D&D Beyond e nessun suono in corso, dopo qualche minuto Chrome rallenta i timer della
   // pagina fino a uno al minuto: un corno partirebbe un minuto dopo. Un worker non viene rallentato e fa da sveglia
   if (!SCHERMO.sveglia && window.Worker) try {
-    const u = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), ' + SCHERMO_OGNI + ')'], { type: 'text/javascript' }));
+    const u = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 500)'], { type: 'text/javascript' }));
     SCHERMO.sveglia = new Worker(u); URL.revokeObjectURL(u);
-    SCHERMO.sveglia.onmessage = () => { if (document.hidden && SCHERMO.giro && Date.now() - (SCHERMO.ultimoGiro || 0) > SCHERMO_OGNI * .9) SCHERMO.giro(); };
+    SCHERMO.sveglia.onmessage = () => {
+      if (!document.hidden) return;
+      controllaPC();
+      if (SCHERMO.giro && Date.now() - (SCHERMO.ultimoGiro || 0) >= SCHERMO_OGNI) SCHERMO.giro();
+    };
   } catch (e) { SCHERMO.sveglia = null; }
   if (SUONI.acceso && !registratoreProtetto()) {
     SUONI.inPausa = false;
@@ -13854,8 +14418,8 @@ function sezioneSuoni() {
     <div id="bib-corpo">${corpoBiblioteca()}</div></section>`;
   else h += '<p class="fioco piccolo">Qui non c’è ancora niente da suonare. Controlla l’indirizzo dei suoni o la modalità prova nelle <a href="#/impostazioni">impostazioni</a>.</p>';
 
-  h += `<details class="aiuto mix" ${MIX.personaggi ? 'open' : ''}><summary data-a="mix-pg">Temi dei personaggi</summary>${MIX.personaggi ? suoniPersonaggio() : ''}</details>
-    <div id="audio-offline">${pannelloDownload()}</div>`;
+  h += `<details class="aiuto mix" ${MIX.personaggi ? 'open' : ''}><summary data-a="mix-pg">Suoni dei personaggi</summary>${MIX.personaggi ? suoniPersonaggio() : ''}</details>
+    <div id="audio-offline">${pannelloDownload()}</div>${pannelloDiagnosi()}`;
   if (tv) h += `<section class="sezione" id="mix-pc"><h2>Sul PC</h2>${comandiPC()}<div id="audio-esiti"></div>
     <label class="interruttore"><span>Musica sul PC</span><input type="checkbox" data-a="sch-musica" ${mano.senzaMusica ? '' : 'checked'}></label></section>`;
 
@@ -16257,11 +16821,18 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]');
   if (!el || el.matches('input, select, textarea, form')) return;
   const a = el.dataset.a;
+  if (DIAGNOSI.attiva) {
+    DIAGNOSI.clic = e.timeStamp > 0 && e.timeStamp <= performance.now() ? e.timeStamp : performance.now();
+    queueMicrotask(() => { DIAGNOSI.clic = 0; });
+  }
   // gli strumenti della vista Al tavolo hanno il loro gestore (8-tavolo.js)
   if (a.indexOf('tav-') === 0) { await azioneTavolo(a, el, null); return; }
   // lo Schermo e i suoni (1.10, 8-schermo.js). Sincrono: "Accendi i suoni" deve far partire l'audio dentro il tocco
+  if (a.startsWith('diag-')) { azioneDiagnosi(a,el); return; }
   if (a.startsWith('off-')) { azioneDownload(a,el); return; }
   if (a.startsWith('mix-')) { azioneMix(a, el); return; }
+  // i suoni dei personaggi (1.13.5, 8-personaggi.js)
+  if (a.startsWith('per-')) { azionePersonaggio(a, el); return; }
   if (a.indexOf('sch-') === 0) { azioneSchermo(a, el); return; }
   // chi è in scena sullo Schermo (1.11, 8-scena.js)
   if (a.indexOf('scn-') === 0) { azioneScena(a, el, null); return; }
@@ -16888,7 +17459,8 @@ document.addEventListener('change', async e => {
       break;
     }
     case 'imp-prova': setCfg('suoni-prova', el.checked ? 1 : 0); el.blur(); render(); break;
-    case 'mix-persona': case 'mix-associa': case 'mix-auto': case 'mix-livello': case 'mix-intensita':
+    case 'per-auto': azionePersonaggio('per-auto', el); break;
+    case 'mix-livello': case 'mix-intensita':
       azioneMix(el.dataset.a,el); break;
     case 'sch-pc': case 'sch-aiutante':
       comandoAudio(el.dataset.a.slice(4), el.value); el.blur();
@@ -17014,6 +17586,7 @@ document.addEventListener('input', e => {
       }
       break;
     case 'bib-cerca': azioneBiblioteca('bib-cerca', el); break;
+    case 'per-cerca': case 'per-livello': azionePersonaggio(el.dataset.a, el); break;
     case 'scn-cerca': case 'scn-scrivi': azioneScena(el.dataset.a, el, el.form); break;
     case 'png-scrivi': case 'png-conta': azionePng(el.dataset.a, el, el.form); break;
     case 'scn-riduci': el.nextElementSibling.textContent = el.value + '%'; break;
