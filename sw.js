@@ -7,8 +7,8 @@
      a pezzi dei file audio (Range) non si possono mettere nella cache del service worker.
    Quando pubblichi una versione nuova dell'app puoi cambiare CACHE (es. 'taverna-v2')
    per forzare l'aggiornamento su tutti i telefoni. */
-const CACHE = 'taverna-v36'; // Taverna 1.13.6
-const VERSIONE_APP = '1.13.6';
+const CACHE = 'taverna-v40'; // Taverna 1.15
+const VERSIONE_APP = '1.15';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
